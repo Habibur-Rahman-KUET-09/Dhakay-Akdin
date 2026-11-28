@@ -562,13 +562,8 @@ def ai_body(path, body, spec):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bm.to_mesh(me)
     bm.free()
-    faces = len(me.polygons)
-    target = spec.get("faces", 24000)
-    if faces > target:
-        dec = obj.modifiers.new("fewer", "DECIMATE")
-        dec.ratio = target / faces
-        dec.use_collapse_triangulate = True
-        bpy.ops.object.modifier_apply(modifier=dec.name)
+    # His height, feet on the body's floor, the middle of his hips at x = 0
+    # and y = 0 (on the full shape, so a copy of it lines up for baking).
     co = np.empty(len(me.vertices) * 3, dtype=np.float64)
     me.vertices.foreach_get("co", co)
     co = co.reshape(-1, 3)
@@ -582,10 +577,69 @@ def ai_body(path, body, spec):
     co[:, 2] += body.floor
     me.vertices.foreach_set("co", co.ravel())
     me.update()
+    # The full shape kept aside: its fine folds are baked into a normal map.
+    if spec.get("bake_normals", True):
+        high = obj.copy()
+        high.data = me.copy()
+        high.name = "ai_high"
+        bpy.context.collection.objects.link(high)
+        for p in high.data.polygons:
+            p.use_smooth = True
+        obj["ai_high"] = high.name
+    faces = len(me.polygons)
+    target = spec.get("faces", 24000)
+    if faces > target:
+        for o in bpy.context.view_layer.objects:
+            o.select_set(o == obj)
+        bpy.context.view_layer.objects.active = obj
+        dec = obj.modifiers.new("fewer", "DECIMATE")
+        dec.ratio = target / faces
+        dec.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=dec.name)
     for p in me.polygons:
         p.use_smooth = True
     me.update()
     return obj
+
+
+def bake_normals(low, size):
+    """The full AI shape's fine folds (cloth creases, the face, the hair)
+    baked from the kept copy onto the lighter one as a tangent-space normal
+    map, wired into its painted material. The copy then goes. Returns the
+    map's size, or 0 when there was nothing to bake."""
+    name = low.get("ai_high")
+    high = bpy.data.objects.get(name) if name else None
+    if high is None or not low.data.materials:
+        return 0
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 1
+    img = bpy.data.images.new(low.name + "_normal", size, size, alpha=False)
+    img.colorspace_settings.name = "Non-Color"
+    mat = low.data.materials[0]
+    nt = mat.node_tree
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.interpolation = "Linear"
+    for n in nt.nodes:
+        n.select = False
+    tex.select = True
+    nt.nodes.active = tex
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o in (low, high))
+    bpy.context.view_layer.objects.active = low
+    bpy.ops.object.bake(type="NORMAL", use_selected_to_active=True, cage_extrusion=0.012,
+                        max_ray_distance=0.03, normal_space="TANGENT", margin=8)
+    img.pack()
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = 1.0
+    nt.links.new(tex.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    bpy.data.objects.remove(high, do_unlink=True)
+    del low["ai_high"]
+    return size
 
 
 def ai_landmarks(obj, body, photos, marks):

@@ -186,6 +186,14 @@ if SPEC.get("photos"):
             tex = P.get("texture", {"body": 2048})
             report["painted"] = {"ai": photo_fit.paint(ai, amap, photos, tex["body"], None, 0.8,
                                                        side_mirror_above=alm.get("chin", body.floor + body.height * 0.86), visibility=vis)}
+            try:
+                report["ai_normal_map"] = photo_fit.bake_normals(ai, tex.get("normal", 2048))
+            except Exception:
+                import traceback
+                report["errors"].append("bake: %s" % traceback.format_exc()[-700:])
+            high = bpy.data.objects.get("ai_high")
+            if high is not None:
+                bpy.data.objects.remove(high, do_unlink=True)
             clothes.bind(ai, human)
             report["ai_arm_tubes"] = photo_fit.arm_tubes(ai, human, human.parent)
             report["ai_split_arms"] = photo_fit.split_arms(ai, photos, body)
