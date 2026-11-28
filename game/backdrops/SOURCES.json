@@ -1,0 +1,42 @@
+{
+ "canary_wharf": {
+  "name": "Canary Wharf",
+  "url": "https://polyhaven.com/a/canary_wharf",
+  "license": "CC0"
+ },
+ "wide_street_01": {
+  "name": "Wide Street 01",
+  "url": "https://polyhaven.com/a/wide_street_01",
+  "license": "CC0"
+ },
+ "rural_asphalt_road": {
+  "name": "Rural Asphalt Road",
+  "url": "https://polyhaven.com/a/rural_asphalt_road",
+  "license": "CC0"
+ },
+ "sunflowers": {
+  "name": "Sunflowers",
+  "url": "https://polyhaven.com/a/sunflowers",
+  "license": "CC0"
+ },
+ "buikslotermeerplein": {
+  "name": "Buikslotermeerplein",
+  "url": "https://polyhaven.com/a/buikslotermeerplein",
+  "license": "CC0"
+ },
+ "mud_road_puresky": {
+  "name": "Mud Road (Pure Sky)",
+  "url": "https://polyhaven.com/a/mud_road_puresky",
+  "license": "CC0"
+ },
+ "wide_street_02": {
+  "name": "Wide Street 02",
+  "url": "https://polyhaven.com/a/wide_street_02",
+  "license": "CC0"
+ },
+ "urban_street_04": {
+  "name": "Urban Street 04",
+  "url": "https://polyhaven.com/a/urban_street_04",
+  "license": "CC0"
+ }
+}
