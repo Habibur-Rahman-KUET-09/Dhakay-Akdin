@@ -773,10 +773,21 @@ def ai_head(path, ai, alm, cut_z, spec):
     high.data = head.data.copy()
     high.name = "ai_head_high"
     bpy.context.collection.objects.link(high)
+    # Below the chin only the neck stays (inside a round of `neck_r` about
+    # the neck's middle): the collar, shoulders and gamchha are the body's.
+    neck = neck_axis(alm)
+    r = spec.get("neck_r", 0.085)
+    chin = alm["chin"]
+
+    def drop(c):
+        if c.z < cut_z - overlap:
+            return True
+        return c.z < chin and math.hypot(c.x - neck[0], c.y - neck[1]) > r
+
     for o in (head, high):
         bm = bmesh.new()
         bm.from_mesh(o.data)
-        gone = [f for f in bm.faces if f.calc_center_median().z < cut_z - overlap]
+        gone = [f for f in bm.faces if drop(f.calc_center_median())]
         bmesh.ops.delete(bm, geom=gone, context="FACES")
         loose = [v for v in bm.verts if not v.link_faces]
         bmesh.ops.delete(bm, geom=loose, context="VERTS")
@@ -818,12 +829,27 @@ def ai_head(path, ai, alm, cut_z, spec):
     return head
 
 
-def cut_above(obj, z):
-    """Takes away obj's faces above height z."""
+def neck_axis(alm):
+    """Where the middle of his neck is, across: under the nose, about half
+    way from its tip to the back of the head."""
+    nose = alm["nose"]
+    y0, y1 = alm.get("head_y", (nose[1], nose[1] + 0.21))
+    return (nose[0], y0 + (y1 - y0) * 0.55)
+
+
+def cut_for_head(obj, alm, z, r=0.085):
+    """Takes away the body's head (above the chin) and its neck above
+    height z (inside a round of r about the neck's middle): the collar,
+    shoulders and gamchha round it stay."""
+    neck = neck_axis(alm)
+    chin = alm["chin"]
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     mw = obj.matrix_world
-    gone = [f for f in bm.faces if (mw @ f.calc_center_median()).z > z]
+
+    def drop(c):
+        return c.z > chin or (c.z > z and math.hypot(c.x - neck[0], c.y - neck[1]) < r)
+    gone = [f for f in bm.faces if drop(mw @ f.calc_center_median())]
     bmesh.ops.delete(bm, geom=gone, context="FACES")
     loose = [v for v in bm.verts if not v.link_faces]
     bmesh.ops.delete(bm, geom=loose, context="VERTS")

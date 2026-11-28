@@ -199,7 +199,7 @@ if SPEC.get("photos"):
                 # A head of its own, made from the close-ups of his face.
                 cut_z = alm["chin"] - P.get("head", {}).get("below_chin", 0.045)
                 head = photo_fit.ai_head(os.path.join(HERE, "ref", P["head_mesh"]), ai, alm, cut_z, P.get("head", {}))
-                photo_fit.cut_above(ai, cut_z)
+                photo_fit.cut_for_head(ai, alm, cut_z, P.get("head", {}).get("neck_r", 0.085))
                 hlm = photo_fit.ai_landmarks(head, body, photos, P["marks"])
                 report["head_landmarks"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in hlm.items()}
                 hmap = photo_fit.Mapping({k: v for k, v in hlm.items() if k not in ("nose", "shift")}, photos, P["marks"], body.height)
