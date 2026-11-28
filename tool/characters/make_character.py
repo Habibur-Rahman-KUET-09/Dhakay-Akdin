@@ -204,7 +204,7 @@ if SPEC.get("photos"):
                 report["head_landmarks"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in hlm.items()}
                 hmap = photo_fit.Mapping({k: v for k, v in hlm.items() if k not in ("nose", "shift")}, photos, P["marks"], body.height)
                 if P.get("face"):
-                    hmap.faces = photo_fit.face_views(hlm, P["face"], os.path.join(HERE, "ref"))
+                    hmap.faces = photo_fit.head_face_views(head, P["face"], os.path.join(HERE, "ref"))
                     hmap.face_weight = P["face"].get("weight", 6.0)
                 maps[head.name] = hmap
                 parts.append(head)

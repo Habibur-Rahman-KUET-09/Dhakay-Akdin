@@ -143,6 +143,58 @@ def face_views(alm, spec, folder):
     return out
 
 
+def head_face_views(head, spec, folder):
+    """The close-ups placed on a head the AI made from those very photos:
+    by outlines, not by marks. Front: the top of the hair and the widest
+    span ear to ear (the photo's and the head's) set the scale and the
+    place. Side: the top of the hair, the tip of the nose and the back of
+    the head at its height. [(kind, photo, to_px)]."""
+    c = np.empty(len(head.data.vertices) * 3)
+    head.data.vertices.foreach_get("co", c)
+    c = c.reshape(-1, 3)
+    top = c[:, 2].max()
+    mid = c[(np.abs(c[:, 0]) < 0.03) & (c[:, 2] > top - 0.2)]
+    nose = mid[np.argmin(mid[:, 1])]
+    out = []
+    f = spec.get("front")
+    if f:
+        ph = FacePhoto(os.path.join(folder, f["file"]))
+        rows = np.nonzero((~ph.background).any(1))[0]
+        p_top = rows.min()
+        best = (0, 0, 0)
+        for y in range(int(ph.h * 0.25), int(ph.h * 0.45)):
+            xs = np.nonzero(~ph.background[y])[0]
+            if len(xs) and xs.max() - xs.min() > best[0]:
+                best = (xs.max() - xs.min(), xs.min(), xs.max())
+        band = c[(c[:, 2] > nose[2] - 0.02) & (c[:, 2] < nose[2] + 0.05) & (np.abs(c[:, 0]) < 0.14)]
+        b0, b1 = band[:, 0].min(), band[:, 0].max()
+        k = best[0] / max(1e-6, b1 - b0)
+        cx, bx = (best[1] + best[2]) / 2.0, (b0 + b1) / 2.0
+
+        def front(p, k=k, cx=cx, bx=bx, p_top=p_top):
+            return cx + (p[:, 0] - bx) * k, p_top + (top - p[:, 2]) * k
+        out.append(("front", ph, front))
+    sd = spec.get("side")
+    if sd:
+        ph = FacePhoto(os.path.join(folder, sd["file"]))
+        rows = np.nonzero((~ph.background).any(1))[0]
+        p_top = rows.min()
+        # The nose: the furthest left point between a quarter and a half way down.
+        best = (ph.w, 0, 0)
+        for y in range(int(ph.h * 0.3), int(ph.h * 0.55)):
+            xs = np.nonzero(~ph.background[y])[0]
+            if len(xs) and xs.min() < best[0]:
+                best = (xs.min(), y, xs.max())
+        at_nose = c[(np.abs(c[:, 2] - nose[2]) < 0.008) & (np.abs(c[:, 0]) < 0.1)]
+        y0, y1 = nose[1], at_nose[:, 1].max()
+        k = (best[2] - best[0]) / max(1e-6, y1 - y0)
+
+        def side(p, k=k, n=best[0], y0=y0, p_top=p_top):
+            return n + (p[:, 1] - y0) * k, p_top + (top - p[:, 2]) * k
+        out.append(("side", ph, side))
+    return out
+
+
 # --- Model landmarks ----------------------------------------------------------------------
 
 
