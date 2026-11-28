@@ -179,8 +179,8 @@
  },
  "head_faces": 15999,
  "painted": {
-  "ai_body": 2302952,
-  "ai_head": 2737417
+  "ai_body": 3456591,
+  "ai_head": 3828803
  },
  "ai_normal_map": {
   "ai_body": 2048,
@@ -231,5 +231,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 4168456
+ "glb_bytes": 3929344
 }
