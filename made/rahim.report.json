@@ -168,7 +168,7 @@
   ],
   "head_y": [
    -0.14454998075962067,
-   0.07632207125425339
+   0.0763435885310173
   ],
   "nose": [
    -0.0033,
@@ -179,18 +179,18 @@
  },
  "head_faces": 15999,
  "painted": {
-  "ai_body": 3456591,
-  "ai_head": 3828803
+  "ai_body": 3386027,
+  "ai_head": 3841929
  },
  "ai_normal_map": {
   "ai_body": 2048,
   "ai_head": 2048
  },
- "ai_arm_tubes": 4173,
+ "ai_arm_tubes": 3872,
  "ai_split_arms": 1819,
  "ai_cut_webs": 94,
  "meshes": {
-  "ai_body": 54981
+  "ai_body": 55611
  },
  "materials": {
   "ai_body_photo": [
@@ -231,5 +231,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 3929344
+ "glb_bytes": 3964396
 }
