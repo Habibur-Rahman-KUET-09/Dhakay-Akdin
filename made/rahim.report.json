@@ -114,7 +114,9 @@
    "proxy741/proxy741.proxy"
   ]
  },
- "errors": [],
+ "errors": [
+  "ai: Traceback (most recent call last):\n  File \"/home/runner/work/Dhakay-Akdin/Dhakay-Akdin/tool/characters/make_character.py\", line 201, in <module>\n    head = photo_fit.ai_head(os.path.join(HERE, \"ref\", P[\"head_mesh\"]), ai, alm, cut_z, P.get(\"head\", {}))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Dhakay-Akdin/Dhakay-Akdin/tool/characters/photo_fit.py\", line 755, in ai_head\n    head.vertex_groups.remove(seam)\nRuntimeError: Error: DeformGroup 'seam' not in object 'ai_head'\n\n"
+ ],
  "landmarks": {
   "sole": -0.0,
   "eyes": 1.5244,
@@ -156,35 +158,17 @@
   "front",
   "side"
  ],
- "painted": {
-  "ai_body": 2171382,
-  "ai_head": 2762795
- },
- "ai_normal_map": {
-  "ai_body": 2048,
-  "ai_head": 2048
- },
- "ai_arm_tubes": 3321,
- "ai_split_arms": 1819,
- "ai_cut_webs": 94,
  "meshes": {
-  "ai_body": 44906
+  "ai_body": 45000,
+  "ai_head": 15999,
+  "ai_head_high": 649601,
+  "ai_high": 333712,
+  "ai_whole": 45000,
+  "rahim": 13378,
+  "rahim.high-poly": 1020,
+  "rahim.short02": 1672
  },
  "materials": {
-  "ai_body_photo": [
-   "BSDF_PRINCIPLED",
-   "OUTPUT_MATERIAL",
-   "TEX_IMAGE",
-   "TEX_IMAGE",
-   "NORMAL_MAP"
-  ],
-  "ai_head_photo": [
-   "BSDF_PRINCIPLED",
-   "OUTPUT_MATERIAL",
-   "TEX_IMAGE",
-   "TEX_IMAGE",
-   "NORMAL_MAP"
-  ],
   "Dots Stroke": [],
   "Material": [
    "OUTPUT_MATERIAL",
@@ -209,5 +193,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 3058568
+ "glb_bytes": 34272012
 }
