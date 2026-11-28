@@ -33,9 +33,18 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libxi6 libxkbcommon0 libxrender1 libgl1 libsm6 libxxf86vm1 libxfixes3 libegl1 > /dev/null
-          tar=$(curl -s "https://download.blender.org/release/Blender${BLENDER_SERIES}/" | grep -oE "blender-${BLENDER_SERIES}\.[0-9]+-linux-x64\.tar\.xz" | sort -V | tail -1)
+          # The release page sometimes answers empty: ask again, and else
+          # take a known release of the series.
+          tar=""
+          for i in 1 2 3 4; do
+            tar=$(curl -s --retry 3 "https://download.blender.org/release/Blender${BLENDER_SERIES}/" | grep -oE "blender-${BLENDER_SERIES}\.[0-9]+-linux-x64\.tar\.xz" | sort -V | tail -1)
+            [ -n "$tar" ] && break
+            sleep $((i * 10))
+          done
+          [ -n "$tar" ] || tar="blender-${BLENDER_SERIES}.3-linux-x64.tar.xz"
           echo "Blender: $tar"
-          curl -sSL "https://download.blender.org/release/Blender${BLENDER_SERIES}/$tar" | tar -xJ -C "$RUNNER_TEMP"
+          curl -sSL --retry 5 --retry-delay 10 -o "$RUNNER_TEMP/blender.tar.xz" "https://download.blender.org/release/Blender${BLENDER_SERIES}/$tar"
+          tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/${tar%.tar.xz}" >> "$GITHUB_PATH"
 
       - name: MPFB and the MakeHuman system assets (CC0)
