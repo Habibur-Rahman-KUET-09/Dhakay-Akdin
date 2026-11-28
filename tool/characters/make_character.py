@@ -194,24 +194,42 @@ if SPEC.get("photos"):
             whole.name = "ai_whole"
             bpy.context.collection.objects.link(whole)
             parts = [ai]
-            if P.get("face") and "chin" in alm:
+            maps = {ai.name: amap}
+            if P.get("head_mesh") and "chin" in alm and "nose" in alm:
+                # A head of its own, made from the close-ups of his face.
+                cut_z = alm["chin"] - P.get("head", {}).get("below_chin", 0.045)
+                head = photo_fit.ai_head(os.path.join(HERE, "ref", P["head_mesh"]), ai, alm, cut_z, P.get("head", {}))
+                photo_fit.cut_above(ai, cut_z)
+                hlm = photo_fit.ai_landmarks(head, body, photos, P["marks"])
+                report["head_landmarks"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in hlm.items()}
+                hmap = photo_fit.Mapping({k: v for k, v in hlm.items() if k not in ("nose", "shift")}, photos, P["marks"], body.height)
+                if P.get("face"):
+                    hmap.faces = photo_fit.face_views(hlm, P["face"], os.path.join(HERE, "ref"))
+                    hmap.face_weight = P["face"].get("weight", 6.0)
+                maps[head.name] = hmap
+                parts.append(head)
+                bpy.data.objects.remove(whole, do_unlink=True)
+                whole = None
+                report["head_faces"] = len(head.data.polygons)
+            elif P.get("face") and "chin" in alm:
                 head = photo_fit.split_head(ai, alm["chin"] - 0.07)
                 if ai.get("ai_high"):
                     head["ai_high"] = ai["ai_high"]
+                maps[head.name] = amap
                 parts.append(head)
             report["painted"] = {}
             report["ai_normal_map"] = {}
             for part in parts:
                 vis = photo_fit.vertex_visibility(part, whole)
                 size = tex.get("head", 2048) if part.name == "ai_head" else tex["body"]
-                report["painted"][part.name] = photo_fit.paint(part, amap, photos, size, None, 0.8,
+                report["painted"][part.name] = photo_fit.paint(part, maps[part.name], photos, size, None, 0.8,
                                                                side_mirror_above=mirror, visibility=vis)
                 try:
                     report["ai_normal_map"][part.name] = photo_fit.bake_normals(part, tex.get("normal", 2048))
                 except Exception:
                     import traceback
                     report["errors"].append("bake: %s" % traceback.format_exc()[-700:])
-            for name in ("ai_high", "ai_whole"):
+            for name in ("ai_high", "ai_whole", "ai_head_high"):
                 o = bpy.data.objects.get(name)
                 if o is not None:
                     bpy.data.objects.remove(o, do_unlink=True)

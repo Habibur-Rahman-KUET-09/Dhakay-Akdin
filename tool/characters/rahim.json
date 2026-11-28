@@ -180,6 +180,14 @@
           957
         ]
       }
+    },
+    "head_mesh": "rahim_head.ai.glb",
+    "head_source": "made/rahim_head.hunyuan3d-2mv.0.glb",
+    "head": {
+      "faces": 16000,
+      "below_chin": 0.045,
+      "overlap": 0.015,
+      "seam": 0.025
     }
   }
 }

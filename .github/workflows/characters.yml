@@ -66,8 +66,16 @@ jobs:
         run: |
           git fetch -q origin characters || true
           for n in ${{ inputs.names }}; do
-            src=$(python3 -c "import json; print(json.load(open('tool/characters/$n.json')).get('photos', {}).get('ai_source', ''))")
-            if [ -n "$src" ]; then git show "origin/characters:$src" > "tool/characters/ref/$n.ai.glb" && ls -la "tool/characters/ref/$n.ai.glb"; fi
+            # Each (source on the branch, file in ref/) the spec names.
+            python3 -c "
+          import json
+          P = json.load(open('tool/characters/$n.json')).get('photos', {})
+          for src, dst in (('ai_source', 'ai_mesh'), ('head_source', 'head_mesh')):
+              if P.get(src) and P.get(dst):
+                  print(P[src], P[dst])
+          " | while read src dst; do
+              git show "origin/characters:$src" > "tool/characters/ref/$dst" && ls -la "tool/characters/ref/$dst"
+            done
           done
 
       - name: Make

@@ -644,6 +644,132 @@ def ai_body(path, body, spec):
     return obj
 
 
+def ai_head(path, ai, alm, cut_z, spec):
+    """A head made by the image-to-3D model from the close-ups of his face
+    (a bust: head, neck, collar), in place of the body shape's coarse head:
+    its largest piece only, scaled so its width at the tip of the nose (ear
+    to ear) is the body's there, moved so the noses meet, cut below the
+    neck a little under cut_z (the body is cut at cut_z), the cut edge
+    drawn onto the body's neck. Keeps a full copy for baking its folds.
+    Returns the head object."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in new if o.type == "MESH"]
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o in meshes)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    head = meshes[0]
+    mw = head.matrix_world.copy()
+    head.parent = None
+    head.matrix_world = mw
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o == head)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for o in new:
+        if o != head and o.name in bpy.data.objects:
+            bpy.data.objects.remove(o, do_unlink=True)
+    head.data.materials.clear()
+    # Only the largest piece (stray slivers go).
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=1e-5)
+    bpy.ops.mesh.separate(type="LOOSE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    pieces = [o for o in bpy.context.selected_objects if o.type == "MESH"]
+    head = max(pieces, key=lambda o: len(o.data.vertices))
+    for o in pieces:
+        if o != head:
+            bpy.data.objects.remove(o, do_unlink=True)
+    head.name = "ai_head"
+
+    def cloud(obj):
+        c = np.empty(len(obj.data.vertices) * 3)
+        obj.data.vertices.foreach_get("co", c)
+        return c.reshape(-1, 3)
+
+    hc = cloud(head)
+    bc = cloud(ai)
+    # The bust's nose: the most forward point in its upper half, near the middle.
+    zmid = (hc[:, 2].min() + hc[:, 2].max()) / 2.0
+    xmid = (hc[:, 0].min() + hc[:, 0].max()) / 2.0
+    wid = hc[:, 0].max() - hc[:, 0].min()
+    up = hc[(hc[:, 2] > zmid) & (np.abs(hc[:, 0] - xmid) < wid * 0.06)]
+    hn = up[np.argmin(up[:, 1])]
+    band = hc[np.abs(hc[:, 2] - hn[2]) < (hc[:, 2].max() - hc[:, 2].min()) * 0.006]
+    bust_w = band[:, 0].max() - band[:, 0].min()
+    bn = np.array(alm["nose"])
+    bb = bc[(np.abs(bc[:, 2] - bn[2]) < 0.008) & (np.abs(bc[:, 0]) < 0.14)]
+    body_w = bb[:, 0].max() - bb[:, 0].min()
+    k = body_w / bust_w * spec.get("scale", 1.0)
+    hc = (hc - hn) * k + bn
+    head.data.vertices.foreach_set("co", hc.ravel())
+    head.data.update()
+    overlap = spec.get("overlap", 0.015)
+    # The full shape, for baking.
+    high = head.copy()
+    high.data = head.data.copy()
+    high.name = "ai_head_high"
+    bpy.context.collection.objects.link(high)
+    for o in (head, high):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        gone = [f for f in bm.faces if f.calc_center_median().z < cut_z - overlap]
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+        loose = [v for v in bm.verts if not v.link_faces]
+        bmesh.ops.delete(bm, geom=loose, context="VERTS")
+        bm.to_mesh(o.data)
+        bm.free()
+        for p in o.data.polygons:
+            p.use_smooth = True
+        o.data.update()
+    head["ai_high"] = high.name
+    faces = len(head.data.polygons)
+    target = spec.get("faces", 14000)
+    if faces > target:
+        for o in bpy.context.view_layer.objects:
+            o.select_set(o == head)
+        bpy.context.view_layer.objects.active = head
+        dec = head.modifiers.new("fewer", "DECIMATE")
+        dec.ratio = target / faces
+        dec.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+    # The cut edge drawn onto the body's neck, fading out over a few cm.
+    seam = head.vertex_groups.new(name="seam")
+    reach = spec.get("seam", 0.025)
+    for v in head.data.vertices:
+        w = 1.0 - (v.co.z - (cut_z - overlap)) / (overlap + reach)
+        if w > 0:
+            seam.add([v.index], min(1.0, w), "REPLACE")
+    sw = head.modifiers.new("onto_neck", "SHRINKWRAP")
+    sw.target = ai
+    sw.wrap_method = "NEAREST_SURFACEPOINT"
+    sw.vertex_group = "seam"
+    sw.offset = 0.001
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o == head)
+    bpy.context.view_layer.objects.active = head
+    bpy.ops.object.modifier_apply(modifier=sw.name)
+    head.vertex_groups.remove(seam)
+    return head
+
+
+def cut_above(obj, z):
+    """Takes away obj's faces above height z."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    mw = obj.matrix_world
+    gone = [f for f in bm.faces if (mw @ f.calc_center_median()).z > z]
+    bmesh.ops.delete(bm, geom=gone, context="FACES")
+    loose = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
 def split_head(obj, below_chin_z):
     """The head (faces above a little under the chin) as an object of its
     own, so it gets a whole texture to itself. Returns it."""
