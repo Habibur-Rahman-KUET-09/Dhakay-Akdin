@@ -1,0 +1,30 @@
+name: backdrops
+
+# By hand: street panoramas from Poly Haven (CC0) for the home stage
+# (tool/fetch_backdrops.py), committed to game/backdrops.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Poly Haven HDRI ids (empty: list and save previews)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow && python3 tool/fetch_backdrops.py ${{ inputs.ids }}
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game/backdrops
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Street panoramas from Poly Haven (CC0) [skip ci]"
+          git pull --no-rebase -q origin main
+          git push
