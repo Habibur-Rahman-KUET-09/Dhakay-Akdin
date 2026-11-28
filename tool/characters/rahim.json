@@ -167,7 +167,8 @@
         "ears": [
           360,
           892
-        ]
+        ],
+        "nose": 510
       },
       "side": {
         "file": "rahim_face_side.png",

@@ -162,17 +162,25 @@ def head_face_views(head, spec, folder):
         rows = np.nonzero((~ph.background).any(1))[0]
         p_top = rows.min()
         best = (0, 0, 0)
-        for y in range(int(ph.h * 0.25), int(ph.h * 0.45)):
+        lo = int(f.get("eyes", ph.h * 0.3))
+        hi = int(f.get("nose", ph.h * 0.42))
+        for y in range(lo, hi + 1):
             xs = np.nonzero(~ph.background[y])[0]
             if len(xs) and xs.max() - xs.min() > best[0]:
                 best = (xs.max() - xs.min(), xs.min(), xs.max())
-        band = c[(c[:, 2] > nose[2] - 0.02) & (c[:, 2] < nose[2] + 0.05) & (np.abs(c[:, 0]) < 0.14)]
+        # The same span on the head: from the nose up to the eyes.
+        eyes_up = (f["nose"] - f["eyes"]) / max(1.0, best[0]) * 0.18 if "eyes" in f and "nose" in f else 0.04
+        band = c[(c[:, 2] > nose[2]) & (c[:, 2] < nose[2] + eyes_up) & (np.abs(c[:, 0]) < 0.14)]
         b0, b1 = band[:, 0].min(), band[:, 0].max()
         k = best[0] / max(1e-6, b1 - b0)
         cx, bx = (best[1] + best[2]) / 2.0, (b0 + b1) / 2.0
 
-        def front(p, k=k, cx=cx, bx=bx, p_top=p_top):
-            return cx + (p[:, 0] - bx) * k, p_top + (top - p[:, 2]) * k
+        # Up and down by the tip of the nose (the AI's hair is not quite
+        # as tall as the photo's, so its top would set the face too low).
+        nose_row = f.get("nose", p_top + (top - nose[2]) * k)
+
+        def front(p, k=k, cx=cx, bx=bx, nose_row=nose_row, nz=nose[2]):
+            return cx + (p[:, 0] - bx) * k, nose_row + (nz - p[:, 2]) * k
         out.append(("front", ph, front))
     sd = spec.get("side")
     if sd:
@@ -189,8 +197,8 @@ def head_face_views(head, spec, folder):
         y0, y1 = nose[1], at_nose[:, 1].max()
         k = (best[2] - best[0]) / max(1e-6, y1 - y0)
 
-        def side(p, k=k, n=best[0], y0=y0, p_top=p_top):
-            return n + (p[:, 1] - y0) * k, p_top + (top - p[:, 2]) * k
+        def side(p, k=k, n=best[0], y0=y0, nose_row=best[1], nz=nose[2]):
+            return n + (p[:, 1] - y0) * k, nose_row + (nz - p[:, 2]) * k
         out.append(("side", ph, side))
     return out
 
@@ -1241,7 +1249,11 @@ def colour_at(pos, nrm, mapping, photos, arm_fix, side_mirror_above, only_skin=N
     faces = getattr(mapping, "faces", None)
     if faces:
         chin = mapping.lm.get("chin", mapping.lm["sole"] + mapping.height * 0.86)
-        head = np.clip((pos[:, 2] - (chin - 0.045)) / 0.03, 0.0, 1.0) * mapping.face_weight
+        on_head = np.clip((pos[:, 2] - (chin - 0.045)) / 0.03, 0.0, 1.0)
+        head = on_head * mapping.face_weight
+        # The whole-body photos' front and side are far blurrier there: off.
+        views["front"] = views["front"] * (1.0 - on_head)
+        views["side"] = views["side"] * (1.0 - on_head)
         for kind, ph, to_px in faces:
             # Sharper falloff than the body's: where the two close-ups meet
             # on the cheek, one of them clearly wins (no doubled eyes).
