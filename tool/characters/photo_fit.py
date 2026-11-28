@@ -752,7 +752,9 @@ def ai_head(path, ai, alm, cut_z, spec):
         o.select_set(o == head)
     bpy.context.view_layer.objects.active = head
     bpy.ops.object.modifier_apply(modifier=sw.name)
-    head.vertex_groups.remove(seam)
+    g = head.vertex_groups.get("seam")
+    if g is not None:
+        head.vertex_groups.remove(g)
     return head
 
 
