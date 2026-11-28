@@ -65,10 +65,15 @@ def run(space, name, out, extra):
     c = client(space)
     kwargs = {}
     api_name = None
+    out_name = name
     for kv in extra:
         k, v = kv.split("=", 1)
         if k == "api_name":
             api_name = v
+            continue
+        if k == "out":
+            # Saved under this name instead (e.g. rahim_head).
+            out_name = v
             continue
         # file:front -> that photo; numbers and true/false as such.
         if v.startswith("file:"):
@@ -97,7 +102,7 @@ def run(space, name, out, extra):
     os.makedirs(out, exist_ok=True)
     tag = space.split("/")[-1].lower().replace(".", "")
     for i, f in enumerate(files):
-        dest = os.path.join(out, "%s.%s.%d%s" % (name, tag, i, os.path.splitext(f)[1] or ".glb"))
+        dest = os.path.join(out, "%s.%s.%d%s" % (out_name, tag, i, os.path.splitext(f)[1] or ".glb"))
         shutil.copy(f, dest)
         print("saved", dest, os.path.getsize(dest))
 
