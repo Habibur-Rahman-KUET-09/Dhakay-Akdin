@@ -1099,7 +1099,7 @@ def vertex_visibility(obj, whole=None):
     return vis
 
 
-def ensure_uv(obj):
+def ensure_uv(obj, angle=72, margin=0.004):
     if obj.data.uv_layers:
         return
     bpy.context.view_layer.objects.active = obj
@@ -1107,8 +1107,40 @@ def ensure_uv(obj):
         ob.select_set(ob == obj)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.02)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin)
     bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def cylinder_uv(obj):
+    """A head unwrapped like a label round a jar: u the angle round the
+    vertical through its middle (the seam at the back of the head), v the
+    height. One piece, so the face gets the texture's full width and no
+    seams cross it. Faces across the seam reach past u = 1 (the texture
+    repeats)."""
+    me = obj.data
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    cx = (co[:, 0].min() + co[:, 0].max()) / 2.0
+    cy = (co[:, 1].min() + co[:, 1].max()) / 2.0
+    z0, z1 = co[:, 2].min(), co[:, 2].max()
+    # 0.5 at the face (-y), 0 and 1 at the back.
+    u = np.arctan2(co[:, 0] - cx, -(co[:, 1] - cy)) / (2 * math.pi) + 0.5
+    v = (co[:, 2] - z0) / max(1e-6, z1 - z0)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uvl = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        us = [u[l.vert.index] for l in f.loops]
+        wrap = max(us) - min(us) > 0.5
+        for l in f.loops:
+            uu = u[l.vert.index]
+            if wrap and uu < 0.5:
+                uu += 1.0
+            l[uvl].uv = (uu, v[l.vert.index])
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
 
 
 def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mirror_above=None, skin_below=None,
@@ -1147,8 +1179,15 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
     limb_done = np.zeros((size, size), dtype=bool)
     if base is not None:
         img[:] = base
+    # A triangle past u = 1 (across a wrapped seam) is painted where the
+    # repeating texture shows it too: once more, a texture's width back.
+    jobs = []
     for tri in mesh.loop_triangles:
         uv = np.array([tuple(uvl[l].uv) for l in tri.loops]) * size
+        jobs.append((tri, uv))
+        if uv[:, 0].max() > size:
+            jobs.append((tri, uv - np.array([size, 0.0])))
+    for tri, uv in jobs:
         vi = list(tri.vertices)
         x0, y0 = np.floor(uv.min(0)).astype(int)
         x1, y1 = np.ceil(uv.max(0)).astype(int)

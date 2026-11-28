@@ -220,6 +220,8 @@ if SPEC.get("photos"):
             report["painted"] = {}
             report["ai_normal_map"] = {}
             for part in parts:
+                if part.name == "ai_head":
+                    photo_fit.cylinder_uv(part)
                 vis = photo_fit.vertex_visibility(part, whole)
                 size = tex.get("head", 2048) if part.name == "ai_head" else tex["body"]
                 report["painted"][part.name] = photo_fit.paint(part, maps[part.name], photos, size, None, 0.8,
