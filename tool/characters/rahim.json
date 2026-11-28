@@ -155,6 +155,31 @@
     "ai": {
       "faces": 45000,
       "bake_normals": true
+    },
+    "face": {
+      "about": "Close-ups of his face (1254 px square, white ground): pixel rows of the eyes, the mouth and the bottom of the chin; front: the head's left and right edges at the eyes (with the ears); side (facing left, his left side): the tip of the nose and the back of the head at the nose's height.",
+      "weight": 6.0,
+      "front": {
+        "file": "rahim_face_front.png",
+        "eyes": 385,
+        "mouth": 590,
+        "chin": 722,
+        "ears": [
+          360,
+          892
+        ]
+      },
+      "side": {
+        "file": "rahim_face_side.png",
+        "eyes": 428,
+        "nose": 540,
+        "mouth": 636,
+        "chin": 795,
+        "nose_back": [
+          274,
+          957
+        ]
+      }
     }
   }
 }

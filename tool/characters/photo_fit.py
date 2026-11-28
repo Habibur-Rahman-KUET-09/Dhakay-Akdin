@@ -14,6 +14,7 @@
 Blender is Z up, the body faces -Y, his left is +X. Photo fractions: 0 at
 the soles, 1 at the top of the head."""
 import math
+import os
 
 import bmesh
 import bpy
@@ -99,6 +100,47 @@ class Photo:
     def row(self, f):
         i = int(round(min(max(f, 0.0), 1.0) * (len(self.rows) - 1)))
         return self.rows[i]
+
+
+class FacePhoto(Photo):
+    """A close-up of his face (head and shoulders on white): only its own
+    marks place it, see face_views."""
+
+    def __init__(self, path):
+        super().__init__(path, {"top": 0, "bottom": 0, "height_px": 1, "centre": 0, "rows": []})
+
+
+def face_views(alm, spec, folder):
+    """The close-ups of his face, each with how a model point lands on it:
+    heights by its eyes and chin against the model's, across by the head's
+    width at the eyes (front) or its depth from the tip of the nose to the
+    back of the head (side). [(kind, photo, to_px)]."""
+    out = []
+    if not {"eyes", "chin"} <= set(alm):
+        return out
+    span = alm["eyes"] - alm["chin"]
+    f = spec.get("front")
+    if f and "ear_x" in alm:
+        ph = FacePhoto(os.path.join(folder, f["file"]))
+        ky = (f["chin"] - f["eyes"]) / span
+        ex0, ex1 = alm["ear_x"]
+        kx = (f["ears"][1] - f["ears"][0]) / max(1e-6, ex1 - ex0)
+        mid = (f["ears"][0] + f["ears"][1]) / 2.0
+
+        def front(p, ky=ky, kx=kx, mid=mid, eyes=f["eyes"], ex=(ex0 + ex1) / 2.0):
+            return mid + (p[:, 0] - ex) * kx, eyes + (alm["eyes"] - p[:, 2]) * ky
+        out.append(("front", ph, front))
+    sd = spec.get("side")
+    if sd and "head_y" in alm:
+        ph = FacePhoto(os.path.join(folder, sd["file"]))
+        ky = (sd["chin"] - sd["eyes"]) / span
+        hy0, hy1 = alm["head_y"]
+        kx = (sd["nose_back"][1] - sd["nose_back"][0]) / max(1e-6, hy1 - hy0)
+
+        def side(p, ky=ky, kx=kx, eyes=sd["eyes"], nose=sd["nose_back"][0], hy0=hy0):
+            return nose + (p[:, 1] - hy0) * kx, eyes + (alm["eyes"] - p[:, 2]) * ky
+        out.append(("side", ph, side))
+    return out
 
 
 # --- Model landmarks ----------------------------------------------------------------------
@@ -994,6 +1036,25 @@ def colour_at(pos, nrm, mapping, photos, arm_fix, side_mirror_above, only_skin=N
         right = np.clip(-nrm[:, 0], 0, 1) ** 2 * (pos[:, 2] > side_mirror_above)
         side_w = side_w + right
     views["side"] = side_w
+    # Close-ups of the face, far sharper there than the whole-body photos.
+    faces = getattr(mapping, "faces", None)
+    if faces:
+        chin = mapping.lm.get("chin", mapping.lm["sole"] + mapping.height * 0.86)
+        head = np.clip((pos[:, 2] - (chin - 0.045)) / 0.03, 0.0, 1.0) * mapping.face_weight
+        for kind, ph, to_px in faces:
+            if kind == "front":
+                wv = np.clip(-nrm[:, 1], 0, 1) ** 2 * head
+            else:
+                wv = np.abs(nrm[:, 0]) ** 2 * head
+            if vis is not None and kind in vis:
+                wv = wv * vis[kind]
+            if not wv.any():
+                continue
+            xs, ys = to_px(pos)
+            col, ok = ph.sample(xs, ys)
+            wv = wv * ok
+            acc += col * wv[:, None]
+            wsum += wv
     for view, wv in views.items():
         if view not in photos or not wv.any():
             continue

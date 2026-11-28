@@ -181,6 +181,10 @@ if SPEC.get("photos"):
             alm = photo_fit.ai_landmarks(ai, body, photos, P["marks"])
             report["ai_landmarks"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in alm.items()}
             amap = photo_fit.Mapping({k: v for k, v in alm.items() if k not in ("nose", "shift")}, photos, P["marks"], body.height)
+            if P.get("face"):
+                amap.faces = photo_fit.face_views(alm, P["face"], os.path.join(HERE, "ref"))
+                amap.face_weight = P["face"].get("weight", 6.0)
+                report["ai_face_photos"] = [k for k, _, _ in amap.faces]
             vis = photo_fit.vertex_visibility(ai)
             report["ai_hidden"] = {k: int((v < 0.5).sum()) for k, v in vis.items()}
             tex = P.get("texture", {"body": 2048})
