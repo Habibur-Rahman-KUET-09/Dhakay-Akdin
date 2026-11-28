@@ -13,6 +13,7 @@ const Heroes = preload("res://scripts/world/heroes.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
 const People = preload("res://scripts/world/people.gd")
 const City = preload("res://scripts/world/city.gd")
+const RealRickshaw = preload("res://scripts/world/real_rickshaw.gd")
 ## The street photo behind a real-looking person by day, and how far it is
 ## turned so the road runs away behind him.
 const BACKDROP := "res://backdrops/street_day.jpg"
@@ -399,9 +400,7 @@ func _build_real() -> void:
 	if who == "rickshaw":
 		var paint := _look("paint")
 		var art := _look("art")
-		var r := Models.player_rickshaw(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))
-		(r.get_meta("rider") as MeshInstance3D).visible = false
-		_paint_vehicle(r)
+		var r := RealRickshaw.make(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))
 		r.position = Vector3(1.35, 0, 1.7)
 		r.rotation.y = -0.55
 		_pivot.add_child(r)

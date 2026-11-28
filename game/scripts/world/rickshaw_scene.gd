@@ -20,6 +20,7 @@ const Chatter = preload("res://scripts/ui/chatter.gd")
 const City = preload("res://scripts/world/city.gd")
 const Models = preload("res://scripts/world/models.gd")
 const People = preload("res://scripts/world/people.gd")
+const RealRickshaw = preload("res://scripts/world/real_rickshaw.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
 const Traffic = preload("res://scripts/world/traffic.gd")
 const Music = preload("res://scripts/ui/music.gd")
@@ -304,13 +305,18 @@ func _ready() -> void:
 			hood_colour = Color(str(cycle.box))
 			body_colour = Color(str(cycle.frame))
 		rickshaw = Models.player_bicycle(hood_colour, body_colour)
+	elif People.has("rickshaw"):
+		# The real-looking Rahim rides a real-looking rickshaw.
+		rickshaw = RealRickshaw.make(hood_colour, body_colour, hood_style)
 	else:
 		rickshaw = Models.player_rickshaw(hood_colour, body_colour, hood_style)
 	var own := _palette.duplicate()
 	own[0] = hood_colour
 	own[1] = body_colour
 	_paint = Models.traffic_material(own, false)
-	(rickshaw.get_meta("body") as MeshInstance3D).material_override = _paint
+	var real := rickshaw.has_meta("real")
+	if not real:
+		(rickshaw.get_meta("body") as MeshInstance3D).material_override = _paint
 	if rickshaw.has_meta("rider"):
 		# Rahim Chacha's clothes: an orange shirt and a blue lungi, or a
 		# bought outfit.
@@ -330,7 +336,8 @@ func _ready() -> void:
 			_person = null
 	var plain := Models.material()
 	for w in rickshaw.get_meta("wheels"):
-		(w as MeshInstance3D).material_override = plain
+		if not real:
+			(w as MeshInstance3D).material_override = plain
 	if mode != "delivery":
 		_back_art(rickshaw, progress.worn("rickshaw", "plate"), progress.worn("rickshaw", "slogan"))
 	# A passenger on the seat, shown during a trip.

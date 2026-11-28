@@ -80,6 +80,18 @@ func test_rahim_is_a_real_person_with_a_rig() -> void:
 		p.free()
 
 
+func test_the_real_rickshaw_has_the_cartoon_ones_parts() -> void:
+	var RealRickshaw = load("res://scripts/world/real_rickshaw.gd")
+	for style in 3:
+		var r: Node3D = RealRickshaw.make(Color.YELLOW, Color.MAGENTA, style)
+		check(r.has_meta("real"), "marked real, so nobody repaints it")
+		eq((r.get_meta("wheels") as Array).size(), 3, "three wheels to spin")
+		var body: MeshInstance3D = r.get_meta("body")
+		eq(body.mesh.get_surface_count(), 7, "paint, cloth, chrome, steel, rubber, vinyl, wood")
+		check(not (r.get_meta("rider") as Node3D).visible, "no cartoon rider")
+		r.free()
+
+
 func test_google_sign_in_says_what_went_wrong() -> void:
 	var Cloud = load("res://scripts/ui/cloud.gd")
 	eq(Cloud.google_error("CANCELLED"), "CANCELLED", "the picker closed")
