@@ -152,6 +152,10 @@
   ],
   "shift": -0.0224
  },
+ "ai_face_photos": [
+  "front",
+  "side"
+ ],
  "ai_hidden": {
   "front": 10726,
   "back": 12260,
@@ -199,5 +203,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 2433548
+ "glb_bytes": 2438896
 }
