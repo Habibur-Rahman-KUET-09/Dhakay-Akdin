@@ -12,6 +12,24 @@ const Graphics = preload("res://scripts/ui/graphics.gd")
 const Heroes = preload("res://scripts/world/heroes.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
 const People = preload("res://scripts/world/people.gd")
+const City = preload("res://scripts/world/city.gd")
+## The street photo behind a real-looking person by day, and how far it is
+## turned so the road runs away behind him.
+const BACKDROP := "res://backdrops/street_day.jpg"
+const BACKDROP_TURN := 0.0
+## Photo asphalt under a real person, fading out into the street photo.
+const GROUND_CODE := """
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
+varying vec3 wpos;
+void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	ALBEDO = texture(tex, wpos.xz * 0.35).rgb * vec3(0.92, 0.9, 0.88);
+	ROUGHNESS = 0.95;
+	ALPHA = 1.0 - smoothstep(2.2, 5.5, length(wpos.xz));
+}
+"""
 
 var who := "rickshaw"
 var progress: Object
@@ -31,6 +49,7 @@ var _busy := false
 ## A real-looking person (people.gd) instead of a cartoon hero: softer,
 ## warmer light with shadows, and their own idle and gestures.
 var _real := false
+var _photo: Texture2D
 ## How far the camera stands, and the height it looks at (per character).
 var _dist := 5.0
 var _look_y := 1.0
@@ -54,6 +73,7 @@ func _ready() -> void:
 	add_child(_vp)
 	_real = People.has(who)
 	if _real:
+		_vp.transparent_bg = _backdrop() == null
 		_real_light()
 	else:
 		var env := Environment.new()
@@ -91,7 +111,9 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
-	_pivot.rotation.y = sin(_t * 0.3) * 0.32
+	# A slow turn to show him round; less for a real person, whose street
+	# behind stays still.
+	_pivot.rotation.y = sin(_t * 0.3) * (0.12 if _real else 0.32)
 	if _camera != null:
 		_camera.position.y = _look_y + 0.75 + sin(_t * 0.8) * 0.02
 	if _hero == null:
@@ -269,6 +291,9 @@ func _build() -> void:
 	_dist = 4.6
 	_look_y = 0.85
 	var hero_at := Vector3(-0.45, 0, -0.35)
+	if _real and _backdrop() != null:
+		_build_real()
+		return
 	match who:
 		"rickshaw":
 			_ground(Color("6B6E76"))
@@ -344,22 +369,130 @@ func _paint_vehicle(v: Node3D) -> void:
 		(w as MeshInstance3D).material_override = plain
 
 
-## Light for a real-looking person: a soft sky all round (no HDRI file to
-## carry), a warm low sun with soft shadows, and a cool light from behind
-## that draws their edge out of the background. Filmic tones so skin and
-## cloth do not burn out.
+## The street photo behind a real-looking person by day (a Poly Haven
+## panorama, game/backdrops), or null: by night, or if it is missing.
+func _backdrop() -> Texture2D:
+	if night or not FileAccess.file_exists(BACKDROP):
+		return null
+	if _photo == null:
+		var img := Image.new()
+		if img.load_jpg_from_buffer(FileAccess.get_file_as_bytes(BACKDROP)) != OK:
+			return null
+		_photo = ImageTexture.create_from_image(img)
+	return _photo
+
+
+## A real-looking person on a real street: the photo all round, a patch of
+## asphalt under him that fades into the photo's road and takes his shadow,
+## and his rickshaw parked behind, half out of the picture, so he is the
+## one you look at.
+func _build_real() -> void:
+	_hero = People.make(who)
+	_real = _hero != null and _hero.has_rig()
+	if not _real:
+		if _hero != null:
+			_hero.free()
+		_hero = Heroes.hero(who, _look("outfit") if who in ["rickshaw", "tea", "fuchka"] else {})
+	else:
+		_hero.wear(_look("outfit"))
+	_real_ground()
+	if who == "rickshaw":
+		var paint := _look("paint")
+		var art := _look("art")
+		var r := Models.player_rickshaw(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))
+		(r.get_meta("rider") as MeshInstance3D).visible = false
+		_paint_vehicle(r)
+		r.position = Vector3(1.35, 0, 1.7)
+		r.rotation.y = -0.55
+		_pivot.add_child(r)
+		_blob(Vector3(1.35, 0, 1.7), Vector2(1.4, 2.3), -0.55, 0.7)
+	# Life size and in the middle: the camera comes close to see his face.
+	_dist = 3.7
+	_look_y = 0.82
+	_hero.position = Vector3(0.12, 0, -0.2)
+	_hero.rotation.y = 0.2
+	_pivot.add_child(_hero)
+	_blob(_hero.position + Vector3(0, 0, 0.02), Vector2(0.75, 0.5), 0.2, 0.85)
+
+
+## A soft dark patch on the ground where something stands, so it sits on
+## the street instead of floating over it.
+func _blob(at: Vector3, size: Vector2, yaw: float, strength: float) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, strength))
+	g.set_color(1, Color(0, 0, 0, 0))
+	g.add_point(0.45, Color(0, 0, 0, strength * 0.55))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = tex
+	m.render_priority = 1
+	var q := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = size
+	q.mesh = quad
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = at + Vector3(0, 0.006, 0)
+	q.rotation.y = yaw
+	_pivot.add_child(q)
+
+
+func _real_ground() -> void:
+	var g := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(14, 14)
+	g.mesh = plane
+	var m := ShaderMaterial.new()
+	m.shader = _ground_shader()
+	m.set_shader_parameter("tex", City._texture(City._photo("asphalt")))
+	g.material_override = m
+	g.position.y = 0.002
+	_vp.add_child(g)
+
+
+static func _ground_shader() -> Shader:
+	var sh := Shader.new()
+	sh.code = GROUND_CODE
+	return sh
+
+
+## Light for a real-looking person. By day it comes from the street photo
+## itself (the sky all round, the sun where the photo has it); by night, or
+## without the photo, from a soft made-up sky. A warm sun with soft shadows,
+## and a cool light from behind that draws their edge out. Filmic tones,
+## a little less colour, so skin and cloth do not burn out.
 func _real_light() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("1B2A4A") if night else Color("6F9BD1")
-	sky_mat.sky_horizon_color = Color("4A4E68") if night else Color("E9D9C2")
-	sky_mat.ground_bottom_color = Color("1A1A1E") if night else Color("5A4A3C")
-	sky_mat.ground_horizon_color = Color("3A3A44") if night else Color("C9B79F")
-	sky_mat.sun_angle_max = 30.0
 	var sky := Sky.new()
-	sky.sky_material = sky_mat
+	var photo := _backdrop()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
+	if photo != null:
+		var pano := PanoramaSkyMaterial.new()
+		pano.panorama = photo
+		pano.energy_multiplier = 0.95
+		sky.sky_material = pano
+		env.background_mode = Environment.BG_SKY
+		env.sky_rotation = Vector3(0, BACKDROP_TURN, 0)
+	else:
+		var sky_mat := ProceduralSkyMaterial.new()
+		sky_mat.sky_top_color = Color("1B2A4A") if night else Color("6F9BD1")
+		sky_mat.sky_horizon_color = Color("4A4E68") if night else Color("E9D9C2")
+		sky_mat.ground_bottom_color = Color("1A1A1E") if night else Color("5A4A3C")
+		sky_mat.ground_horizon_color = Color("3A3A44") if night else Color("C9B79F")
+		sky_mat.sun_angle_max = 30.0
+		sky.sky_material = sky_mat
+		env.background_mode = Environment.BG_CLEAR_COLOR
 	env.sky = sky
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 0.88
+	env.adjustment_contrast = 1.04
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.45 if night else 0.85
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY

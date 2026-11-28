@@ -102,8 +102,8 @@ func idle(dt: float) -> void:
 	var sway := sin(_t * 1.05) * 0.025
 	_turn("upperarm_l", arm_l + Vector3(sway, 0, 0))
 	_turn("upperarm_r", arm_r + Vector3(-sway, 0, 0))
-	_turn("lowerarm_l", fore_l + Vector3(-0.06, 0, 0))
-	_turn("lowerarm_r", fore_r + Vector3(-0.06, 0, 0))
+	_turn("lowerarm_l", fore_l + Vector3(-0.2, 0, 0))
+	_turn("lowerarm_r", fore_r + Vector3(-0.2, 0, 0))
 	_turn("hand_r", hand_r)
 
 

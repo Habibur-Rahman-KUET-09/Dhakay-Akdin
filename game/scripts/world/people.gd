@@ -6,7 +6,7 @@ extends RefCounted
 const Person = preload("res://scripts/world/person.gd")
 
 const FILES := {"rickshaw": "rahim"}
-const GESTURES := {"rickshaw": "ring"}
+const GESTURES := {"rickshaw": "nod"}
 
 
 static func path(who: String) -> String:
