@@ -644,6 +644,27 @@ def ai_body(path, body, spec):
     return obj
 
 
+def split_head(obj, below_chin_z):
+    """The head (faces above a little under the chin) as an object of its
+    own, so it gets a whole texture to itself. Returns it."""
+    head = obj.copy()
+    head.data = obj.data.copy()
+    head.name = "ai_head"
+    bpy.context.collection.objects.link(head)
+    mw = obj.matrix_world
+    for o, keep_head in ((head, True), (obj, False)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        gone = [f for f in bm.faces if ((mw @ f.calc_center_median()).z > below_chin_z) != keep_head]
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+        loose = [v for v in bm.verts if not v.link_faces]
+        bmesh.ops.delete(bm, geom=loose, context="VERTS")
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.update()
+    return head
+
+
 def bake_normals(low, size):
     """The full AI shape's fine folds (cloth creases, the face, the hair)
     baked from the kept copy onto the lighter one as a tangent-space normal
@@ -679,7 +700,6 @@ def bake_normals(low, size):
     nm.inputs["Strength"].default_value = 1.0
     nt.links.new(tex.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
-    bpy.data.objects.remove(high, do_unlink=True)
     del low["ai_high"]
     return size
 
@@ -868,13 +888,14 @@ def cut_webs(obj, rig):
     return len(gone)
 
 
-def vertex_visibility(obj):
+def vertex_visibility(obj, whole=None):
     """For each vertex, whether each photo's camera sees it (1) or another
     part of him is in the way (0): front from -Y, back from +Y, the side
-    from its own side (+X, or -X for his right, mirrored)."""
+    from its own side (+X, or -X for his right, mirrored). `whole`: the
+    whole of him to test against, when obj is only a part."""
     from mathutils.bvhtree import BVHTree
     deps = bpy.context.evaluated_depsgraph_get()
-    tree = BVHTree.FromObject(obj, deps)
+    tree = BVHTree.FromObject(whole or obj, deps)
     mw = obj.matrix_world
     nm = mw.to_3x3()
     n = len(obj.data.vertices)
@@ -1042,10 +1063,12 @@ def colour_at(pos, nrm, mapping, photos, arm_fix, side_mirror_above, only_skin=N
         chin = mapping.lm.get("chin", mapping.lm["sole"] + mapping.height * 0.86)
         head = np.clip((pos[:, 2] - (chin - 0.045)) / 0.03, 0.0, 1.0) * mapping.face_weight
         for kind, ph, to_px in faces:
+            # Sharper falloff than the body's: where the two close-ups meet
+            # on the cheek, one of them clearly wins (no doubled eyes).
             if kind == "front":
-                wv = np.clip(-nrm[:, 1], 0, 1) ** 2 * head
+                wv = np.clip(-nrm[:, 1], 0, 1) ** 6 * head
             else:
-                wv = np.abs(nrm[:, 0]) ** 2 * head
+                wv = np.abs(nrm[:, 0]) ** 6 * head
             if vis is not None and kind in vis:
                 wv = wv * vis[kind]
             if not wv.any():

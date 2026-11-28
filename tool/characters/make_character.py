@@ -185,19 +185,41 @@ if SPEC.get("photos"):
                 amap.faces = photo_fit.face_views(alm, P["face"], os.path.join(HERE, "ref"))
                 amap.face_weight = P["face"].get("weight", 6.0)
                 report["ai_face_photos"] = [k for k, _, _ in amap.faces]
-            vis = photo_fit.vertex_visibility(ai)
-            report["ai_hidden"] = {k: int((v < 0.5).sum()) for k, v in vis.items()}
             tex = P.get("texture", {"body": 2048})
-            report["painted"] = {"ai": photo_fit.paint(ai, amap, photos, tex["body"], None, 0.8,
-                                                       side_mirror_above=alm.get("chin", body.floor + body.height * 0.86), visibility=vis)}
-            try:
-                report["ai_normal_map"] = photo_fit.bake_normals(ai, tex.get("normal", 2048))
-            except Exception:
-                import traceback
-                report["errors"].append("bake: %s" % traceback.format_exc()[-700:])
-            high = bpy.data.objects.get("ai_high")
-            if high is not None:
-                bpy.data.objects.remove(high, do_unlink=True)
+            mirror = alm.get("chin", body.floor + body.height * 0.86)
+            # The head on its own texture (the face gets far more pixels);
+            # what hides what is still tested against the whole of him.
+            whole = ai.copy()
+            whole.data = ai.data.copy()
+            whole.name = "ai_whole"
+            bpy.context.collection.objects.link(whole)
+            parts = [ai]
+            if P.get("face") and "chin" in alm:
+                head = photo_fit.split_head(ai, alm["chin"] - 0.07)
+                if ai.get("ai_high"):
+                    head["ai_high"] = ai["ai_high"]
+                parts.append(head)
+            report["painted"] = {}
+            report["ai_normal_map"] = {}
+            for part in parts:
+                vis = photo_fit.vertex_visibility(part, whole)
+                size = tex.get("head", 2048) if part.name == "ai_head" else tex["body"]
+                report["painted"][part.name] = photo_fit.paint(part, amap, photos, size, None, 0.8,
+                                                               side_mirror_above=mirror, visibility=vis)
+                try:
+                    report["ai_normal_map"][part.name] = photo_fit.bake_normals(part, tex.get("normal", 2048))
+                except Exception:
+                    import traceback
+                    report["errors"].append("bake: %s" % traceback.format_exc()[-700:])
+            for name in ("ai_high", "ai_whole"):
+                o = bpy.data.objects.get(name)
+                if o is not None:
+                    bpy.data.objects.remove(o, do_unlink=True)
+            if len(parts) > 1:
+                for o in bpy.context.view_layer.objects:
+                    o.select_set(o in parts)
+                bpy.context.view_layer.objects.active = ai
+                bpy.ops.object.join()
             clothes.bind(ai, human)
             report["ai_arm_tubes"] = photo_fit.arm_tubes(ai, human, human.parent)
             report["ai_split_arms"] = photo_fit.split_arms(ai, photos, body)
