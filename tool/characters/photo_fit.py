@@ -1297,19 +1297,35 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
     return int(have.sum())
 
 
+## How sharply each view gives way to the next as the surface turns: 2
+## blends them widely (photos of a real man, a little different each);
+## higher, each part takes the view that faces it (cartoon views, where a
+## blend shows as doubled lines). And how much more the front view counts
+## on the face when there are no close-ups. Set from the spec.
+VIEW_POWER = 2.0
+FRONT_FACE = 1.0
+
+
 def colour_at(pos, nrm, mapping, photos, arm_fix, side_mirror_above, only_skin=None, vis=None):
     """The colour at model points (n, 3) with normals, from the photos."""
     n = pos.shape[0]
     acc = np.zeros((n, 3), dtype=np.float32)
     wsum = np.zeros(n, dtype=np.float32)
-    views = {"front": np.clip(-nrm[:, 1], 0, 1) ** 2, "back": np.clip(nrm[:, 1], 0, 1) ** 2}
+    k = VIEW_POWER
+    views = {"front": np.clip(-nrm[:, 1], 0, 1) ** k, "back": np.clip(nrm[:, 1], 0, 1) ** k}
     # The side photo shows his left (+X); his right side only from it above
     # the chin (the head is near enough the same both sides).
-    side_w = np.clip(nrm[:, 0], 0, 1) ** 2
+    side_w = np.clip(nrm[:, 0], 0, 1) ** k
     if side_mirror_above is not None:
-        right = np.clip(-nrm[:, 0], 0, 1) ** 2 * (pos[:, 2] > side_mirror_above)
+        right = np.clip(-nrm[:, 0], 0, 1) ** k * (pos[:, 2] > side_mirror_above)
         side_w = side_w + right
     views["side"] = side_w
+    if FRONT_FACE > 1.0 and not getattr(mapping, "faces", None) and "chin" in getattr(mapping, "lm", {}):
+        # No close-ups: the front view is the sharpest of the face; where
+        # it and the side both see a cheek, the front wins (one pair of
+        # eyes, not the side view's laid over them a little off).
+        on_head = np.clip((pos[:, 2] - (mapping.lm["chin"] - 0.02)) / 0.03, 0.0, 1.0)
+        views["front"] = views["front"] * (1.0 + (FRONT_FACE - 1.0) * on_head)
     # Close-ups of the face, far sharper there than the whole-body photos.
     faces = getattr(mapping, "faces", None)
     if faces:

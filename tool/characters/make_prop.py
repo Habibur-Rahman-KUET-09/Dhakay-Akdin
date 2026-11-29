@@ -133,6 +133,8 @@ try:
             views[v] = View(path)
     report["views"] = list(views)
     mapping = PropMapping(size, views)
+    # Cartoon views: each part from the view that faces it (no blending).
+    photo_fit.VIEW_POWER = float(P.get("view_power", 6.0))
     photo_fit.ensure_uv(obj)
     vis = photo_fit.vertex_visibility(obj)
     report["texels"] = photo_fit.paint(obj, mapping, views, P.get("texture", 1024), None, roughness=P.get("roughness", 0.6),

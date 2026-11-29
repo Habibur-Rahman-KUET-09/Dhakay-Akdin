@@ -171,6 +171,8 @@ if SPEC.get("photos"):
     lm = photo_fit.model_landmarks(body, added.get("eyes"))
     report["landmarks"] = {k: (round(v, 4) if isinstance(v, float) else [round(x, 4) for x in v]) for k, v in lm.items()}
     mapping = photo_fit.Mapping(lm, photos, P["marks"], body.height)
+    photo_fit.VIEW_POWER = float(P.get("view_power", 2.0))
+    photo_fit.FRONT_FACE = float(P.get("front_face", 1.0))
     AI = bool(P.get("ai_mesh"))
     if AI:
         # The AI's shape of him, painted from the photos where each camera
