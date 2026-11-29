@@ -14,7 +14,7 @@ on:
         description: "Space(s), e.g. tencent/Hunyuan3D-2"
         default: "tencent/Hunyuan3D-2 tencent/Hunyuan3D-2mv tencent/Hunyuan3D-2.1 microsoft/TRELLIS"
       name:
-        description: "Who (for run)"
+        description: "Who (for run; several with spaces, NAME in args is each)"
         default: "rahim"
       args:
         description: "For run: api_name=/x key=value ... (file:front for a photo)"
@@ -42,7 +42,11 @@ jobs:
           if [ "${{ inputs.mode }}" = "api" ]; then
             python3 tool/characters/ai3d.py api ${{ inputs.spaces }}
           else
-            python3 tool/characters/ai3d.py run ${{ inputs.spaces }} "${{ inputs.name }}" out ${{ inputs.args }}
+            # Several names at once (space between): NAME in args is each.
+            for n in ${{ inputs.name }}; do
+              args=$(echo "${{ inputs.args }}" | sed "s/NAME/$n/g")
+              python3 tool/characters/ai3d.py run ${{ inputs.spaces }} "$n" out $args || echo "::warning::$n: no model"
+            done
           fi
           ls -la out
       - name: Put on the characters branch
