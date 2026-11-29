@@ -107,6 +107,10 @@ def measure(name, debug=None):
             # Heights where this kind fills a fair part of the row.
             counts = np.bincount(yy, minlength=img.shape[0])
             full = np.nonzero(counts > max(8, counts.max() * 0.15))[0]
+            if full.size == 0:
+                # Only scattered pixels of it (a white vest has no orange
+                # shirt): not a part of this one's clothes.
+                continue
             span[kind] = {
                 "top": round((bottom - full.min()) / height, 4),
                 "bottom": round((bottom - full.max()) / height, 4),
