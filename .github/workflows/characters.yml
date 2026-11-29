@@ -43,7 +43,18 @@ jobs:
           done
           [ -n "$tar" ] || tar="blender-${BLENDER_SERIES}.3-linux-x64.tar.xz"
           echo "Blender: $tar"
-          curl -sSL --retry 5 --retry-delay 10 -o "$RUNNER_TEMP/blender.tar.xz" "https://download.blender.org/release/Blender${BLENDER_SERIES}/$tar"
+          # blender.org now and then answers with a page instead of the
+          # file: try it and two mirrors, keep the first real archive.
+          ok=""
+          for base in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do
+            for i in 1 2; do
+              curl -sSL --retry 3 --retry-delay 10 -o "$RUNNER_TEMP/blender.tar.xz" "$base/Blender${BLENDER_SERIES}/$tar" || true
+              if xz -t "$RUNNER_TEMP/blender.tar.xz" 2>/dev/null; then ok=1; break 2; fi
+              echo "not an archive from $base, again"
+              sleep 15
+            done
+          done
+          [ -n "$ok" ] || { echo "no Blender archive from any mirror"; exit 1; }
           tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/${tar%.tar.xz}" >> "$GITHUB_PATH"
 
