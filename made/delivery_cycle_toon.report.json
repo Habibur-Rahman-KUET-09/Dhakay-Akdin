@@ -1,0 +1,17 @@
+{
+ "name": "delivery_cycle_toon",
+ "errors": [],
+ "size_m": [
+  0.623,
+  1.502,
+  1.15
+ ],
+ "faces": 20000,
+ "views": [
+  "front",
+  "side",
+  "back"
+ ],
+ "texels": 1016423,
+ "glb_bytes": 974872
+}

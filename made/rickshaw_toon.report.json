@@ -1,0 +1,17 @@
+{
+ "name": "rickshaw_toon",
+ "errors": [],
+ "size_m": [
+  0.879,
+  1.85,
+  1.85
+ ],
+ "faces": 30000,
+ "views": [
+  "front",
+  "side",
+  "back"
+ ],
+ "texels": 3783978,
+ "glb_bytes": 1915692
+}
