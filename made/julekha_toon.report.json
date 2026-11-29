@@ -153,7 +153,7 @@
   "shift": -0.0238
  },
  "painted": {
-  "ai_body": 3075821
+  "ai_body": 2945168
  },
  "ai_normal_map": {
   "ai_body": 2048
@@ -196,5 +196,5 @@
    "BSDF_PRINCIPLED"
   ]
  },
- "glb_bytes": 2408924
+ "glb_bytes": 2407872
 }
