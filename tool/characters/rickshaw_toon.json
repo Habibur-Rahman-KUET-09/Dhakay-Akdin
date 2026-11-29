@@ -1,0 +1,12 @@
+{
+  "about": "Rahim's cycle rickshaw as a cartoon (side, front and back views). Made by make_prop.py from the AI's shape (ai3d) and the views in ref/.",
+  "prop": {
+    "height": 1.85,
+    "faces": 30000,
+    "texture": 2048
+  },
+  "photos": {
+    "ai_mesh": "rickshaw_toon.ai.glb",
+    "ai_source": "made/rickshaw_toon.hunyuan3d-2mv.0.glb"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "about": "Julekha Khala, the fuchka seller, as a cartoon: about 40, a little plump, salwar kameez, orna over her head (the head's width is the orna's). Macro values are MakeHuman's (0..1); the shape is the AI's, from the three cartoon views.",
+  "macro": {
+    "gender": 0.0,
+    "age": 0.62,
+    "muscle": 0.4,
+    "weight": 0.6,
+    "proportions": 0.55,
+    "height": 0.35,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.55,
+      "african": 0.3,
+      "caucasian": 0.15
+    }
+  },
+  "rig": "game_engine",
+  "skin": [
+    [
+      "middleage",
+      "asian",
+      "female"
+    ],
+    [
+      "middleage",
+      "african",
+      "female"
+    ],
+    [
+      "female"
+    ]
+  ],
+  "eyes": [
+    [
+      "high-poly"
+    ],
+    [
+      "low-poly"
+    ]
+  ],
+  "eyebrows": [],
+  "eyelashes": [],
+  "teeth": [],
+  "tongue": [],
+  "hair": [
+    [
+      "long01"
+    ],
+    [
+      "bob02"
+    ],
+    [
+      "ponytail01"
+    ]
+  ],
+  "clothes": [],
+  "tint": {
+    "hair": {
+      "colour": [
+        0.07,
+        0.06,
+        0.055
+      ],
+      "keep": 0.35
+    },
+    "eyebrows": {
+      "colour": [
+        0.05,
+        0.045,
+        0.04
+      ],
+      "keep": 0.2
+    }
+  },
+  "max_texture": 2048,
+  "roughness": 0.62,
+  "skin_tone": [
+    0.62,
+    0.47,
+    0.36
+  ],
+  "photos": {
+    "about": "Made from ref/julekha_toon_{front,side,back}.png (a cartoon turnaround made for the game, cut by cut_turnaround.py). Marks are pixel rows/columns as for rahim.json.",
+    "marks": {
+      "front": {
+        "skull": 97,
+        "eyes": 218,
+        "mouth": 287,
+        "chin": 323,
+        "ears": [
+          378,
+          644
+        ]
+      },
+      "side": {
+        "skull": 90,
+        "eyes": 200,
+        "mouth": 270,
+        "chin": 309,
+        "nose_back": [
+          353,
+          640
+        ]
+      },
+      "back": {
+        "skull": 97,
+        "eyes": 218,
+        "mouth": 287,
+        "chin": 323,
+        "ears": [
+          376,
+          640
+        ]
+      }
+    },
+    "arm_out_deg": 26,
+    "lungi": {
+      "waist": 0.485,
+      "hem": 0.19,
+      "ease": 0.006
+    },
+    "shirt": {
+      "hem": 0.485,
+      "neck": 0.85,
+      "sleeve": 0.665,
+      "lift": 0.016
+    },
+    "gamchha": {
+      "top": 0.85,
+      "bottom_front": 0.515,
+      "bottom_back": 0.515,
+      "x_front": [
+        0.035,
+        0.115
+      ],
+      "x_back": [
+        -0.11,
+        -0.02
+      ],
+      "thick": 0.02,
+      "off": 0.035
+    },
+    "sandals": {
+      "colour": "2B4C7E"
+    },
+    "texture": {
+      "body": 2048,
+      "cloth": 1024
+    },
+    "hair_cap": {
+      "brow": 0.035,
+      "lift": 0.01,
+      "volume": 0.022
+    },
+    "ai_mesh": "julekha_toon.ai.glb",
+    "ai_source": "made/julekha_toon.hunyuan3d-2mv.0.glb",
+    "ai": {
+      "faces": 45000,
+      "bake_normals": true
+    }
+  }
+}

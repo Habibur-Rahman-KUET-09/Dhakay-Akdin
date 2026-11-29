@@ -79,6 +79,8 @@ jobs:
         run: |
           pip install -q numpy pillow
           for n in ${{ inputs.names }}; do
+            # Things (a "prop" in their spec) are not measured like people.
+            if grep -q '"prop"' "tool/characters/$n.json"; then continue; fi
             if [ -f "tool/characters/ref/${n}_front.png" ]; then python3 tool/characters/photo_measure.py "$n"; fi
           done
 
@@ -102,7 +104,11 @@ jobs:
         run: |
           mkdir -p out
           for n in ${{ inputs.names }}; do
-            blender -b --python tool/characters/make_character.py -- "$n" "$PWD/out" 2>&1 | tail -80
+            if grep -q '"prop"' "tool/characters/$n.json"; then
+              blender -b --python tool/characters/make_prop.py -- "$n" "$PWD/out" 2>&1 | tail -40
+            else
+              blender -b --python tool/characters/make_character.py -- "$n" "$PWD/out" 2>&1 | tail -80
+            fi
           done
           ls -la out
 

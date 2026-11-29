@@ -1,0 +1,160 @@
+{
+  "about": "Haripada, the old Buriganga boatman, as a cartoon: about 62, lean and strong, grey hair under a gamchha tied round his head, vest, lungi tucked up to the knees, bare feet. Macro values are MakeHuman's (0..1); the shape is the AI's, from the three cartoon views.",
+  "macro": {
+    "gender": 1.0,
+    "age": 0.82,
+    "muscle": 0.6,
+    "weight": 0.3,
+    "proportions": 0.55,
+    "height": 0.42,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.55,
+      "african": 0.3,
+      "caucasian": 0.15
+    }
+  },
+  "rig": "game_engine",
+  "skin": [
+    [
+      "middleage",
+      "asian",
+      "male"
+    ],
+    [
+      "middleage",
+      "african",
+      "male"
+    ],
+    [
+      "male"
+    ]
+  ],
+  "eyes": [
+    [
+      "high-poly"
+    ],
+    [
+      "low-poly"
+    ]
+  ],
+  "eyebrows": [],
+  "eyelashes": [],
+  "teeth": [],
+  "tongue": [],
+  "hair": [
+    [
+      "short02"
+    ],
+    [
+      "short04"
+    ]
+  ],
+  "clothes": [],
+  "tint": {
+    "hair": {
+      "colour": [
+        0.07,
+        0.06,
+        0.055
+      ],
+      "keep": 0.35
+    },
+    "eyebrows": {
+      "colour": [
+        0.05,
+        0.045,
+        0.04
+      ],
+      "keep": 0.2
+    }
+  },
+  "max_texture": 2048,
+  "roughness": 0.62,
+  "skin_tone": [
+    0.62,
+    0.47,
+    0.36
+  ],
+  "photos": {
+    "about": "Made from ref/haripada_toon_{front,side,back}.png (a cartoon turnaround made for the game, cut by cut_turnaround.py). Marks are pixel rows/columns as for rahim.json.",
+    "marks": {
+      "front": {
+        "skull": 90,
+        "eyes": 207,
+        "mouth": 283,
+        "chin": 340,
+        "ears": [
+          408,
+          640
+        ]
+      },
+      "side": {
+        "skull": 90,
+        "eyes": 207,
+        "mouth": 281,
+        "chin": 336,
+        "nose_back": [
+          376,
+          610
+        ]
+      },
+      "back": {
+        "skull": 90,
+        "eyes": 207,
+        "mouth": 283,
+        "chin": 340,
+        "ears": [
+          385,
+          616
+        ]
+      }
+    },
+    "arm_out_deg": 25,
+    "lungi": {
+      "waist": 0.485,
+      "hem": 0.19,
+      "ease": 0.006
+    },
+    "shirt": {
+      "hem": 0.485,
+      "neck": 0.85,
+      "sleeve": 0.665,
+      "lift": 0.016
+    },
+    "gamchha": {
+      "top": 0.85,
+      "bottom_front": 0.515,
+      "bottom_back": 0.515,
+      "x_front": [
+        0.035,
+        0.115
+      ],
+      "x_back": [
+        -0.11,
+        -0.02
+      ],
+      "thick": 0.02,
+      "off": 0.035
+    },
+    "sandals": {
+      "colour": "2B4C7E"
+    },
+    "texture": {
+      "body": 2048,
+      "cloth": 1024
+    },
+    "hair_cap": {
+      "brow": 0.035,
+      "lift": 0.01,
+      "volume": 0.022
+    },
+    "ai_mesh": "haripada_toon.ai.glb",
+    "ai_source": "made/haripada_toon.hunyuan3d-2mv.0.glb",
+    "ai": {
+      "faces": 45000,
+      "bake_normals": true
+    }
+  }
+}

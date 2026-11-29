@@ -1,0 +1,12 @@
+{
+  "about": "Haripada's Buriganga ferry boat as a cartoon (side and front views). Made by make_prop.py from the AI's shape (ai3d) and the views in ref/.",
+  "prop": {
+    "length": 6.0,
+    "faces": 24000,
+    "texture": 1024
+  },
+  "photos": {
+    "ai_mesh": "boat_toon.ai.glb",
+    "ai_source": "made/boat_toon.hunyuan3d-2mv.0.glb"
+  }
+}
