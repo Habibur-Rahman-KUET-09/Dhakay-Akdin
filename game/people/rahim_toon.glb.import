@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bh8rglrxxao0s"
-path="res://.godot/imported/rahim.glb-2a3355b7d162f11ba3391e24510337f8.scn"
+uid="uid://2mu28rxxsmxs"
+path="res://.godot/imported/rahim_toon.glb-8c749217e616cf49f69156716cefa2ca.scn"
 
 [deps]
 
-source_file="res://people/rahim.glb"
-dest_files=["res://.godot/imported/rahim.glb-2a3355b7d162f11ba3391e24510337f8.scn"]
+source_file="res://people/rahim_toon.glb"
+dest_files=["res://.godot/imported/rahim_toon.glb-8c749217e616cf49f69156716cefa2ca.scn"]
 
 [params]
 

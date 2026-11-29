@@ -301,7 +301,7 @@ func _ground(fill: Color, radius := 2.6) -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = fill.darkened(0.35) if night else fill
 	m.roughness = 1.0
-	if not _real:
+	if not _real or People.toon(who):
 		m.next_pass = Heroes.outline(0.03)
 	g.material_override = m
 	g.position.y = -0.06
@@ -395,7 +395,7 @@ func _paint_vehicle(v: Node3D) -> void:
 	var colours: Array = v.get_meta("colours")
 	var paint := Models.traffic_material(PackedColorArray([colours[0], colours[1]]), false)
 	paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
-	if not _real:
+	if not _real or People.toon(who):
 		paint.next_pass = Heroes.outline(0.02)
 	(v.get_meta("body") as MeshInstance3D).material_override = paint
 	var plain := Models.material()
@@ -406,7 +406,7 @@ func _paint_vehicle(v: Node3D) -> void:
 ## The street photo behind a real-looking person by day (a Poly Haven
 ## panorama, game/backdrops), or null: by night, or if it is missing.
 func _backdrop() -> Texture2D:
-	if night or not FileAccess.file_exists(BACKDROP):
+	if night or People.toon(who) or not FileAccess.file_exists(BACKDROP):
 		return null
 	if _photo == null:
 		var img := Image.new()
@@ -429,8 +429,25 @@ func _build_real() -> void:
 		_hero = Heroes.hero(who, _look("outfit") if who in ["rickshaw", "tea", "fuchka"] else {})
 	else:
 		_hero.wear(_look("outfit"))
-	_real_ground()
-	if who == "rickshaw":
+	var toon := People.toon(who)
+	if toon:
+		# A cartoon person on the cartoon stage: the round of road with its
+		# marks, the cartoon rickshaw, the home page's drawing behind.
+		_ground(Color("6B6E76"), 3.0)
+		_marks(Color("F2F0EA"), [Vector3(-1.6, 0.005, 0.9), Vector3(-0.4, 0.005, 0.9), Vector3(0.8, 0.005, 0.9), Vector3(2.0, 0.005, 0.9)], Vector3(0.7, 0.02, 0.12))
+	else:
+		_real_ground()
+	if who == "rickshaw" and toon:
+		var paint := _look("paint")
+		var art := _look("art")
+		var r := Models.player_rickshaw(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))
+		(r.get_meta("rider") as MeshInstance3D).visible = false
+		_paint_vehicle(r)
+		r.position = Vector3(1.35, 0, 1.7)
+		r.rotation.y = -0.55
+		_pivot.add_child(r)
+		_blob(Vector3(1.35, 0, 1.7), Vector2(1.4, 2.3), -0.55, 0.5)
+	elif who == "rickshaw":
 		var paint := _look("paint")
 		var art := _look("art")
 		var r := RealRickshaw.make(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))

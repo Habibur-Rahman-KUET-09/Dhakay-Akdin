@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7y7p441j0oep"
-path.s3tc="res://.godot/imported/rahim_ai_head_normal.jpg-c0ec2072a3ce67d28832020f77e7a985.s3tc.ctex"
-path.etc2="res://.godot/imported/rahim_ai_head_normal.jpg-c0ec2072a3ce67d28832020f77e7a985.etc2.ctex"
+uid="uid://reveiwk3wpgl"
+path.s3tc="res://.godot/imported/rahim_toon_ai_body_normal.jpg-152ae168a2297c5db9006426d06213ca.s3tc.ctex"
+path.etc2="res://.godot/imported/rahim_toon_ai_body_normal.jpg-152ae168a2297c5db9006426d06213ca.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://people/rahim_ai_head_normal.jpg"
-dest_files=["res://.godot/imported/rahim_ai_head_normal.jpg-c0ec2072a3ce67d28832020f77e7a985.s3tc.ctex", "res://.godot/imported/rahim_ai_head_normal.jpg-c0ec2072a3ce67d28832020f77e7a985.etc2.ctex"]
+source_file="res://people/rahim_toon_ai_body_normal.jpg"
+dest_files=["res://.godot/imported/rahim_toon_ai_body_normal.jpg-152ae168a2297c5db9006426d06213ca.s3tc.ctex", "res://.godot/imported/rahim_toon_ai_body_normal.jpg-152ae168a2297c5db9006426d06213ca.etc2.ctex"]
 
 [params]
 

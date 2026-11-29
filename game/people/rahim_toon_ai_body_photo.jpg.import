@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buvwg2jfcopvv"
-path.s3tc="res://.godot/imported/rahim_ai_body_normal.jpg-86f8a14bca4ef23e29f9dd37a6df752f.s3tc.ctex"
-path.etc2="res://.godot/imported/rahim_ai_body_normal.jpg-86f8a14bca4ef23e29f9dd37a6df752f.etc2.ctex"
+uid="uid://dgd55gpc460be"
+path.s3tc="res://.godot/imported/rahim_toon_ai_body_photo.jpg-99d5cb8c98183b0d56bebd66c8a9e6cb.s3tc.ctex"
+path.etc2="res://.godot/imported/rahim_toon_ai_body_photo.jpg-99d5cb8c98183b0d56bebd66c8a9e6cb.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://people/rahim_ai_body_normal.jpg"
-dest_files=["res://.godot/imported/rahim_ai_body_normal.jpg-86f8a14bca4ef23e29f9dd37a6df752f.s3tc.ctex", "res://.godot/imported/rahim_ai_body_normal.jpg-86f8a14bca4ef23e29f9dd37a6df752f.etc2.ctex"]
+source_file="res://people/rahim_toon_ai_body_photo.jpg"
+dest_files=["res://.godot/imported/rahim_toon_ai_body_photo.jpg-99d5cb8c98183b0d56bebd66c8a9e6cb.s3tc.ctex", "res://.godot/imported/rahim_toon_ai_body_photo.jpg-99d5cb8c98183b0d56bebd66c8a9e6cb.etc2.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -38,5 +38,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=1024
+process/size_limit=0
 detect_3d/compress_to=0

@@ -305,7 +305,7 @@ func _ready() -> void:
 			hood_colour = Color(str(cycle.box))
 			body_colour = Color(str(cycle.frame))
 		rickshaw = Models.player_bicycle(hood_colour, body_colour)
-	elif People.has("rickshaw"):
+	elif People.has("rickshaw") and not People.toon("rickshaw"):
 		# The real-looking Rahim rides a real-looking rickshaw.
 		rickshaw = RealRickshaw.make(hood_colour, body_colour, hood_style)
 	else:

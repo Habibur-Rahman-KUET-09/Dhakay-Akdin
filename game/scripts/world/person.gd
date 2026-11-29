@@ -31,6 +31,9 @@ var arm_r := Vector3.ZERO
 var fore_l := Vector3.ZERO
 var fore_r := Vector3.ZERO
 var hand_r := Vector3.ZERO
+## How far the arms come down from the model's own rest (a cartoon made
+## in an A-pose stands with them out): radians, his sides.
+var arms_down := 0.0
 var nod := 0.0
 var gesture_kind := "wave"
 
@@ -104,8 +107,8 @@ func idle(dt: float) -> void:
 	_turn("clavicle_l", Vector3(0, 0, 0.012 * breath))
 	_turn("clavicle_r", Vector3(0, 0, -0.012 * breath))
 	var sway := sin(_t * 1.05) * 0.025
-	_turn("upperarm_l", arm_l + Vector3(sway, 0, 0))
-	_turn("upperarm_r", arm_r + Vector3(-sway, 0, 0))
+	_turn("upperarm_l", arm_l + Vector3(sway, 0, -arms_down))
+	_turn("upperarm_r", arm_r + Vector3(-sway, 0, arms_down))
 	_turn("lowerarm_l", fore_l + Vector3(-0.2, 0, 0))
 	_turn("lowerarm_r", fore_r + Vector3(-0.2, 0, 0))
 	_turn("hand_r", hand_r)

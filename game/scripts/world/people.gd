@@ -5,12 +5,21 @@ extends RefCounted
 
 const Person = preload("res://scripts/world/person.gd")
 
-const FILES := {"rickshaw": "rahim"}
+const FILES := {"rickshaw": "rahim_toon"}
 const GESTURES := {"rickshaw": "nod"}
+## Made from a cartoon turnaround rather than photos: they stand on the
+## cartoon stage with the cartoon rickshaw, not on the street photo.
+const TOON := ["rickshaw"]
+## How far their arms come down from the model's A-pose when standing.
+const ARMS_DOWN := {"rickshaw": 0.3}
 
 
 static func path(who: String) -> String:
 	return "res://people/%s.glb" % FILES.get(who, "")
+
+
+static func toon(who: String) -> bool:
+	return who in TOON
 
 
 static func has(who: String) -> bool:
@@ -26,4 +35,5 @@ static func make(who: String) -> Node3D:
 		return null
 	var p := Person.new()
 	p.name = "Person"
+	p.arms_down = float(ARMS_DOWN.get(who, 0.0))
 	return p.setup(scene, str(GESTURES.get(who, "wave")))
