@@ -71,8 +71,10 @@ func test_a_quick_day_is_a_minute_with_a_smaller_target() -> void:
 func test_rahim_is_a_real_person_with_a_rig() -> void:
 	var People = load("res://scripts/world/people.gd")
 	check(People.has("rickshaw"), "Rahim's model is in the game")
-	check(not People.has("tea"), "Monir stays a cartoon hero for now")
-	check(People.make("tea") == null, "no model: nothing made")
+	for who in ["rickshaw", "tea", "fuchka", "bus", "hawker", "boat", "delivery"]:
+		check(People.picture(who) != null, "%s's own picture is on the home page" % who)
+	check(not People.has("delivery"), "no 3D Ratul yet (his picture stands in for him at home)")
+	check(People.make("delivery") == null, "no model: nothing made")
 	var p: Node3D = People.make("rickshaw")
 	check(p != null and p.has_rig(), "his rig has the bones the stage moves")
 	if p != null:

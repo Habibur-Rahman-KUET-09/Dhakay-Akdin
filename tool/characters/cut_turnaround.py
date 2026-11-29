@@ -22,12 +22,12 @@ from PIL import Image, ImageFilter, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def background_mask(a):
+def background_mask(a, tol=36):
     """The plain background: near the colour of the sheet's edges and joined
     to them (a light part inside a figure stays)."""
     edge = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
     bg = np.median(edge, axis=0)
-    near = np.abs(a - bg).sum(2) < 36
+    near = np.abs(a - bg).sum(2) < tol
     h, w = near.shape
     seen = np.zeros_like(near)
     q = deque()
@@ -75,11 +75,13 @@ def main():
     ap.add_argument("--flip", default="")
     ap.add_argument("--spans", default="", help="x0-x1,... when figures touch")
     ap.add_argument("--rows", default="", help="y0-y1,... per figure (figures above one another)")
+    ap.add_argument("--tol", type=int, default=36, help="how near the background's colour counts as background")
+    ap.add_argument("--picture", default="", help="also save the front view, cut out (transparent), to this .png for the game")
     args = ap.parse_args()
     views = args.views.split(",")
     im = Image.open(args.sheet).convert("RGB")
     a = np.asarray(im).astype(int)
-    bgm = background_mask(a)
+    bgm = background_mask(a, args.tol)
     person = ~bgm
     spans = [tuple(int(v) for v in s.split("-")) for s in args.spans.split(",")] if args.spans else figures(person, len(views))
     rows_in = [tuple(int(v) for v in s.split("-")) for s in args.rows.split(",")] if args.rows else [(0, a.shape[0])] * len(spans)
@@ -115,6 +117,17 @@ def main():
         path = os.path.join(HERE, "ref", f"{args.name}_{view}.png")
         out.save(path)
         print(path, crop.size)
+        if view == "front" and args.picture:
+            # The picture for the home page: the figure alone on nothing,
+            # its own edge softened, 900 pixels tall.
+            soft = Image.fromarray((person[y0:y1, x0:x1] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
+            cut = im.crop((x0, y0, x1, y1)).convert("RGBA")
+            cut.putalpha(soft)
+            h = 900
+            cut = cut.resize((max(1, round(cut.width * h / cut.height)), h), Image.LANCZOS)
+            os.makedirs(os.path.dirname(os.path.abspath(args.picture)), exist_ok=True)
+            cut.save(args.picture, optimize=True)
+            print(args.picture, cut.size)
 
 
 if __name__ == "__main__":

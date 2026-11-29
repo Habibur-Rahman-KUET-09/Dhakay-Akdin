@@ -51,6 +51,8 @@ var _busy := false
 ## warmer light with shadows, and their own idle and gestures.
 var _real := false
 var _photo: Texture2D
+## Their picture (People.picture), standing in the stage as a cut-out.
+var _picture: Texture2D
 ## How far the camera stands, and the height it looks at (per character).
 var _dist := 5.0
 var _look_y := 1.0
@@ -82,7 +84,10 @@ func _ready() -> void:
 	holder.add_child(_vp)
 	resized.connect(_fit)
 	_fit()
-	_real = People.has(who)
+	# Their own picture on the home page if there is one (exactly as drawn);
+	# else the 3D person made from it, or the cartoon hero.
+	_picture = People.picture(who)
+	_real = People.has(who) and _picture == null
 	if _real:
 		_vp.transparent_bg = _backdrop() == null
 		_real_light()
@@ -152,6 +157,15 @@ func _process(dt: float) -> void:
 		_camera.position.y = _look_y + 0.75 + sin(_t * 0.8) * 0.02
 	if _hero == null:
 		return
+	if _picture != null:
+		# Breathing, from the feet: a little taller and thinner, and back.
+		var b := sin(_t * 2.1)
+		_hero.scale = Vector3(1.0 - 0.006 * b, 1.0 + 0.011 * b, 1.0)
+		_gesture_in -= dt
+		if _gesture_in <= 0.0 and not _busy:
+			gesture("hop")
+			_gesture_in = randf_range(5.0, 8.0)
+		return
 	if _real:
 		_hero.idle(dt)
 		_gesture_in -= dt
@@ -198,6 +212,12 @@ func poke() -> void:
 		if _voice != null:
 			_voice.say("catch_" + who, true)
 		return
+	if _picture != null:
+		_busy = false
+		gesture("jump")
+		if _voice != null:
+			_voice.say("catch_" + who, true)
+		return
 	var up := create_tween()
 	up.tween_property(_hero, "position:y", _hero.position.y + 0.32, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	up.tween_property(_hero, "position:y", _hero.position.y, 0.24).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
@@ -217,6 +237,18 @@ func gesture(kind: String) -> void:
 	if _real:
 		var t: Tween = _hero.gesture(kind)
 		t.tween_callback(func(): _busy = false)
+		return
+	if _picture != null:
+		# A picture can only hop: a little one now and then, a jump when
+		# tapped, squashing as it lands.
+		var high := 0.3 if kind == "jump" else 0.1
+		var base := _hero.position.y
+		var tw := create_tween()
+		tw.tween_property(_hero, "position:y", base + high, 0.16 + high * 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_hero, "position:y", base, 0.2 + high * 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(_hero, "scale", Vector3(1.06, 0.92, 1.0), 0.07)
+		tw.tween_property(_hero, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func(): _busy = false)
 		return
 	var r: Node3D = _hero.get_meta("arm_r")
 	var l: Node3D = _hero.get_meta("arm_l")
@@ -325,7 +357,7 @@ func _build() -> void:
 	_dist = 4.6
 	_look_y = 0.85
 	var hero_at := Vector3(-0.45, 0, -0.35)
-	if _real:
+	if _real and not People.toon(who):
 		_build_real()
 		return
 	match who:
@@ -334,12 +366,18 @@ func _build() -> void:
 			_marks(Color("F2F0EA"), [Vector3(-1.6, 0.005, 0.9), Vector3(-0.4, 0.005, 0.9), Vector3(0.8, 0.005, 0.9), Vector3(2.0, 0.005, 0.9)], Vector3(0.7, 0.02, 0.12))
 			var paint := _look("paint")
 			var art := _look("art")
-			var r := Models.player_rickshaw(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))
-			(r.get_meta("rider") as MeshInstance3D).visible = false
-			_paint_vehicle(r)
-			r.position = Vector3(1.0, 0, 1.1)
-			r.rotation.y = -0.75
-			_pivot.add_child(r)
+			var made := People.thing("rickshaw_toon") if _real else null
+			if made != null:
+				made.position = Vector3(1.1, 0, 1.3)
+				made.rotation.y = -0.75
+				_pivot.add_child(made)
+			else:
+				var r := Models.player_rickshaw(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))
+				(r.get_meta("rider") as MeshInstance3D).visible = false
+				_paint_vehicle(r)
+				r.position = Vector3(1.0, 0, 1.1)
+				r.rotation.y = -0.75
+				_pivot.add_child(r)
 		"delivery":
 			_ground(Color("6B6E76"))
 			_marks(Color("F6B800"), [Vector3(-1.2, 0.005, 0.8), Vector3(0.2, 0.005, 0.8), Vector3(1.6, 0.005, 0.8)], Vector3(0.9, 0.02, 0.1))
@@ -369,6 +407,17 @@ func _build() -> void:
 			# The ghat's wooden steps where he stands.
 			_marks(Color("8D6E63"), [Vector3(-0.45, 0.06, -0.35)], Vector3(1.4, 0.12, 1.1))
 			hero_at = Vector3(-0.45, 0.12, -0.35)
+	if _picture != null:
+		_hero = _picture_hero(_picture, float(People.TALL.get(who, 1.66)))
+		# Life size: the camera a little back from a cartoon hero's, looking
+		# at their middle, so all of them shows and they fill the stage.
+		_dist = clampf(_dist * 0.82, 3.7, 4.6)
+		_look_y = 0.92
+		hero_at.x += 0.2
+		_hero.position = hero_at
+		_pivot.add_child(_hero)
+		_blob(hero_at + Vector3(0, 0, 0.02), Vector2(0.8, 0.45), 0.0, 0.5)
+		return
 	if _real:
 		_hero = People.make(who)
 		_real = _hero != null and _hero.has_rig()
@@ -378,10 +427,11 @@ func _build() -> void:
 			_hero.free()
 			_hero = null
 	if _real:
-		# Life size, so the camera comes closer to see his face.
-		_dist = 3.5
-		_look_y = 1.0
-		hero_at.x += 0.15
+		# Life size: the camera stands back to see all of them, and they
+		# stand a little more in the middle.
+		_dist = maxf(_dist, 4.4)
+		_look_y = 0.85
+		hero_at.x += 0.2
 	if _hero == null:
 		_hero = Heroes.hero(who, _look("outfit") if who in ["rickshaw", "tea", "fuchka"] else {})
 	_hero.position = hero_at
@@ -462,6 +512,28 @@ func _build_real() -> void:
 	_hero.rotation.y = 0.2
 	_pivot.add_child(_hero)
 	_blob(_hero.position + Vector3(0, 0, 0.02), Vector2(0.75, 0.5), 0.2, 0.85)
+
+
+## Their picture standing in the stage: always turned to the camera, as
+## drawn (no light on it, so the colours are the picture's own), its feet on
+## the ground at the node's origin, so it breathes and hops from the feet.
+func _picture_hero(tex: Texture2D, tall: float) -> Node3D:
+	var hero := Node3D.new()
+	hero.name = "Picture"
+	var s := Sprite3D.new()
+	s.texture = tex
+	s.pixel_size = tall / float(tex.get_height())
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.shaded = false
+	s.double_sided = true
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.position.y = tall / 2.0
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if night:
+		s.modulate = Color(0.62, 0.66, 0.82)
+	hero.add_child(s)
+	return hero
 
 
 ## A soft dark patch on the ground where something stands, so it sits on
