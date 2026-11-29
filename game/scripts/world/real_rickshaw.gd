@@ -13,6 +13,7 @@
 extends RefCounted
 
 const Models = preload("res://scripts/world/models.gd")
+const Graphics = preload("res://scripts/ui/graphics.gd")
 
 ## The bright colours of rickshaw art, for the decoration codes.
 const DECO := [Color("C62828"), Color("F6B800"), Color("2E9E6B"), Color("1E6FB0"), Color("E91E63"), Color("F4F1E8"), Color("7B1FA2"), Color("FF6F00")]
@@ -102,9 +103,11 @@ static func make(hood: Color, body: Color, style := 0) -> Node3D:
 	mi.mesh = mesh
 	root.add_child(mi)
 	var wheels: Array[Node3D] = []
+	var wheel := _wheel(0.34)
 	for at in [Vector3(-0.6, 0.34, 0.45), Vector3(0.6, 0.34, 0.45), Vector3(0, 0.34, -1.2)]:
 		var w := MeshInstance3D.new()
-		w.mesh = _wheel(0.34)
+		w.mesh = wheel
+		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		w.position = at
 		root.add_child(w)
 		wheels.append(w)
@@ -122,6 +125,14 @@ static func make(hood: Color, body: Color, style := 0) -> Node3D:
 
 
 static func _material(kind: String) -> StandardMaterial3D:
+	var m := _material_full(kind)
+	if Graphics.level() == "low":
+		# A weak chip: no second gloss layer.
+		m.clearcoat_enabled = false
+	return m
+
+
+static func _material_full(kind: String) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true

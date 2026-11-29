@@ -76,6 +76,10 @@ func test_rahim_is_a_real_person_with_a_rig() -> void:
 	var p: Node3D = People.make("rickshaw")
 	check(p != null and p.has_rig(), "his rig has the bones the stage moves")
 	if p != null:
+		var freed := true
+		for m in p.find_children("*", "MeshInstance3D", true, false):
+			freed = freed and (m as MeshInstance3D).mesh.has_meta("arms_freed")
+		check(freed, "his arms are freed from his sides (no sheet when he lifts them)")
 		p.idle(0.5)
 		p.free()
 

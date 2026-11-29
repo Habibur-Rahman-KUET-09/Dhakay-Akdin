@@ -4,6 +4,8 @@
 ## Made by People.make(who); faces -Z like the cartoon heroes.
 extends Node3D
 
+const Unweb = preload("res://scripts/world/unweb.gd")
+
 ## The rig's bones used here, by name (MPFB's "game_engine" rig).
 const BONES := ["spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r",
 		"upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r",
@@ -64,6 +66,8 @@ func setup(scene: PackedScene, p_gesture: String) -> Node3D:
 			_rest[b] = _skel.get_bone_rest(i).basis.get_rotation_quaternion()
 	for m in find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if _skel != null:
+			Unweb.free_arms(m, _skel)
 	return self
 
 
@@ -153,6 +157,10 @@ static func _tint() -> Shader:
 func ride() -> void:
 	riding = true
 	position = SEAT
+	# Small on the street: the rickshaw's shadow is enough, his own (all of
+	# him drawn again for the sun) is not worth the phone's time.
+	for m in find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color("2B2B2B")
 	steel.metallic = 0.6

@@ -1,5 +1,12 @@
 .godot/
 *.import
 !textures/*.import
+!backdrops/*.import
+# The pictures Godot takes out of a photo person's glb on import; the
+# rahim_ai_* ones are kept, with their .import, so they are compressed for
+# the phone (VRAM, size limits) instead of left whole. Copy them again from
+# a fresh import whenever the glb changes.
 people/*.jpg
 people/*.png
+!people/*_ai_*.jpg
+!people/*.import

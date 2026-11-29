@@ -32,6 +32,18 @@ OUT = os.path.join(HERE, '..', 'game', 'voices')
 FORMAT = 'audio-24khz-48kbitrate-mono-mp3'
 
 
+def shrink(mp3):
+    """Speech at 32 kbit/s (the service only gives 48): a third smaller in
+    the app, no worse to the ear. Kept as it came if ffmpeg is missing."""
+    import shutil
+    import subprocess
+    if not shutil.which('ffmpeg'):
+        return mp3
+    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', '24000', '-b:a', '32k', '-f', 'mp3', 'pipe:1'],
+                         input=mp3, capture_output=True)
+    return out.stdout if out.returncode == 0 and out.stdout else mp3
+
+
 def story_id(by, text):
     return 'story_' + hashlib.md5(f'{by}|{text}'.encode('utf-8')).hexdigest()[:10]
 
@@ -152,7 +164,7 @@ def main():
         path = os.path.join(OUT, f'{id_}.mp3')
         if manifest.get(id_) == stamp and os.path.exists(path):
             continue
-        open(path, 'wb').write(speak(key, region, body))
+        open(path, 'wb').write(shrink(speak(key, region, body)))
         manifest[id_] = stamp
         made += 1
         time.sleep(0.4)

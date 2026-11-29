@@ -65,13 +65,23 @@ func setup(p_who: String, p_progress: Object, p_open := true, p_night := false) 
 
 
 func _ready() -> void:
-	stretch = true
+	# The 3D is drawn at the phone's own pixels, not the layout's (half as
+	# many on most phones, which made it look blurred): the viewport is
+	# sized here (_fit) and drawn scaled into this box (_draw), so it hangs
+	# under a plain node where the container does not resize it.
+	stretch = false
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
 	_vp.transparent_bg = true
 	_vp.msaa_3d = Viewport.MSAA_DISABLED if Graphics.level() == "low" else Viewport.MSAA_2X
-	add_child(_vp)
+	var holder := Node.new()
+	holder.name = "Viewport"
+	add_child(holder)
+	holder.add_child(_vp)
+	resized.connect(_fit)
+	_fit()
 	_real = People.has(who)
 	if _real:
 		_vp.transparent_bg = _backdrop() == null
@@ -108,6 +118,29 @@ func _ready() -> void:
 	add_child(_voice)
 	if not open:
 		modulate = Color(0.55, 0.55, 0.55, 0.9)
+
+
+## Pixels per layout unit: the phone's own, up to 2 (1.5 on low graphics:
+## one small scene, worth the sharper face).
+func _sharpness() -> float:
+	var layout := get_viewport().get_visible_rect().size.x if get_viewport() != null else 0.0
+	if layout <= 0.0:
+		return 1.0
+	var most := 1.5 if Graphics.level() == "low" else 2.0
+	return clampf(float(DisplayServer.window_get_size().x) / layout, 1.0, most)
+
+
+func _fit() -> void:
+	if _vp == null:
+		return
+	var k := _sharpness()
+	_vp.size = Vector2i(maxi(1, roundi(size.x * k)), maxi(1, roundi(size.y * k)))
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _vp != null:
+		draw_texture_rect(_vp.get_texture(), Rect2(Vector2.ZERO, size), false)
 
 
 func _process(dt: float) -> void:
@@ -292,7 +325,7 @@ func _build() -> void:
 	_dist = 4.6
 	_look_y = 0.85
 	var hero_at := Vector3(-0.45, 0, -0.35)
-	if _real and _backdrop() != null:
+	if _real:
 		_build_real()
 		return
 	match who:
