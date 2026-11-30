@@ -1,0 +1,16 @@
+{
+ "name": "boat_toon",
+ "errors": [],
+ "size_m": [
+  2.541,
+  6.0,
+  2.313
+ ],
+ "faces": 24000,
+ "views": [
+  "front",
+  "side"
+ ],
+ "texels": 642166,
+ "glb_bytes": 843244
+}

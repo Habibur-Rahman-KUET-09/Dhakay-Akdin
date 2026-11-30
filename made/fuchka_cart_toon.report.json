@@ -1,0 +1,16 @@
+{
+ "name": "fuchka_cart_toon",
+ "errors": [],
+ "size_m": [
+  1.434,
+  1.303,
+  2.3
+ ],
+ "faces": 24000,
+ "views": [
+  "front",
+  "side"
+ ],
+ "texels": 937852,
+ "glb_bytes": 1067388
+}

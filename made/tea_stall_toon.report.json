@@ -1,0 +1,16 @@
+{
+ "name": "tea_stall_toon",
+ "errors": [],
+ "size_m": [
+  2.04,
+  1.148,
+  2.6
+ ],
+ "faces": 30000,
+ "views": [
+  "front",
+  "side"
+ ],
+ "texels": 2601124,
+ "glb_bytes": 1660132
+}
