@@ -1,0 +1,66 @@
+name: kaggle3d
+
+# By hand: characters' and things' 3D shapes made with Hunyuan3D-2mv on a
+# Kaggle GPU (free weekly hours), from their cartoon views in ref/; put on
+# the "characters" branch (made/<name>.hunyuan3d-2mv.0.glb), as ai3d.yml.
+# Needs the secrets KAGGLE_USERNAME and KAGGLE_API_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      names:
+        description: "Who / what (space between), e.g. ratul_toon tea_stall_toon"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: characters
+  cancel-in-progress: false
+
+jobs:
+  shape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q --upgrade kaggle
+      - name: Push the notebook
+        run: |
+          mkdir -p k
+          sed -e "s|__NAMES__|${{ inputs.names }}|" -e "s|__REPO__|${{ github.repository }}|" tool/characters/kaggle3d/shape.py > k/shape.py
+          cat > k/kernel-metadata.json <<META
+          {"id": "${KAGGLE_USERNAME}/dhakar-ekdin-shapes", "title": "dhakar-ekdin-shapes", "code_file": "shape.py",
+           "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": true,
+           "enable_internet": true, "dataset_sources": [], "competition_sources": [], "kernel_sources": []}
+          META
+          kaggle kernels push -p k
+      - name: Wait for it
+        run: |
+          for i in $(seq 1 100); do
+            s=$(kaggle kernels status "${KAGGLE_USERNAME}/dhakar-ekdin-shapes" 2>&1 || true)
+            echo "$s"
+            case "$s" in *COMPLETE*|*complete*) break ;; *ERROR*|*error*|*CANCEL*) echo "::error::the notebook failed"; break ;; esac
+            sleep 60
+          done
+      - name: Fetch the shapes
+        run: |
+          mkdir -p out
+          kaggle kernels output "${KAGGLE_USERNAME}/dhakar-ekdin-shapes" -p out || true
+          ls -la out
+          tail -50 out/*.log 2>/dev/null || true
+          ls out/*.glb
+      - name: Put on the characters branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin characters
+          git checkout -q -B characters origin/characters
+          mkdir -p made
+          cp out/*.glb made/
+          git add made
+          git commit -qm "Kaggle 3D: ${{ inputs.names }} (run ${{ github.run_number }})" || echo "nothing new"
+          git push -q origin characters
