@@ -308,6 +308,19 @@ func _painted(mesh: Mesh, a: Color, b: Color, at := Vector3.ZERO, yaw := 0.0) ->
 	return m
 
 
+## A cartoon thing made from its pictures (game/people/<name>.glb) on the
+## stage, or null when the game has none (the old model then stands in).
+func _thing(name: String, at: Vector3, yaw: float, size := 1.0) -> Node3D:
+	var made := People.thing(name)
+	if made == null:
+		return null
+	made.position = at
+	made.rotation.y = yaw
+	made.scale = Vector3.ONE * size
+	_pivot.add_child(made)
+	return made
+
+
 func _plain(mesh: Mesh, at := Vector3.ZERO, yaw := 0.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = mesh
@@ -366,12 +379,7 @@ func _build() -> void:
 			_marks(Color("F2F0EA"), [Vector3(-1.6, 0.005, 0.9), Vector3(-0.4, 0.005, 0.9), Vector3(0.8, 0.005, 0.9), Vector3(2.0, 0.005, 0.9)], Vector3(0.7, 0.02, 0.12))
 			var paint := _look("paint")
 			var art := _look("art")
-			var made := People.thing("rickshaw_toon") if _real else null
-			if made != null:
-				made.position = Vector3(1.1, 0, 1.3)
-				made.rotation.y = -0.75
-				_pivot.add_child(made)
-			else:
+			if _thing("rickshaw_toon", Vector3(1.1, 0, 1.3), -0.75, 1.1) == null:
 				var r := Models.player_rickshaw(Color(str(paint.get("hood", Look.YELLOW.to_html(false)))), Color(str(paint.get("body", Look.MAGENTA.to_html(false)))), int(art.get("style", 0)))
 				(r.get_meta("rider") as MeshInstance3D).visible = false
 				_paint_vehicle(r)
@@ -382,16 +390,22 @@ func _build() -> void:
 			_ground(Color("6B6E76"))
 			_marks(Color("F6B800"), [Vector3(-1.2, 0.005, 0.8), Vector3(0.2, 0.005, 0.8), Vector3(1.6, 0.005, 0.8)], Vector3(0.9, 0.02, 0.1))
 			hero_at = Vector3(-0.2, 0, -0.3)
+			_thing("delivery_cycle_toon", Vector3(1.0, 0, 0.9), -0.9)
 		"tea":
 			_ground(Color("B9714F"))
 			_marks(Color("9C5A3E"), [Vector3(-1.5, 0.005, -0.5), Vector3(0, 0.005, -1.3), Vector3(1.3, 0.005, -0.4), Vector3(-0.6, 0.005, 1.4)], Vector3(0.5, 0.02, 0.25))
-			_plain(Models.tea_stall(), Vector3(0.7, 0, 1.5), -0.3)
+			if _thing("tea_stall_toon", Vector3(1.0, 0, 1.6), -0.3, 0.82) == null:
+				_plain(Models.tea_stall(), Vector3(0.7, 0, 1.5), -0.3)
 		"fuchka":
 			_ground(Color("8BC34A"))
 			_marks(Color("D7CCB0"), [Vector3(0.8, 0.005, 0.6)], Vector3(2.2, 0.02, 1.6))
 			var cart := _look("cart")
-			var m := _plain(Models.fuchka_cart(Color(str(cart.get("body", "1C7C54"))), Color(str(cart.get("trim", "F6B800")))), Vector3(0.9, 0, 0.9), -0.5)
-			m.name = "Cart"
+			var made := _thing("fuchka_cart_toon", Vector3(1.0, 0, 1.0), -0.5, 0.9)
+			if made != null:
+				made.name = "Cart"
+			else:
+				var m := _plain(Models.fuchka_cart(Color(str(cart.get("body", "1C7C54"))), Color(str(cart.get("trim", "F6B800")))), Vector3(0.9, 0, 0.9), -0.5)
+				m.name = "Cart"
 		"bus", "hawker":
 			_ground(Color("6B6E76"), 3.2)
 			_marks(Color("F2F0EA"), [Vector3(-1.4, 0.005, -1.0), Vector3(0.2, 0.005, -1.0), Vector3(1.8, 0.005, -1.0)], Vector3(0.9, 0.02, 0.12))
@@ -402,8 +416,9 @@ func _build() -> void:
 		"boat":
 			_ground(Color("4F8DB8"), 3.0)
 			var look := _look("boat")
-			var hull := _painted(Models.boat(false), Color(str(look.get("body", "2E7D4F"))), Color(str(look.get("trim", "F6B800"))), Vector3(1.0, 0.04, 1.4), PI / 2.3)
-			hull.scale = Vector3.ONE * 0.75
+			if _thing("boat_toon", Vector3(1.3, -0.2, 0.2), PI / 2.3, 0.5) == null:
+				var hull := _painted(Models.boat(false), Color(str(look.get("body", "2E7D4F"))), Color(str(look.get("trim", "F6B800"))), Vector3(1.0, 0.04, 1.4), PI / 2.3)
+				hull.scale = Vector3.ONE * 0.75
 			# The ghat's wooden steps where he stands.
 			_marks(Color("8D6E63"), [Vector3(-0.45, 0.06, -0.35)], Vector3(1.4, 0.12, 1.1))
 			hero_at = Vector3(-0.45, 0.12, -0.35)
