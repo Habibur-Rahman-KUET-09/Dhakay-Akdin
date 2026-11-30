@@ -22,7 +22,10 @@ def sh(cmd):
 
 
 sh("git clone -q --depth 1 https://github.com/Tencent/Hunyuan3D-2.git /kaggle/tmp/h3d")
-sh("pip install -q diffusers transformers accelerate trimesh einops omegaconf rembg onnxruntime scikit-image pymeshlab pygltflib opencv-python-headless")
+# The model's image encoder was saved with transformers 4.4x's names for
+# DINOv2 (attention.attention.key); 5.x renamed them (q_proj): pin it.
+sh("pip install -q 'transformers==4.46.3' 'diffusers==0.31.0' accelerate trimesh einops omegaconf rembg onnxruntime "
+   "scikit-image pymeshlab pygltflib opencv-python-headless")
 sys.path.insert(0, "/kaggle/tmp/h3d")
 
 import torch  # noqa: E402
