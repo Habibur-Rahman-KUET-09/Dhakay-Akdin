@@ -177,7 +177,8 @@ def main():
         path = os.path.join(OUT, f'{id_}.mp3')
         if manifest.get(id_) == stamp and os.path.exists(path):
             continue
-        open(path, 'wb').write(shrink(speak(key, region, body), shift))
+        data = shrink(speak(key, region, body), shift)
+        open(path, 'wb').write(data)
         manifest[id_] = stamp
         made += 1
         time.sleep(0.4)
