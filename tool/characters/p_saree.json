@@ -1,0 +1,165 @@
+{
+  "about": "A woman about 35 in an orange-and-yellow printed saree, a brown bag. A side character (crowd) as a cartoon, made light for many at once; the shape is the AI's, from the three cartoon views.",
+  "macro": {
+    "gender": 0.0,
+    "age": 0.55,
+    "muscle": 0.4,
+    "weight": 0.5,
+    "proportions": 0.55,
+    "height": 0.45,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.55,
+      "african": 0.3,
+      "caucasian": 0.15
+    }
+  },
+  "rig": "game_engine",
+  "skin": [
+    [
+      "middleage",
+      "asian",
+      "female"
+    ],
+    [
+      "middleage",
+      "african",
+      "female"
+    ],
+    [
+      "female"
+    ]
+  ],
+  "eyes": [
+    [
+      "high-poly"
+    ],
+    [
+      "low-poly"
+    ]
+  ],
+  "eyebrows": [],
+  "eyelashes": [],
+  "teeth": [],
+  "tongue": [],
+  "hair": [
+    [
+      "long01"
+    ],
+    [
+      "bob02"
+    ],
+    [
+      "ponytail01"
+    ]
+  ],
+  "clothes": [],
+  "tint": {
+    "hair": {
+      "colour": [
+        0.07,
+        0.06,
+        0.055
+      ],
+      "keep": 0.35
+    },
+    "eyebrows": {
+      "colour": [
+        0.05,
+        0.045,
+        0.04
+      ],
+      "keep": 0.2
+    }
+  },
+  "max_texture": 1024,
+  "roughness": 0.62,
+  "skin_tone": [
+    0.62,
+    0.47,
+    0.36
+  ],
+  "photos": {
+    "about": "Made from ref/p_saree_{front,side,back}.png (cut by cut_turnaround.py). Marks estimated from the figure's height and checked by eye.",
+    "marks": {
+      "front": {
+        "skull": 88,
+        "eyes": 206,
+        "mouth": 277,
+        "chin": 330,
+        "ears": [
+          404,
+          648
+        ]
+      },
+      "side": {
+        "skull": 88,
+        "eyes": 206,
+        "mouth": 277,
+        "chin": 330,
+        "nose_back": [
+          367,
+          594
+        ]
+      },
+      "back": {
+        "skull": 88,
+        "eyes": 206,
+        "mouth": 277,
+        "chin": 330,
+        "ears": [
+          404,
+          627
+        ]
+      }
+    },
+    "arm_out_deg": 26,
+    "lungi": {
+      "waist": 0.485,
+      "hem": 0.19,
+      "ease": 0.006
+    },
+    "shirt": {
+      "hem": 0.485,
+      "neck": 0.85,
+      "sleeve": 0.665,
+      "lift": 0.016
+    },
+    "gamchha": {
+      "top": 0.85,
+      "bottom_front": 0.515,
+      "bottom_back": 0.515,
+      "x_front": [
+        0.035,
+        0.115
+      ],
+      "x_back": [
+        -0.11,
+        -0.02
+      ],
+      "thick": 0.02,
+      "off": 0.035
+    },
+    "sandals": {
+      "colour": "2B4C7E"
+    },
+    "texture": {
+      "body": 1024,
+      "cloth": 512
+    },
+    "hair_cap": {
+      "brow": 0.035,
+      "lift": 0.01,
+      "volume": 0.022
+    },
+    "ai_mesh": "p_saree.ai.glb",
+    "ai_source": "made/p_saree.hunyuan3d-2mv.0.glb",
+    "ai": {
+      "faces": 14000,
+      "bake_normals": false
+    },
+    "view_power": 6.0,
+    "front_face": 8.0
+  }
+}
