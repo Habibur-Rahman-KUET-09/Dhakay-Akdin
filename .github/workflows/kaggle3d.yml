@@ -10,6 +10,10 @@ on:
       names:
         description: "Who / what (space between), e.g. ratul_toon tea_stall_toon"
         default: ""
+      fetch_only:
+        description: "Only wait for the notebook already running and fetch its shapes"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   shape:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 340
     env:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -29,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q --upgrade kaggle
       - name: Push the notebook
+        if: ${{ !inputs.fetch_only }}
         run: |
           mkdir -p k
           sed -e "s|__NAMES__|${{ inputs.names }}|" -e "s|__REPO__|${{ github.repository }}|" tool/characters/kaggle3d/shape.py > k/shape.py
@@ -40,7 +45,8 @@ jobs:
           kaggle kernels push -p k
       - name: Wait for it
         run: |
-          for i in $(seq 1 100); do
+          # Many at once take a while (about 8 minutes each).
+          for i in $(seq 1 320); do
             s=$(kaggle kernels status "${KAGGLE_USERNAME}/dhakar-ekdin-shapes" 2>&1 || true)
             echo "$s"
             case "$s" in *COMPLETE*|*complete*) break ;; *ERROR*|*error*|*CANCEL*) echo "::error::the notebook failed"; break ;; esac
@@ -62,5 +68,5 @@ jobs:
           mkdir -p made
           cp out/*.glb made/
           git add made
-          git commit -qm "Kaggle 3D: ${{ inputs.names }} (run ${{ github.run_number }})" || echo "nothing new"
+          git commit -qm "Kaggle 3D: ${{ inputs.names }}${{ inputs.fetch_only && ' (fetched)' || '' }} (run ${{ github.run_number }})" || echo "nothing new"
           git push -q origin characters
