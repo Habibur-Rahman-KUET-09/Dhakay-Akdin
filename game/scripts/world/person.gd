@@ -52,6 +52,8 @@ var _look_to := 0.0
 var _look_in := 2.0
 ## Riding: the crank's turn and whether he is pushing the pedals.
 var riding := false
+## Sitting (posed once by sit()): idle() leaves him be.
+var sitting := false
 var crank := 0.0
 var _cranks: Array[MeshInstance3D] = []
 
@@ -95,7 +97,7 @@ static func _find_skeleton(n: Node) -> Skeleton3D:
 
 ## Called every frame by the stage.
 func idle(dt: float) -> void:
-	if _skel == null or not has_rig():
+	if _skel == null or not has_rig() or sitting:
 		return
 	_t += dt
 	# Now and then he looks somewhere else, slowly.
@@ -195,6 +197,38 @@ func ride() -> void:
 		arm.add_child(pedal)
 		get_parent().add_child.call_deferred(arm)
 		_cranks.append(arm)
+
+
+## Sitting on a seat (a bus seat, a bench) whose top is `height` above the
+## floor he stands on now: hips just over it, feet flat on the floor a
+## little forward, hands on his knees. Posed once, so a crowd of sitters
+## costs nothing a frame.
+func sit(height := 0.5) -> void:
+	if _skel == null or not has_rig():
+		return
+	sitting = true
+	for b in BONES:
+		_skel.set_bone_pose_rotation(_bone[b], _rest[b])
+	_skel.force_update_all_bone_transforms()
+	var to_s := _skeleton_from_here()
+	var from_s := to_s.affine_inverse()
+	var hip := from_s * _skel.get_bone_global_pose(_bone["thigh_l"]).origin
+	# Down (or up) so the hips sit on the seat: the floor moves under him.
+	var shift := height + 0.09 - hip.y
+	position.y += shift
+	var floor_y := -shift
+	_turn("spine_01", Vector3(0.08, 0, 0))
+	_skel.force_update_all_bone_transforms()
+	for side in ["l", "r"]:
+		var sgn := 1.0 if side == "l" else -1.0
+		# His left is -X here (he is turned round in the skeleton).
+		var ankle := Vector3(-sgn * 0.14, floor_y + 0.09, hip.z - 0.46)
+		_limb("thigh_" + side, "calf_" + side, "foot_" + side, to_s * ankle, to_s.basis * Vector3(-sgn * 0.1, 0.7, -1.0))
+		_aim("foot_" + side, "ball_" + side, to_s.basis * Vector3(0, -0.25, -1).normalized())
+		var knee := _skel.get_bone_global_pose(_bone["calf_" + side]).origin
+		var hand := knee + to_s.basis * Vector3(sgn * 0.02, 0.09, 0.05)
+		_limb("upperarm_" + side, "lowerarm_" + side, "hand_" + side, hand, to_s.basis * Vector3(-sgn * 0.7, -0.2, 0.6))
+	_skel.force_update_all_bone_transforms()
 
 
 ## Each frame on the rickshaw: the crank turns while he pedals (speed in

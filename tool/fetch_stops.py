@@ -4,7 +4,7 @@ Wikimedia Commons, for the bus and the hawker: the stop's own street seen
 through the windscreen when the bus pulls in.
 
     python3 tool/fetch_stops.py candidates <out dir>   # a few per stop, to choose from
-    python3 tool/fetch_stops.py take <stop>=<File:Name.jpg> ...   # into game/stops
+    python3 tool/fetch_stops.py take "<stop>=<File:Name.jpg>;<stop>=..."   # into game/stops
 
 Only freely licensed photos (CC0, public domain, CC BY, CC BY-SA); each
 one's author and licence go to game/stops/SOURCES.json, which the game's
@@ -89,7 +89,7 @@ def info(titles):
         lic = plain(meta.get('LicenseShortName', {}).get('value', ''))
         out.append({'title': p.get('title'), 'w': ii.get('width', 0), 'h': ii.get('height', 0), 'mime': ii.get('mime', ''),
                     'thumb': ii.get('thumburl') or ii.get('url'), 'page': ii.get('descriptionurl'), 'license': lic,
-                    'author': plain(meta.get('Artist', {}).get('value', ''))[:120],
+                    'author': ' '.join(plain(meta.get('Artist', {}).get('value', '')).split('\n')[0].split())[:80],
                     'about': plain(meta.get('ImageDescription', {}).get('value', ''))[:200]})
     return out
 
@@ -137,7 +137,8 @@ def candidates(out_dir):
     json.dump(found, open(os.path.join(out_dir, 'candidates.json'), 'w'), indent=1, ensure_ascii=False)
 
 
-def take(pairs):
+def take(arg):
+    pairs = [p.strip() for p in arg.split(';') if p.strip()]
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, 'SOURCES.json')
     sources = json.load(open(path)) if os.path.exists(path) else {}
@@ -164,4 +165,4 @@ if __name__ == '__main__':
     if sys.argv[1] == 'candidates':
         candidates(sys.argv[2])
     else:
-        take(sys.argv[2:])
+        take(' ;'.join(sys.argv[2:]).replace(' ;', ';'))

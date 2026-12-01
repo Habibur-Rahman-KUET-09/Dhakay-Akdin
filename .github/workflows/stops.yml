@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       take:
-        description: "stop=File:Name.jpg pairs, space separated (empty: candidates)"
+        description: "stop=File:Name.jpg pairs, separated by ; (empty: candidates)"
         default: ""
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
         env:
           TAKE: ${{ inputs.take }}
         run: |
-          python3 tool/fetch_stops.py take $TAKE
+          python3 tool/fetch_stops.py take "$TAKE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add game/stops
