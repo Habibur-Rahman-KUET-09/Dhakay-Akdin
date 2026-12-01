@@ -70,7 +70,7 @@
       "keep": 0.2
     }
   },
-  "max_texture": 512,
+  "max_texture": 384,
   "roughness": 0.62,
   "skin_tone": [
     0.62,
@@ -153,7 +153,7 @@
     "ai_mesh": "p_office.ai.glb",
     "ai_source": "made/p_office.hunyuan3d-2mv.0.glb",
     "ai": {
-      "faces": 6000,
+      "faces": 3000,
       "bake_normals": false
     },
     "view_power": 6.0,
