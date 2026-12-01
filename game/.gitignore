@@ -12,3 +12,4 @@ people/*.png
 !people/*_toon_*_photo.jpg
 !people/*.import
 !people/pictures/*.import
+!stops/*.import

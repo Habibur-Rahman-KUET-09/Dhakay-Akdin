@@ -30,6 +30,7 @@ const ReadAloud = preload("res://scripts/ui/read_aloud.gd")
 const Friends = preload("res://scripts/rules/friends.gd")
 const Moments = preload("res://scripts/ui/moments.gd")
 const LiveWeather = preload("res://scripts/ui/live_weather.gd")
+const StopView = preload("res://scripts/world/stop_view.gd")
 const Leaderboard = preload("res://scripts/rules/leaderboard.gd")
 const League = preload("res://scripts/rules/league.gd")
 const Ranked = preload("res://scripts/rules/ranked.gd")
@@ -3295,6 +3296,12 @@ func _settings() -> void:
 		rows.append(Look.label(s.t("soundCredits"), 14, true))
 		for line in credits:
 			rows.append(Look.label(line, 12, false, Look.MUTED))
+	# Who took the bus stops' photographs (CC BY-SA asks to be named).
+	var stops := StopView.sources()
+	if not stops.is_empty():
+		rows.append(Look.label(s.t("stopCredits"), 14, true))
+		for id in stops:
+			rows.append(Look.label("%s · %s · %s" % [s.t("stop_" + str(id)), str(stops[id].get("author", "")), str(stops[id].get("license", ""))], 12, false, Look.MUTED))
 	var version := Look.label("%s · %s" % [s.t("testBuild"), ProjectSettings.get_setting("application/config/version", "dev")], 12, false, Color("8A8178"))
 	rows.append(version)
 	_overlay(s.t("settings"), rows, _close_settings)

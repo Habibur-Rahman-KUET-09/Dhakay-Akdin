@@ -5911,6 +5911,16 @@
   "en": "Could not delete ({error}). Check the internet and try again.",
   "bx": "Mucha gelo na ({error}). Internet dekhe abar try korun."
  },
+ "photoBy": {
+  "bn": "ছবি: {by}",
+  "en": "Photo: {by}",
+  "bx": "Chobi: {by}"
+ },
+ "stopCredits": {
+  "bn": "বাস স্টপের ছবি (Wikimedia Commons)",
+  "en": "Bus stop photos (Wikimedia Commons)",
+  "bx": "Bus stop er chobi (Wikimedia Commons)"
+ },
  "cloudRestore": {
   "bn": "অনলাইনের কপি ফিরিয়ে আনুন",
   "en": "Bring back the online copy",

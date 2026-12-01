@@ -12,6 +12,8 @@ const HawkerDay = preload("res://scripts/rules/hawker_day.gd")
 ## Buyers listed at once, nearest first.
 const SHOWN_BUYERS := 4
 
+## The stop whose picture was last shown while he waited.
+var _card_at := -1
 var hk: HawkerDay
 var _inside: MeshInstance3D
 var _outside_bus: MeshInstance3D
@@ -75,6 +77,11 @@ func _ready() -> void:
 	_hand_paint.albedo_color = Color("C68A5E")
 	await _step("street")
 	_build_street()
+	# Where he waits: the stop's own street, from a photograph, up the road.
+	_stop_view = StopView.new()
+	add_child(_stop_view)
+	_stop_view.look_at_from_position(Vector3(-2.0, 6.0, 22.0), Vector3(-8.1, 0.95, -8.0))
+	_stop_view.rotate_object_local(Vector3.UP, PI)
 	camera = Camera3D.new()
 	camera.fov = 70
 	camera.near = 0.05
@@ -186,6 +193,10 @@ func _view() -> void:
 		_stop_label.text = _stop_name(hk.stop_i)
 		_stop_sign.position.z = -2.5
 		_sign_set = true
+		# Where he waits for the next bus, as it really looks.
+		if _card_at != hk.stop_i:
+			_card_at = hk.stop_i
+			_stop_card(hk.stop_id(hk.stop_i), _stop_name(hk.stop_i))
 	_sync_people()
 
 
@@ -426,6 +437,7 @@ func _process(dt: float) -> void:
 	_distance += _speed * dt
 	_scenery.position.z = fmod(_distance, PERIOD)
 	_stop_sign.position.z += _speed * dt
+	_stop_view.show_stop(hk.stop_id(hk.stop_i), not hk.on_bus, dt)
 	if hk.on_bus:
 		# The next stop's sign comes into view up ahead.
 		if not hk.at_stop and not _sign_set and hk.travel_left < 1.6:

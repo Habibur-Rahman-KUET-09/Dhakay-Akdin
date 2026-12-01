@@ -16,6 +16,7 @@ const Photo = preload("res://scripts/ui/photo.gd")
 const Sfx = preload("res://scripts/ui/sfx.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
 const Juice = preload("res://scripts/ui/juice.gd")
+const StopView = preload("res://scripts/world/stop_view.gd")
 const Tips = preload("res://scripts/ui/tips.gd")
 const Chatter = preload("res://scripts/ui/chatter.gd")
 const Music = preload("res://scripts/ui/music.gd")
@@ -52,6 +53,8 @@ var b: Balance
 var bus: BusDay
 var progress: Progress
 var camera: Camera3D
+var _stop_view: Node3D
+var _card: Control
 var _palette := PackedColorArray()
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -215,6 +218,10 @@ func _ready() -> void:
 		_stander_meshes.append(Models.person(k))
 	await _step("street")
 	_build_street()
+	# The stop's own street, from a photograph, past the windscreen.
+	_stop_view = StopView.new()
+	_stop_view.position = Vector3(0.0, 6.0, -28.0)
+	add_child(_stop_view)
 	camera = Camera3D.new()
 	camera.fov = 70
 	camera.near = 0.1
@@ -420,6 +427,56 @@ func _sounds() -> void:
 
 func _stop_name(i: int) -> String:
 	return strings.t("stop_" + bus.stop_id(i))
+
+
+## The stop's photograph and name, sliding in under the top bar for a few
+## seconds (with who took it: the photos' licences ask for it).
+func _stop_card(id: String, title: String) -> void:
+	var tex := StopView.photo(id)
+	if tex == null or _root == null:
+		return
+	if _card != null and is_instance_valid(_card):
+		_card.queue_free()
+	var panel := PanelContainer.new()
+	panel.name = "StopCard"
+	var st := Look.card(Look.CREAM, 18, 3)
+	st.content_margin_left = 8
+	st.content_margin_right = 8
+	st.content_margin_top = 8
+	st.content_margin_bottom = 6
+	panel.add_theme_stylebox_override("panel", st)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	panel.offset_left = 24
+	panel.offset_right = -24
+	panel.offset_top = 150
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(col)
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.custom_minimum_size = Vector2(0, 210)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(pic)
+	var name_label := Look.title(title, 30, Look.MAGENTA, false)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(name_label)
+	var who := StopView.credit(id)
+	if who != "":
+		var by := Look.label(strings.t("photoBy", {"by": who}), 11, false, Look.MUTED)
+		by.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(by)
+	_root.add_child(panel)
+	_card = panel
+	panel.modulate.a = 0.0
+	var tw := panel.create_tween()
+	tw.tween_property(panel, "modulate:a", 1.0, 0.3)
+	tw.tween_interval(3.6)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(panel.queue_free)
 
 
 # --- People on the bus -------------------------------------------------------
@@ -721,6 +778,7 @@ func _process(dt: float) -> void:
 	_distance += _speed * dt
 	_scenery.position.z = fmod(_distance, PERIOD)
 	_stop_sign.position.z += _speed * dt
+	_stop_view.show_stop(bus.stop_id(bus.stop_i), bus.at_stop, dt)
 	# A little sway on the road.
 	camera.position.y = 1.55 + sin(_distance * 0.9) * 0.015 * minf(1.0, _speed / SPEED)
 	if _notice_left > 0.0:
@@ -751,6 +809,7 @@ func _handle(events: Array) -> void:
 		var on := events.count(BusDay.Event.BOARDED)
 		print("[bus] stop %d of %d, trip %d: %d off, %d on, %d riders" % [bus.stop_i, bus.route.size() - 1, bus.trip, off, on, bus.riders.size()])
 		_say(strings.t("atStop", {"stop": _stop_name(bus.stop_i), "on": on, "off": off}), Look.SKY, 2.5)
+		_stop_card(bus.stop_id(bus.stop_i), _stop_name(bus.stop_i))
 		# Now and then, a passenger's funny moment at the stop.
 		if randf() < 0.25:
 			get_tree().create_timer(2.7).timeout.connect(_funny.bind("bus_funny"))
