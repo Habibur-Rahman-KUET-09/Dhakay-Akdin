@@ -523,6 +523,8 @@ func _on_call() -> void:
 	var quality := HawkerDay.call_quality(_marker())
 	var n := hk.shout(quality)
 	_thump.play()
+	# Kashem's own call: what he sells, out loud.
+	_voice.say("hawker_call", true)
 	_say(strings.t("hkCall_" + quality, {"n": n}), Look.PARROT if quality != "miss" else Look.OUTLINE, 2.5)
 	_sync_people()
 	_refresh()

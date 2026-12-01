@@ -129,6 +129,8 @@ var _crowd_label: Label
 var _door_button: Button
 var _checker: Node3D
 var _checker_left := 0.0
+## When Babu last called for fares (seconds since the game started).
+var _collect_said := -100.0
 
 
 func _ready() -> void:
@@ -1101,7 +1103,12 @@ func _on_next_fare() -> void:
 	if waiting.is_empty():
 		return
 	_open_fare(int(waiting[0].id))
-	# Now and then the passenger has something to say about it.
+	# Babu calls for the fares as he goes (not again within a few seconds),
+	# and now and then the passenger has something to say about it.
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _collect_said >= 8.0:
+		_collect_said = now
+		_voice.say("bus_collect", true)
 	if randf() < 0.35:
 		_voice.say("bus_fare")
 

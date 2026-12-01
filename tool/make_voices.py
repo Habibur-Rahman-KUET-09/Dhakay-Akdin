@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Makes the game's spoken lines with Azure's Bangla voices from
-Bangladesh, into game/voices/<id>.mp3.
+"""Makes the game's spoken lines with Azure's Bangla voices (Bangladesh's
+two, and India's two for more different people), into
+game/voices/<id>.mp3.
 
     AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=southeastasia python3 tool/make_voices.py
 
@@ -32,16 +33,26 @@ OUT = os.path.join(HERE, '..', 'game', 'voices')
 FORMAT = 'audio-24khz-48kbitrate-mono-mp3'
 
 
-def shrink(mp3):
+def shrink(mp3, shift=1.0):
     """Speech at 16 kbit/s, 16 kHz (the service only gives 48): a third of
-    the size in the app, still clear for spoken lines. Kept as it came if
-    ffmpeg is missing."""
+    the size in the app, still clear for spoken lines. `shift` (a speaker's
+    "shift" in voices.json) makes the voice itself bigger (below 1: lower
+    and fuller, older) or smaller (above 1: lighter, younger) at the same
+    speed, so two people on one Azure voice do not sound alike. Kept as it
+    came if ffmpeg is missing and nothing is to be shifted."""
     import shutil
     import subprocess
     if not shutil.which('ffmpeg'):
+        if shift != 1.0:
+            raise SystemExit('ffmpeg is needed to shift a voice')
         return mp3
-    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', '16000', '-b:a', '16k', '-f', 'mp3', 'pipe:1'],
+    filters = []
+    if shift != 1.0:
+        filters = ['-af', f'asetrate={round(24000 * shift)},atempo={1.0 / shift:.5f},aresample=16000']
+    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', *filters, '-ac', '1', '-ar', '16000', '-b:a', '16k', '-f', 'mp3', 'pipe:1'],
                          input=mp3, capture_output=True)
+    if shift != 1.0 and (out.returncode != 0 or not out.stdout):
+        raise SystemExit(f'ffmpeg could not shift a voice: {out.stderr[:300]!r}')
     return out.stdout if out.returncode == 0 and out.stdout else mp3
 
 
@@ -161,11 +172,12 @@ def main():
         if mood and mood not in named:
             raise SystemExit(f'{id_}: no mood "{mood}" in voices.json')
         body = ssml(voice, say or text, named.get(mood))
-        stamp = hashlib.md5(body.encode('utf-8')).hexdigest()
+        shift = float(voice.get('shift', 1.0))
+        stamp = hashlib.md5((body + (f'|shift={shift}' if shift != 1.0 else '')).encode('utf-8')).hexdigest()
         path = os.path.join(OUT, f'{id_}.mp3')
         if manifest.get(id_) == stamp and os.path.exists(path):
             continue
-        open(path, 'wb').write(shrink(speak(key, region, body)))
+        open(path, 'wb').write(shrink(speak(key, region, body), shift))
         manifest[id_] = stamp
         made += 1
         time.sleep(0.4)

@@ -1,20 +1,22 @@
 {
- "about": "Spoken lines, made into speech by tool/make_voices.py (Azure's Bangla voices from Bangladesh) and kept in game/voices/. voices: each speaker's voice, pitch and speed. lines: what is said, in groups the game picks from at random; the story's lines come from story.json and are spoken by their cast.",
+ "about": "Spoken lines, made into speech by tool/make_voices.py (Azure's Bangla voices: Bangladesh's two, and India's two for more different people) and kept in game/voices/. voices: each speaker's voice, pitch and speed, and \"shift\": the voice made bigger (below 1: lower, fuller, older) or smaller (above 1: lighter, younger) at the same speed, so the seven heroes and the people round them each sound like themselves. lines: what is said, in groups the game picks from at random; the story's lines come from story.json and are spoken by their cast.",
  "voices": {
   "rahim": {
    "voice": "bn-BD-PradeepNeural",
-   "pitch": "-10%",
-   "rate": "-6%"
+   "pitch": "-6%",
+   "rate": "-8%",
+   "shift": 0.92
   },
   "monir": {
-   "voice": "bn-BD-PradeepNeural",
-   "pitch": "-3%",
+   "voice": "bn-IN-BashkarNeural",
+   "pitch": "-2%",
    "rate": "+2%"
   },
   "babu": {
    "voice": "bn-BD-PradeepNeural",
-   "pitch": "+9%",
-   "rate": "+10%"
+   "pitch": "+6%",
+   "rate": "+14%",
+   "shift": 1.08
   },
   "rokeya": {
    "voice": "bn-BD-NabanitaNeural",
@@ -28,8 +30,9 @@
   },
   "ostad": {
    "voice": "bn-BD-PradeepNeural",
-   "pitch": "-18%",
-   "rate": "-4%"
+   "pitch": "-14%",
+   "rate": "-4%",
+   "shift": 0.88
   },
   "babu_ma": {
    "voice": "bn-BD-NabanitaNeural",
@@ -82,9 +85,10 @@
    "rate": "+4%"
   },
   "man2": {
-   "voice": "bn-BD-PradeepNeural",
-   "pitch": "-6%",
-   "rate": "+0%"
+   "voice": "bn-IN-BashkarNeural",
+   "pitch": "-4%",
+   "rate": "+0%",
+   "shift": 0.97
   },
   "woman": {
    "voice": "bn-BD-NabanitaNeural",
@@ -92,34 +96,40 @@
    "rate": "+4%"
   },
   "woman2": {
-   "voice": "bn-BD-NabanitaNeural",
-   "pitch": "+8%",
-   "rate": "+8%"
+   "voice": "bn-IN-TanishaaNeural",
+   "pitch": "+6%",
+   "rate": "+8%",
+   "shift": 1.04
   },
   "oldman": {
-   "voice": "bn-BD-PradeepNeural",
-   "pitch": "-16%",
-   "rate": "-12%"
+   "voice": "bn-IN-BashkarNeural",
+   "pitch": "-8%",
+   "rate": "-12%",
+   "shift": 0.88
   },
   "oldwoman": {
-   "voice": "bn-BD-NabanitaNeural",
-   "pitch": "-14%",
-   "rate": "-12%"
+   "voice": "bn-IN-TanishaaNeural",
+   "pitch": "-10%",
+   "rate": "-12%",
+   "shift": 0.9
   },
   "student": {
    "voice": "bn-BD-PradeepNeural",
-   "pitch": "+14%",
-   "rate": "+14%"
+   "pitch": "+10%",
+   "rate": "+14%",
+   "shift": 1.12
   },
   "police": {
    "voice": "bn-BD-PradeepNeural",
-   "pitch": "-8%",
-   "rate": "+8%"
+   "pitch": "-6%",
+   "rate": "+8%",
+   "shift": 0.92
   },
   "checker": {
-   "voice": "bn-BD-PradeepNeural",
-   "pitch": "-5%",
-   "rate": "+0%"
+   "voice": "bn-IN-BashkarNeural",
+   "pitch": "-6%",
+   "rate": "+0%",
+   "shift": 0.95
   },
   "sister": {
    "voice": "bn-BD-NabanitaNeural",
@@ -157,9 +167,10 @@
    "rate": "-10%"
   },
   "julekha": {
-   "voice": "bn-BD-NabanitaNeural",
-   "pitch": "-10%",
-   "rate": "-6%"
+   "voice": "bn-IN-TanishaaNeural",
+   "pitch": "-6%",
+   "rate": "-6%",
+   "shift": 0.95
   },
   "rana": {
    "voice": "bn-BD-PradeepNeural",
@@ -172,9 +183,10 @@
    "rate": "-2%"
   },
   "ratul": {
-   "voice": "bn-BD-PradeepNeural",
-   "pitch": "+10%",
-   "rate": "+8%"
+   "voice": "bn-IN-BashkarNeural",
+   "pitch": "+4%",
+   "rate": "+12%",
+   "shift": 1.1
   },
   "ratul_ma": {
    "voice": "bn-BD-NabanitaNeural",
@@ -187,9 +199,10 @@
    "rate": "-4%"
   },
   "kashem": {
-   "voice": "bn-BD-PradeepNeural",
-   "pitch": "-6%",
-   "rate": "+2%"
+   "voice": "bn-IN-BashkarNeural",
+   "pitch": "+6%",
+   "rate": "+8%",
+   "shift": 0.9
   },
   "amena": {
    "voice": "bn-BD-NabanitaNeural",
@@ -203,8 +216,9 @@
   },
   "haripada": {
    "voice": "bn-BD-PradeepNeural",
-   "pitch": "-16%",
-   "rate": "-8%"
+   "pitch": "-10%",
+   "rate": "-14%",
+   "shift": 0.86
   },
   "kamala": {
    "voice": "bn-BD-NabanitaNeural",
@@ -223,8 +237,9 @@
   },
   "child": {
    "voice": "bn-BD-NabanitaNeural",
-   "pitch": "+30%",
-   "rate": "+8%"
+   "pitch": "+18%",
+   "rate": "+8%",
+   "shift": 1.18
   }
  },
  "lines": {
@@ -1063,6 +1078,42 @@
    {
     "by": "haripada",
     "bn": "বুড়িগঙ্গা আজ শান্ত, আরামে যাইবেন।"
+   }
+  ],
+  "hawker_call": [
+   {
+    "by": "kashem",
+    "bn": "বাদাম! বাদাম! গরম গরম বাদাম! দশ টাকায় এক ঠোঙা!"
+   },
+   {
+    "by": "kashem",
+    "bn": "এই যে ভাই, আপা, ভাজা বাদাম আছে, ঠান্ডা পানি আছে!"
+   },
+   {
+    "by": "kashem",
+    "bn": "টাইম পাস! টাইম পাস! জ্যামে বইসা বাদাম খান!"
+   },
+   {
+    "by": "kashem",
+    "bn": "গরম বাদাম, মচমচা বাদাম! একবার খাইলে আবার চাইবেন!"
+   }
+  ],
+  "bus_collect": [
+   {
+    "by": "babu",
+    "bn": "ভাড়া দেন, ভাড়া! পিছনের ভাই, ভাড়াটা দেন!"
+   },
+   {
+    "by": "babu",
+    "bn": "মামা, ভাড়া! খুচরা থাকলে দেন, খুচরা!"
+   },
+   {
+    "by": "babu",
+    "bn": "যার যার ভাড়া হাতে রাখেন! ভাড়া, ভাড়া!"
+   },
+   {
+    "by": "babu",
+    "bn": "ছাত্ররা কার্ড দেখান, বাকিরা ভাড়া দেন!"
    }
   ]
  },
