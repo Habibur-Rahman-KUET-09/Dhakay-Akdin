@@ -7,6 +7,9 @@ name: stops
 on:
   workflow_dispatch:
     inputs:
+      set:
+        description: "stops (the bus stops) or cards (the album's cards: tool/fetch_cards.py)"
+        default: "stops"
       take:
         description: "stop=File:Name.jpg pairs, separated by ; (empty: candidates)"
         default: ""
@@ -24,7 +27,7 @@ jobs:
       - name: Candidates
         if: inputs.take == ''
         run: |
-          python3 tool/fetch_stops.py candidates "$RUNNER_TEMP/cand"
+          python3 tool/fetch_${{ inputs.set }}.py candidates "$RUNNER_TEMP/cand"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin stops || true
@@ -35,19 +38,20 @@ jobs:
             git rm -rq --cached . || true
             find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           fi
-          rm -rf candidates && mkdir -p candidates && cp "$RUNNER_TEMP"/cand/* candidates/
-          git add candidates
-          git commit -qm "Bus stop photo candidates (Wikimedia Commons)" || echo "no change"
+          dir=candidates; [ "${{ inputs.set }}" = "cards" ] && dir=cards
+          rm -rf "$dir" && mkdir -p "$dir" && cp "$RUNNER_TEMP"/cand/* "$dir"/
+          git add "$dir"
+          git commit -qm "Photo candidates: ${{ inputs.set }} (Wikimedia Commons)" || echo "no change"
           git push -q origin stops
       - name: Take
         if: inputs.take != ''
         env:
           TAKE: ${{ inputs.take }}
         run: |
-          python3 tool/fetch_stops.py take "$TAKE"
+          python3 tool/fetch_${{ inputs.set }}.py take "$TAKE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game/stops
-          git commit -qm "Bus stop photographs from Wikimedia Commons [skip ci]"
+          git add game/${{ inputs.set }}
+          git commit -qm "Photographs from Wikimedia Commons: ${{ inputs.set }} [skip ci]"
           git pull --no-rebase -q origin main
           git push -q origin HEAD:main
