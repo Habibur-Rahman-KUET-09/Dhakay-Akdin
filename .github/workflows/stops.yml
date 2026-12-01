@@ -1,0 +1,53 @@
+name: stops
+
+# By hand: real photographs of the bus stops from Wikimedia Commons
+# (tool/fetch_stops.py). "candidates" puts a few per stop on the stops
+# branch to choose from; "take" with stop=File:… pairs saves the chosen
+# ones into game/stops with their authors and licences.
+on:
+  workflow_dispatch:
+    inputs:
+      take:
+        description: "stop=File:Name.jpg pairs, space separated (empty: candidates)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - name: Candidates
+        if: inputs.take == ''
+        run: |
+          python3 tool/fetch_stops.py candidates "$RUNNER_TEMP/cand"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin stops || true
+          if git rev-parse -q --verify FETCH_HEAD >/dev/null 2>&1 && git ls-remote --exit-code --heads origin stops >/dev/null; then
+            git checkout -q -B stops FETCH_HEAD
+          else
+            git checkout -q --orphan stops
+            git rm -rq --cached . || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          fi
+          rm -rf candidates && mkdir -p candidates && cp "$RUNNER_TEMP"/cand/* candidates/
+          git add candidates
+          git commit -qm "Bus stop photo candidates (Wikimedia Commons)" || echo "no change"
+          git push -q origin stops
+      - name: Take
+        if: inputs.take != ''
+        env:
+          TAKE: ${{ inputs.take }}
+        run: |
+          python3 tool/fetch_stops.py take $TAKE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game/stops
+          git commit -qm "Bus stop photographs from Wikimedia Commons [skip ci]"
+          git pull --no-rebase -q origin main
+          git push -q origin HEAD:main
