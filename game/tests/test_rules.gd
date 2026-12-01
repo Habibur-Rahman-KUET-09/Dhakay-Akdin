@@ -831,3 +831,23 @@ func test_a_warning_before_he_tires() -> void:
 	check(got.has(Day.ENERGY_LOW), "a warning at 35")
 	check(got.find(Day.ENERGY_LOW) < got.find(Day.TIRED), "before tiring at 20")
 	eq(got.count(Day.ENERGY_LOW), 1, "once")
+
+
+func test_a_quick_day_lets_the_last_trip_finish() -> void:
+	Balance.quick = true
+	var d := Day.new(_mirpur(), Balance.new(), 5)
+	d.interactive = true
+	eq(int(d.day_seconds), 60, "a quick day is a minute")
+	var w: Dictionary = d.waiting[0]
+	d.driver.cell = w.at
+	d.driver.progress = 0.0
+	d.update(0.01)
+	d.accept()
+	check(not d.riding.is_empty(), "a passenger aboard")
+	d.clock = d.day_seconds
+	d.update(0.05)
+	check(not d.over, "the minute is up, but the passenger is taken first")
+	d.clock = d.day_seconds + d.balance.plain("quick_day.last_trip_s")
+	d.update(0.05)
+	check(d.over, "not for ever")
+	Balance.quick = false

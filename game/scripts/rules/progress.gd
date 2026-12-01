@@ -332,8 +332,8 @@ func rickshaw_target() -> int:
 	return int(round(target * b.quick_share("rickshaw")))
 
 
-## The next day is a quick one (a minute): chosen before it, over after it.
-## Money and XP come as played; a quick day draws no card.
+## Quick days (a minute each): a mode, on until it is turned off. Money and
+## XP come as played; a quick day draws no card.
 func quick() -> bool:
 	return bool(data.get("quick_next", false))
 
@@ -793,7 +793,6 @@ func _day_done(who: String, result: Dictionary, out: Dictionary) -> void:
 	var fest := Calendar.new().festival(date())
 	out.card = {} if quick() else Cards.draw(data, b, who, str(fest.get("id", "")), card_rng)
 	out.quick = quick()
-	set_quick(false)
 	out.relay_done = Friends.claim_relay(data, b, date())
 
 

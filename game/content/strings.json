@@ -5877,9 +5877,14 @@
   "bx": "1 min er din khelba? (tap)"
  },
  "quickOn": {
-  "bn": "১ মিনিটের দিন: চালু (কার্ড নেই)",
-  "en": "1-minute day: on (no card)",
-  "bx": "1 min er din: ON (card nai)"
+  "bn": "১ মিনিটের দিন: চালু (বন্ধ করতে চাপো)",
+  "en": "1-minute days: on (tap to turn off)",
+  "bx": "1 min er din: ON (off korte tap)"
+ },
+ "quickSign": {
+  "bn": "১ মিনিটের দিন",
+  "en": "1-minute day",
+  "bx": "1 min er din"
  },
  "cloudRestore": {
   "bn": "অনলাইনের কপি ফিরিয়ে আনুন",

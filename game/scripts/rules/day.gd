@@ -312,10 +312,18 @@ func update(dt: float) -> Array:
 		if not got.is_empty():
 			events.append_array(got)
 			_aim()
-	if clock >= day_seconds or worn_out:
+	if (clock >= day_seconds and not _finishing_trip()) or worn_out:
 		over = true
 		events.append(DAY_OVER)
 	return events
+
+
+## A quick day's minute ran out with a passenger aboard: they are taken
+## where they are going first (a little while), so the fare is not lost.
+func _finishing_trip() -> bool:
+	if not Balance.quick or riding.is_empty() or not balance.raw.has("quick_day"):
+		return false
+	return clock < day_seconds + balance.plain("quick_day.last_trip_s")
 
 
 func swipe(t: int) -> Array:

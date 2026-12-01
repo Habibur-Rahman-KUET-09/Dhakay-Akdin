@@ -1401,11 +1401,9 @@ func _start_sheet(who: String) -> void:
 	body.add_child(_tip_card(who))
 	_let_scroll(body)
 
-	# A quick day (a minute) for a bus ride or a break: the characters
-	# whose day runs on a clock.
+	# Quick days (a minute) for a bus ride or a break: the characters whose
+	# day runs on a clock. The bus's runs by its stops, quick or not.
 	var timed := ["rickshaw", "tea", "fuchka", "delivery", "hawker", "boat"].has(who)
-	if not timed and progress.quick():
-		progress.set_quick(false)
 	if timed:
 		var on := progress.quick()
 		var quick := Look.chunky(s.t("quickOn") if on else s.t("quickOff"), Look.PARROT if on else Color.WHITE, Color.WHITE if on else Look.OUTLINE, 16, 4, 16)
@@ -3624,7 +3622,41 @@ func _start(who: String, scene: String) -> void:
 
 func _go(scene: String) -> void:
 	CrashWatch.start(scene.get_file().get_basename())
+	if progress.quick() and not scene.ends_with("bus.tscn"):
+		_quick_sign()
 	get_tree().change_scene_to_file.call_deferred(scene)
+
+
+## Over the day's first seconds: this is a one-minute day. On the root,
+## so it outlives the change of scene.
+func _quick_sign() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "QuickSign"
+	layer.layer = 50
+	var box := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Look.PARROT
+	style.border_color = Look.OUTLINE
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(22)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	box.add_theme_stylebox_override("panel", style)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.offset_top = 120 + Look.safe_insets(get_viewport()).y
+	var text := Look.label(s.t("quickSign"), 20, true, Color.WHITE)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(text)
+	layer.add_child(box)
+	get_tree().root.add_child(layer)
+	var fade := layer.create_tween()
+	fade.tween_interval(4.5)
+	fade.tween_property(box, "modulate:a", 0.0, 0.8)
+	fade.tween_callback(layer.queue_free)
 
 
 # --- The Dhaka card album ------------------------------------------------------

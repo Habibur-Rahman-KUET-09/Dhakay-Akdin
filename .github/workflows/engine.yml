@@ -1,0 +1,100 @@
+name: engine
+
+# The game's own Android engine: Godot built from source with
+# tool/engine/custom.py (smaller: see there). Each build goes on a release
+# named after the Godot version and that file's hash; the game workflow
+# puts it in the APK when it is there, Godot's own engine when not.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tool/engine/**", ".github/workflows/engine.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: engine
+  cancel-in-progress: false
+
+env:
+  GODOT: 4.5.1-stable
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+      have: ${{ steps.t.outputs.have }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: t
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="engine-$GODOT-$(sha256sum tool/engine/custom.py | cut -c1-10)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            n=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')
+          else
+            n=0
+          fi
+          echo "have=$([ "$n" -ge 2 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: tag
+    if: needs.tag.outputs.have != 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, arm32]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot source
+        run: git clone -q --depth 1 --branch "$GODOT" https://github.com/godotengine/godot.git godot
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: NDK
+        run: |
+          ndk=$(grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' godot/platform/android/detect.py | head -1 | tr -d '"')
+          echo "NDK $ndk"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          pip install --quiet scons
+          cp tool/engine/custom.py godot/custom.py
+          cd godot
+          scons platform=android arch=${{ matrix.arch }} -j"$(nproc)" 2>&1 | tail -40
+          f=$(find platform/android/java/lib/libs/release -name libgodot_android.so | head -1)
+          ls -la "$f"
+          cp "$f" "$GITHUB_WORKSPACE/libgodot_android.${{ matrix.arch }}.so"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-${{ matrix.arch }}
+          path: libgodot_android.${{ matrix.arch }}.so
+
+  release:
+    needs: [tag, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          ls -la out
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --title "$TAG" \
+              --notes "The game's Android engine: Godot $GODOT built with tool/engine/custom.py."
+          gh release upload "$TAG" out/*.so --repo "$GITHUB_REPOSITORY" --clobber
