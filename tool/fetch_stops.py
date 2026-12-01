@@ -16,7 +16,9 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
+import urllib.error
 import urllib.request
 
 from PIL import Image
@@ -26,6 +28,20 @@ UA = {'User-Agent': 'PranerDhakaGame/1.0 (https://github.com/Habibur-Rahman-KUET
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'game', 'stops')
 FREE = ('cc0', 'public domain', 'pd', 'cc by', 'cc-by')
+# Commons categories of each place (tried first), then plain searches.
+CATS = {
+    'mirpur10': ['Category:Mirpur 10', 'Category:Mirpur 10 Roundabout', 'Category:Mirpur, Dhaka'],
+    'kazipara': ['Category:Kazipara', 'Category:Begum Rokeya Sarani'],
+    'shewrapara': ['Category:Shewrapara', 'Category:Begum Rokeya Sarani'],
+    'agargaon': ['Category:Agargaon', 'Category:Agargaon metro station'],
+    'farmgate': ['Category:Farmgate', 'Category:Farmgate, Dhaka'],
+    'karwan_bazar': ['Category:Karwan Bazar', 'Category:Kawran Bazar'],
+    'shahbag': ['Category:Shahbag', 'Category:Shahbag intersection'],
+    'press_club': ['Category:Jatiya Press Club', 'Category:National Press Club (Bangladesh)', 'Category:Topkhana Road'],
+    'motijheel': ['Category:Shapla Chattar', 'Category:Motijheel', 'Category:Motijheel Thana'],
+}
+# Not a street: people at a rally, portraits, maps, logos, insides.
+SKIP = ('speaking', 'rally', 'pid-', 'portrait', 'map', 'logo', 'meeting', 'conference', 'inside', 'interior', 'protest', 'press conference', 'award')
 SEARCH = {
     'mirpur10': ['Mirpur 10 roundabout', 'Mirpur 10 Dhaka', 'Mirpur Dhaka road'],
     'kazipara': ['Kazipara Dhaka', 'Kazipara Mirpur', 'Begum Rokeya Sarani'],
@@ -40,10 +56,23 @@ SEARCH = {
 
 
 def api(params):
-    params = dict(params, format='json', formatversion='2')
-    req = urllib.request.Request(API + '?' + urllib.parse.urlencode(params), headers=UA)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+    """One request (POSTed, so long title lists fit), waiting and trying
+    again when Commons asks to slow down."""
+    params = dict(params, format='json', formatversion='2', maxlag='5')
+    body = urllib.parse.urlencode(params).encode()
+    for attempt in range(6):
+        try:
+            req = urllib.request.Request(API, data=body, headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                d = json.load(r)
+            if d.get('error', {}).get('code') == 'maxlag':
+                raise urllib.error.HTTPError(API, 503, 'maxlag', {}, None)
+            time.sleep(0.5)
+            return d
+        except urllib.error.HTTPError as e:
+            print('  commons said', e.code, '- waiting', file=sys.stderr)
+            time.sleep(5 * (attempt + 1))
+    return {}
 
 
 def plain(text):
@@ -75,12 +104,20 @@ def candidates(out_dir):
     found = {}
     for stop, queries in SEARCH.items():
         seen, keep = set(), []
+        lists = []
+        for cat in CATS.get(stop, []):
+            d = api({'action': 'query', 'list': 'categorymembers', 'cmtitle': cat, 'cmtype': 'file', 'cmlimit': '40'})
+            lists.append([m['title'] for m in d.get('query', {}).get('categorymembers', [])])
         for q in queries:
             d = api({'action': 'query', 'list': 'search', 'srnamespace': '6', 'srsearch': q, 'srlimit': '30'})
-            titles = [r['title'] for r in d.get('query', {}).get('search', []) if r['title'] not in seen]
+            lists.append([r['title'] for r in d.get('query', {}).get('search', [])])
+        for found_titles in lists:
+            if len(keep) >= 8:
+                break
+            titles = [t for t in found_titles if t not in seen and not any(w in t.lower() for w in SKIP)]
             seen.update(titles)
             for i in range(0, len(titles), 20):
-                for c in info(titles[i:i + 20]):
+                for c in info(titles[i:i + 20]) if titles[i:i + 20] else []:
                     if c['mime'] == 'image/jpeg' and c['w'] >= 1000 and c['w'] >= c['h'] and free(c):
                         keep.append(c)
         keep = keep[:8]
