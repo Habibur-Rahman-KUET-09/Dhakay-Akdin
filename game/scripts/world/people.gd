@@ -32,6 +32,44 @@ static func thing(name: String) -> Node3D:
 	return holder
 
 
+## The side characters (game/people/crowd/<name>.glb, made like the cast
+## from their pictures, lighter): who can stand for a rider of each kind.
+const CROWD := {
+	"woman": ["p_saree", "p_hijab", "p_borka"],
+	"woman_elder": ["p_grandma"],
+	"woman_student": ["p_schoolgirl", "p_hijab"],
+	"elder": ["p_elder"],
+	"student": ["p_student", "p_kid"],
+	"man": ["p_office", "p_worker", "p_trader", "p_man"],
+}
+
+
+## A side character to put in a seat or the aisle, or null when the game
+## has none of that kind (the old figures stand in).
+static func crowd(kind: String, id: int) -> Node3D:
+	var names: Array = CROWD.get(kind, CROWD.man).filter(func(n): return ResourceLoader.exists("res://people/crowd/%s.glb" % n))
+	if names.is_empty():
+		return null
+	return crowd_named(str(names[id % names.size()]))
+
+
+## The side character called `name` ("p_driver"…), or null.
+static func crowd_named(name: String) -> Node3D:
+	var at := "res://people/crowd/%s.glb" % name
+	if not ResourceLoader.exists(at):
+		return null
+	var p := Person.new()
+	p.name = name
+	p.setup(load(at) as PackedScene, "wave")
+	if not p.has_rig():
+		p.free()
+		return null
+	# Many at once: no shadows of their own.
+	for m in p.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 ## The picture each one was drawn from (a cut-out front view, game/people/
 ## pictures), shown on the home page as it is: and how tall they stand.
 const PICTURES := {"rickshaw": "rahim", "tea": "monir", "fuchka": "julekha", "bus": "babu", "hawker": "kashem",

@@ -17,6 +17,7 @@ const Sfx = preload("res://scripts/ui/sfx.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
 const Juice = preload("res://scripts/ui/juice.gd")
 const StopView = preload("res://scripts/world/stop_view.gd")
+const People = preload("res://scripts/world/people.gd")
 const Tips = preload("res://scripts/ui/tips.gd")
 const Chatter = preload("res://scripts/ui/chatter.gd")
 const Music = preload("res://scripts/ui/music.gd")
@@ -126,7 +127,7 @@ var _problem_row: HBoxContainer
 var _problem_buttons := {}
 var _crowd_label: Label
 var _door_button: Button
-var _checker: MeshInstance3D
+var _checker: Node3D
 var _checker_left := 0.0
 
 
@@ -203,11 +204,12 @@ func _ready() -> void:
 		words.position = Vector3(0, 2.15, -1.7)
 		add_child(words)
 	# The ticket checker, by the door when he gets on.
-	_checker = MeshInstance3D.new()
-	_checker.mesh = Models.person()
+	var plain_checker := MeshInstance3D.new()
+	plain_checker.mesh = Models.person()
+	_checker = plain_checker
 	var checker_paint := Models.traffic_material(PackedColorArray([Color("F2F2F2"), Color("1A1A1A")]), false)
 	checker_paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
-	_checker.material_override = checker_paint
+	plain_checker.material_override = checker_paint
 	_checker.position = Vector3(-0.1, 0.02, -2.4)
 	_checker.visible = false
 	add_child(_checker)
@@ -216,6 +218,20 @@ func _ready() -> void:
 	for k in Models.PEOPLE:
 		_sitter_meshes.append(Models.bench_sitter(k))
 		_stander_meshes.append(Models.person(k))
+	# Ostad at the wheel, and the checker, made like the cast if the game
+	# has them.
+	var ostad := People.crowd_named("p_driver")
+	if ostad != null:
+		add_child(ostad)
+		ostad.position = Vector3(0.72, 0.0, -3.68)
+		ostad.call("sit", 0.56)
+	var checker := People.crowd_named("p_checker")
+	if checker != null:
+		checker.position = _checker.position
+		checker.visible = false
+		add_child(checker)
+		_checker.queue_free()
+		_checker = checker
 	await _step("street")
 	_build_street()
 	# The stop's own street, from a photograph, past the windscreen.
@@ -501,15 +517,28 @@ func _sync_people() -> void:
 		var spot: int = -2 if leaving.has(r.id) else int(r.seat)
 		if _people.has(r.id) and _spot_of.get(r.id, -3) == spot:
 			continue
-		var person: MeshInstance3D = _people.get(r.id)
-		if person == null:
-			person = MeshInstance3D.new()
-			person.material_override = _paint_for(r)
-			add_child(person)
-			_people[r.id] = person
-		_spot_of[r.id] = spot
 		var seated := spot >= 0 and spot < _seats.size()
-		person.mesh = (_sitter_meshes if seated else _stander_meshes)[int(r.id) % Models.PEOPLE]
+		# A side character made like the cast, if the game has them: a new
+		# one each time they sit down or stand (the pose is set once).
+		var made: Node3D = null
+		if _people.has(r.id) and not (_people[r.id] is MeshInstance3D):
+			(_people[r.id] as Node3D).queue_free()
+			_people.erase(r.id)
+		if not _people.has(r.id):
+			made = People.crowd(_crowd_kind(r), int(r.id))
+			if made != null:
+				add_child(made)
+				_people[r.id] = made
+		var person: Node3D = _people.get(r.id)
+		if person == null:
+			var mi := MeshInstance3D.new()
+			mi.material_override = _paint_for(r)
+			add_child(mi)
+			_people[r.id] = mi
+			person = mi
+		_spot_of[r.id] = spot
+		if person is MeshInstance3D:
+			(person as MeshInstance3D).mesh = (_sitter_meshes if seated else _stander_meshes)[int(r.id) % Models.PEOPLE]
 		person.visible = spot != -1
 		if spot == -2:
 			# At the door, front left, looking out.
@@ -519,6 +548,16 @@ func _sync_people() -> void:
 			var p: Vector2 = _seats[spot] if seated else _standing[spot - _seats.size()]
 			person.position = Vector3(p.x, 0.0 if seated else 0.02, p.y + (0.05 if seated else 0.0))
 			person.rotation.y = 0.0
+			if made != null and seated:
+				made.position.z += 0.08
+				made.call("sit", 0.51)
+
+
+## Which side character can be this rider.
+func _crowd_kind(r: Dictionary) -> String:
+	if r.woman:
+		return "woman_elder" if r.kind == "elder" else ("woman_student" if r.kind == "student" else "woman")
+	return {"elder": "elder", "student": "student"}.get(str(r.kind), "man")
 
 
 ## Clothes: women in a bright kameez (top and bottom one colour), the

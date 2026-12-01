@@ -73,7 +73,7 @@
       "keep": 0.2
     }
   },
-  "max_texture": 1024,
+  "max_texture": 512,
   "roughness": 0.62,
   "skin_tone": [
     0.62,
@@ -145,7 +145,7 @@
       "colour": "2B4C7E"
     },
     "texture": {
-      "body": 1024,
+      "body": 512,
       "cloth": 512
     },
     "hair_cap": {
@@ -156,7 +156,7 @@
     "ai_mesh": "p_saree.ai.glb",
     "ai_source": "made/p_saree.hunyuan3d-2mv.0.glb",
     "ai": {
-      "faces": 14000,
+      "faces": 6000,
       "bake_normals": false
     },
     "view_power": 6.0,
