@@ -21,7 +21,7 @@
 ## আপনার হাতে (☐)
 
 1. ☐ **Play Console developer account** (একবার ২৫ ডলার), পরিচয় যাচাই।
-2. ☐ **Upload key:** একবার বানিয়ে GitHub secrets-এ রাখুন, তারপর build নিজেই সেই key দিয়ে `.aab` সই করবে:
+2. ☐ **Upload key** (হাতে upload করলে সহজ পথ: release-এর `.aab` যেমন আছে তেমনই তুলুন; test key-টাই upload key হয়ে যাবে, আর কিছু লাগবে না। নিজের আলাদা key চাইলে নিচের মতো): একবার বানিয়ে GitHub secrets-এ রাখুন, তারপর build নিজেই সেই key দিয়ে `.aab` সই করবে:
    ```
    keytool -genkeypair -v -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000
    base64 -w0 upload.keystore   # এই লেখাটা UPLOAD_KEYSTORE_BASE64-এ
@@ -30,5 +30,8 @@
    Play App Signing চালু রাখুন (Google আসল সইয়ের key রাখে)।
 3. ☐ **গোপনীয়তা নীতির ঠিকানা:** `privacy-policy.md`-এ ইমেইল বসিয়ে এই repo-র লিংক (`https://github.com/Habibur-Rahman-KUET-09/Dhakay-Akdin/blob/main/docs/play-store/privacy-policy.md`) Play Console-এ দিন।
 4. ☐ **Closed test:** নতুন personal account হলে production-এর আগে ১২ জন tester × ১৪ দিন বাধ্যতামূলক। tester-দের Gmail জোগাড় শুরু করুন।
-5. ☐ **Firebase:** Firebase console-এ Android app যোগ করে Play App Signing-এর SHA-1 দিন, নইলে Google দিয়ে ঢোকা Play থেকে নামানো app-এ কাজ করবে না।
-6. ☐ (পরে) **Ads আর কেনাকাটা:** নকশায় আছে (AdMob, Play Billing), কিন্তু এর জন্য আপনার AdMob account আর Play Console-এ পণ্য বানানো লাগবে; AdMob-এর SDK APK-কে ~৫-৮ MB বড় করবে। প্রথমে বিনামূল্যে ছেড়ে পরে যোগ করা ভালো।
+5. ☐ **Firebase:** প্রথম `.aab` তোলার পরই (closed test-এর আগে) Play Console → Test and release → App integrity → App signing থেকে **App signing key-এর SHA-1** নিয়ে Firebase-এর Android app-এ যোগ করুন। test-এর build-ও Google-এর key-তে সই হয়, তাই এটা না দিলে tester-দের ফোনে Google দিয়ে ঢোকা কাজ করবে না (ইমেইল দিয়ে ঢোকা চলবে)।
+   - যাঁরা GitHub থেকে APK বসিয়েছেন, Play-র সংস্করণ তার ওপর বসবে না (সই আলাদা): আগে "অনলাইন ব্যাকআপ" দিয়ে সংরক্ষণ করে পুরোনোটা মুছতে হবে।
+   - **Package নাম `com.veryfew.dhakarekdin`** প্রথম upload-এর পর আর বদলানো যায় না; বদলাতে চাইলে তার আগেই বলুন।
+6. ☐ Play Console-এর ঘোষণা: Ads → "No ads"; App access → "All functionality is available without special access"; Data safety, Content rating, Target audience এই ফোল্ডারের উত্তর দিয়ে; Store listing-এ developer-এর একটা ইমেইল।
+7. ☐ (পরে, সিদ্ধান্ত: প্রথমে বিনামূল্যে) **Ads আর কেনাকাটা:** নকশায় আছে (AdMob, Play Billing), কিন্তু এর জন্য আপনার AdMob account আর Play Console-এ পণ্য বানানো লাগবে; AdMob-এর SDK APK-কে ~৫-৮ MB বড় করবে। প্রথমে বিনামূল্যে ছেড়ে পরে যোগ করা ভালো।
