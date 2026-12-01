@@ -844,6 +844,10 @@ static func bench_sitter(style := 0) -> ArrayMesh:
 ## Seat positions inside the bus (x, z), front rows first: two seats each
 ## side of the aisle, six rows. The front left two are for the elderly,
 ## the front right four for women.
+## The middle of the bus's steering wheel, in front of the driver's seat.
+const BUS_WHEEL := Vector3(0.72, 1.0, -4.12)
+
+
 static func bus_seats() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for row in 6:
@@ -968,7 +972,7 @@ static func bus_interior() -> ArrayMesh:
 	b.box(Vector3(0.48, 0.12, 0.48), Vector3(0.72, 0.5, -3.75), Color("2A2A2C"))
 	b.box(Vector3(0.48, 0.7, 0.1), Vector3(0.72, 0.9, -3.52), Color("2A2A2C"), Vector3(-6, 0, 0))
 	b.box(Vector3(0.3, 0.5, 0.3), Vector3(0.72, 0.22, -3.75), frame)
-	var wheel_at := Vector3(0.6, 1.12, -4.05)
+	var wheel_at := BUS_WHEEL
 	b.cyl(0.21, 0.035, wheel_at, Color("1A1A1A"), Vector3(55, 0, 0), 18)
 	b.cyl(0.17, 0.045, wheel_at, Color("2E2E2E"), Vector3(55, 0, 0), 18)
 	b.cyl(0.05, 0.06, wheel_at, Color("444444"), Vector3(55, 0, 0), 10)

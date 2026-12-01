@@ -203,7 +203,7 @@ func ride() -> void:
 ## floor he stands on now: hips just over it, feet flat on the floor a
 ## little forward, hands on his knees. Posed once, so a crowd of sitters
 ## costs nothing a frame.
-func sit(height := 0.5) -> void:
+func sit(height := 0.5, hands: Array = []) -> void:
 	if _skel == null or not has_rig():
 		return
 	sitting = true
@@ -227,6 +227,9 @@ func sit(height := 0.5) -> void:
 		_aim("foot_" + side, "ball_" + side, to_s.basis * Vector3(0, -0.25, -1).normalized())
 		var knee := _skel.get_bone_global_pose(_bone["calf_" + side]).origin
 		var hand := knee + to_s.basis * Vector3(sgn * 0.02, 0.09, 0.05)
+		# Holding something (Ostad his wheel): where, in the parent's space.
+		if hands.size() == 2:
+			hand = to_s * (transform.affine_inverse() * (hands[0 if side == "l" else 1] as Vector3))
 		_limb("upperarm_" + side, "lowerarm_" + side, "hand_" + side, hand, to_s.basis * Vector3(-sgn * 0.7, -0.2, 0.6))
 	_skel.force_update_all_bone_transforms()
 

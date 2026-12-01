@@ -33,13 +33,14 @@ FORMAT = 'audio-24khz-48kbitrate-mono-mp3'
 
 
 def shrink(mp3):
-    """Speech at 24 kbit/s (the service only gives 48): half the size in
-    the app, no worse to the ear. Kept as it came if ffmpeg is missing."""
+    """Speech at 16 kbit/s, 16 kHz (the service only gives 48): a third of
+    the size in the app, still clear for spoken lines. Kept as it came if
+    ffmpeg is missing."""
     import shutil
     import subprocess
     if not shutil.which('ffmpeg'):
         return mp3
-    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', '24000', '-b:a', '24k', '-f', 'mp3', 'pipe:1'],
+    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', '16000', '-b:a', '16k', '-f', 'mp3', 'pipe:1'],
                          input=mp3, capture_output=True)
     return out.stdout if out.returncode == 0 and out.stdout else mp3
 

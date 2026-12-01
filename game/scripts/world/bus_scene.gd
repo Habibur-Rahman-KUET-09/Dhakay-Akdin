@@ -224,7 +224,8 @@ func _ready() -> void:
 	if ostad != null:
 		add_child(ostad)
 		ostad.position = Vector3(0.72, 0.0, -3.68)
-		ostad.call("sit", 0.56)
+		# His left hand on the wheel's left (-X), his right on its right.
+		ostad.call("sit", 0.56, [Models.BUS_WHEEL + Vector3(-0.17, -0.02, 0.06), Models.BUS_WHEEL + Vector3(0.17, -0.02, 0.06)])
 	var checker := People.crowd_named("p_checker")
 	if checker != null:
 		checker.position = _checker.position

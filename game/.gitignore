@@ -12,4 +12,5 @@ people/*.png
 !people/*_toon_*_photo.jpg
 !people/*.import
 !people/pictures/*.import
+!people/crowd/*.import
 !stops/*.import
