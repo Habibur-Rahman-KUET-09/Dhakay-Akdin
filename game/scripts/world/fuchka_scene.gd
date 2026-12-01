@@ -6,6 +6,7 @@
 ## rules/fuchka_day.gd.
 extends Node3D
 
+const People = preload("res://scripts/world/people.gd")
 const RoadMap = preload("res://scripts/rules/road_map.gd")
 const FuchkaDay = preload("res://scripts/rules/fuchka_day.gd")
 const Balance = preload("res://scripts/rules/balance.gd")
@@ -58,6 +59,12 @@ var _sun: DirectionalLight3D
 var _sky: ProceduralSkyMaterial
 var _env: Environment
 var _people: Array[MeshInstance3D] = []
+## Each spot's customer made like the cast (spot: Node3D, or null for the
+## plain figure); an empty spot is not in it.
+var _stand_people := {}
+## Who can stand for each kind of customer (game/people/crowd).
+const WHO := {"child": ["p_kid"], "student": ["p_student", "p_schoolgirl", "p_hijab"],
+		"office": ["p_office", "p_hijab", "p_trader"], "family": ["p_saree", "p_borka", "p_man", "p_grandma"]}
 var _cards: Array[PanelContainer] = []
 var _card_titles: Array[Label] = []
 var _card_wants: Array[Label] = []
@@ -592,6 +599,24 @@ func _answered(_score: float, act) -> void:
 		day.clock = day.day_seconds
 
 
+## Spot `i`'s customer `c` made like the cast (a child a child, a family
+## a woman of the family…), standing at the cart; Sumi stays as she is
+## (null: the figure shows).
+func _stand_customer(i: int, c: Dictionary) -> void:
+	if _stand_people.has(i) and _stand_people[i] != null:
+		(_stand_people[i] as Node3D).queue_free()
+	var pick: Array = WHO.get(str(c.kind), [])
+	var made: Node3D = null
+	if not pick.is_empty():
+		made = People.crowd_named(str(pick[absi(int(c.id)) % pick.size()]))
+	_stand_people[i] = made
+	if made == null:
+		return
+	made.position = Vector3(STAND_X[i], 0, STAND_Z)
+	made.rotation.y = PI
+	_cart.add_child(made)
+
+
 ## Brings the screen up to date: who stands where and what they want, the
 ## plate in hand, the clock and the money.
 func _refresh() -> void:
@@ -605,13 +630,19 @@ func _refresh() -> void:
 		if c == null:
 			person.visible = false
 			card.visible = false
+			if _stand_people.has(i):
+				if _stand_people[i] != null:
+					(_stand_people[i] as Node3D).queue_free()
+				_stand_people.erase(i)
 			continue
-		if not person.visible or person.get_meta("id", -1) != c.id:
+		if not _stand_people.has(i) or person.get_meta("id", -1) != c.id:
 			person.set_meta("id", c.id)
 			person.material_override = _paint_for(c)
 			var small: bool = c.kind == "child" or c.kind == "sumi"
 			person.scale = Vector3.ONE * (0.72 if small else 1.0)
-		person.visible = true
+			_stand_customer(i, c)
+		# The customer made like the cast if there is one, else the figure.
+		person.visible = _stand_people.get(i) == null
 		card.visible = true
 		_card_titles[i].text = strings.t("fkind_" + c.kind) if str(c.get("npc", "")) == "" else neighbours.name_of(c.npc, strings.lang)
 		var wants := strings.t("fuchkaWants", {"sour": int(c.sour), "chilli": int(c.chilli)})

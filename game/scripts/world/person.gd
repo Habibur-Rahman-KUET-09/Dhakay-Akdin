@@ -95,6 +95,17 @@ static func _find_skeleton(n: Node) -> Skeleton3D:
 	return null
 
 
+## Standing at rest, once (arms down by `down` from the A-pose): for the
+## many side characters that are not moved every frame.
+func stand(down := 0.3) -> void:
+	if _skel == null or not has_rig():
+		return
+	sitting = false
+	arms_down = down
+	idle(0.0)
+	_skel.force_update_all_bone_transforms()
+
+
 ## Called every frame by the stage.
 func idle(dt: float) -> void:
 	if _skel == null or not has_rig() or sitting:

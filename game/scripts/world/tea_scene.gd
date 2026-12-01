@@ -5,6 +5,7 @@
 ## the right order to make each order (tea_day.gd has the rules).
 extends Node3D
 
+const People = preload("res://scripts/world/people.gd")
 const RoadMap = preload("res://scripts/rules/road_map.gd")
 const TeaDay = preload("res://scripts/rules/tea_day.gd")
 const Balance = preload("res://scripts/rules/balance.gd")
@@ -69,6 +70,9 @@ var _sky: ProceduralSkyMaterial
 var _env: Environment
 ## Per seat: the sitter's mesh (hidden when empty) and their order card.
 var _sitters: Array[MeshInstance3D] = []
+## Each seat's customer made like the cast (seat: Node3D, or null for the
+## plain figure); a seat with no one is not in it.
+var _sitter_people := {}
 var _cards: Array[PanelContainer] = []
 var _card_titles: Array[Label] = []
 var _card_items: Array[Label] = []
@@ -816,6 +820,29 @@ func _on_discard() -> void:
 	_refresh()
 
 
+## Seat `i`'s customer `c` made like the cast (an office-goer in his
+## shirt, the old ones old), sitting on the bench facing the counter; Rahim
+## Chacha and Babu stay as they are (null: the figure shows).
+func _seat_customer(i: int, c: Dictionary) -> void:
+	if _sitter_people.has(i) and _sitter_people[i] != null:
+		(_sitter_people[i] as Node3D).queue_free()
+	var made: Node3D = null
+	match str(c.kind):
+		"office":
+			made = People.crowd_named("p_office")
+		"elder":
+			made = People.crowd_street(int(c.id), true)
+		"normal":
+			made = People.crowd_street(int(c.id))
+	_sitter_people[i] = made
+	if made == null:
+		return
+	made.position = Vector3(SEAT_X[i], 0, BENCH_Z + 0.08)
+	made.rotation.y = PI
+	_stall.add_child(made)
+	made.call("sit", 0.49)
+
+
 ## Brings the screen up to date: who sits where, their orders and
 ## patience, what is in hand, the kettle, the clock and the money.
 func _refresh() -> void:
@@ -831,12 +858,18 @@ func _refresh() -> void:
 		if c == null:
 			sitter.visible = false
 			card.visible = false
+			if _sitter_people.has(i):
+				if _sitter_people[i] != null:
+					(_sitter_people[i] as Node3D).queue_free()
+				_sitter_people.erase(i)
 			continue
 		_seated[c.id] = true
-		if not sitter.visible or sitter.get_meta("id", -1) != c.id:
+		if not _sitter_people.has(i) or sitter.get_meta("id", -1) != c.id:
 			sitter.set_meta("id", c.id)
 			sitter.material_override = _sitter_paint(c)
-		sitter.visible = true
+			_seat_customer(i, c)
+		# The customer made like the cast if there is one, else the figure.
+		sitter.visible = _sitter_people.get(i) == null
 		if c.kind == "rahim":
 			rahim_here = true
 		card.visible = true

@@ -72,6 +72,10 @@ var signals: SignalLights
 var _waiting_nodes := {}
 var _person_mesh: ArrayMesh
 var _rider_seat: MeshInstance3D
+## The passenger on the seat when made like the cast (_seat_rider).
+var _rider_person: Node3D
+## How high the passenger's footboard is on the cartoon rickshaw.
+const FOOTBOARD := 0.5
 var _palette := PackedColorArray()
 var _crossing_wait := 0.0
 var _sun: DirectionalLight3D
@@ -934,6 +938,7 @@ func _handle(events: Array) -> void:
 			said += "\n" + strings.t("friendStallDelivered", {"name": str(t.friend)})
 		_say(said, Look.PARROT, 3.5)
 		_rider_seat.visible = false
+		_seat_rider({})
 		_bell.play()
 		_place_marker()
 		_sync_waiting()
@@ -1012,6 +1017,13 @@ func _stop_by_police() -> void:
 func _police_man() -> Node3D:
 	var node := Node3D.new()
 	node.name = "Police"
+	# Made like the cast, if the game has him (his own cap and uniform).
+	var made := People.crowd_named("p_police")
+	if made != null:
+		node.add_child(made)
+		node.add_child(_name_tag(strings.t("policeName")))
+		node.visible = false
+		return node
 	var body := MeshInstance3D.new()
 	body.mesh = _person_mesh
 	# White shirt, navy trousers.
@@ -1040,8 +1052,14 @@ func _police_man() -> Node3D:
 	dark.albedo_color = Color("1C2A44")
 	peak.material_override = dark
 	node.add_child(peak)
+	node.add_child(_name_tag(strings.t("policeName")))
+	node.visible = false
+	return node
+
+
+func _name_tag(text: String) -> Label3D:
 	var label := Label3D.new()
-	label.text = strings.t("policeName")
+	label.text = text
 	label.font = Look.font(Look.BOLD)
 	label.font_size = 40
 	label.outline_size = 10
@@ -1049,9 +1067,7 @@ func _police_man() -> Node3D:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.alpha_cut = Label3D.ALPHA_CUT_DISCARD
 	label.position = Vector3(0, 2.25, 0)
-	node.add_child(label)
-	node.visible = false
-	return node
+	return label
 
 
 func _on_tea() -> void:
@@ -1897,13 +1913,34 @@ func _boarded() -> void:
 		_first_told = true
 		_funny.call_deferred("first_ride")
 	_rider_seat.mesh = Models.seated_passenger(randi() % Models.PEOPLE)
-	_rider_seat.visible = true
+	_rider_seat.visible = not _seat_rider(shift.riding)
 	_say(strings.t("boarded", {"place": RoadMap.place_name(shift.riding.place, strings.lang), "fare": shift.riding.fare}), Look.SKY, 2.5)
 	_place_marker()
 	_sync_waiting()
 
 
 ## People waiting by the road, with where they want to go and their offer.
+## The passenger `w` on the seat, made like the cast (the one who stood
+## waiting), facing forward on this rickshaw's cushion; {} takes them off.
+## False when there is no such person or no cushion (the plain figure sits).
+func _seat_rider(w: Dictionary) -> bool:
+	if _rider_person != null:
+		_rider_person.queue_free()
+		_rider_person = null
+	if w.is_empty() or mode != "rickshaw" or not rickshaw.has_meta("cushion"):
+		return false
+	var made := People.crowd_street(int(w.get("id", 0)), str(w.get("type", "")) == "elder")
+	if made == null:
+		return false
+	var cushion: Vector3 = rickshaw.get_meta("cushion")
+	# Feet on the footboard in front of the seat, hips on the cushion.
+	made.position = Vector3(cushion.x, FOOTBOARD, cushion.z)
+	rickshaw.add_child(made)
+	made.call("sit", cushion.y - FOOTBOARD)
+	_rider_person = made
+	return true
+
+
 func _sync_waiting() -> void:
 	var keep := {}
 	for w in shift.waiting:
@@ -1915,12 +1952,18 @@ func _sync_waiting() -> void:
 		node.position = spot + Vector3(0, 0.15, 0)
 		var face := City.centre(w.at) - spot
 		node.rotation.y = atan2(-face.x, -face.z)
-		var body := MeshInstance3D.new()
-		body.mesh = _person_mesh
-		var paint := Models.traffic_material(PackedColorArray([_palette[randi() % 8], _palette[8 + randi() % 8]]), false)
-		paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
-		body.material_override = paint
-		node.add_child(body)
+		# Someone from the street made like the cast (the same one gets on:
+		# _boarded), else the plain figure.
+		var made := People.crowd_street(int(w.id), str(w.type) == "elder")
+		if made != null:
+			node.add_child(made)
+		else:
+			var body := MeshInstance3D.new()
+			body.mesh = _person_mesh
+			var paint := Models.traffic_material(PackedColorArray([_palette[randi() % 8], _palette[8 + randi() % 8]]), false)
+			paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
+			body.material_override = paint
+			node.add_child(body)
 		var label := Label3D.new()
 		label.text = "%s\n%s" % [RoadMap.place_name(w.place, strings.lang), strings.t("taka", {"n": w.offer})]
 		if w.get("npc", "") != "":

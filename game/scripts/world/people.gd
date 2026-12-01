@@ -44,6 +44,11 @@ const CROWD := {
 }
 
 
+## Everyone from the street (not the police, Ostad or the checker).
+const STREET := ["p_office", "p_student", "p_saree", "p_worker", "p_hijab", "p_trader", "p_schoolgirl",
+		"p_man", "p_borka", "p_kid"]
+
+
 ## A side character to put in a seat or the aisle, or null when the game
 ## has none of that kind (the old figures stand in).
 static func crowd(kind: String, id: int) -> Node3D:
@@ -64,10 +69,22 @@ static func crowd_named(name: String) -> Node3D:
 	if not p.has_rig():
 		p.free()
 		return null
-	# Many at once: no shadows of their own.
+	# Many at once: no shadows of their own; standing at rest until put
+	# otherwise (sit).
 	for m in p.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.call("stand")
 	return p
+
+
+## Anyone from the street (not the uniformed ones), by a number that picks
+## who; `elder` for the old ones. Null when the game has none of them.
+static func crowd_street(id: int, elder := false) -> Node3D:
+	var pool: Array = ["p_elder", "p_grandma"] if elder else STREET
+	var names: Array = pool.filter(func(n): return ResourceLoader.exists("res://people/crowd/%s.glb" % n))
+	if names.is_empty():
+		return null
+	return crowd_named(str(names[absi(id) % names.size()]))
 
 
 ## The picture each one was drawn from (a cut-out front view, game/people/

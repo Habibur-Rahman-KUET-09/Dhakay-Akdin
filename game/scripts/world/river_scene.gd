@@ -316,6 +316,17 @@ func _sync_riders() -> void:
 		while taken.has(seat) and seat < seats.size() - 1:
 			seat += 1
 		taken[seat] = true
+		var at_seat: Vector2 = seats[seat]
+		# Someone made like the cast, sitting on the plank (seat at 0.33),
+		# else the plain figure.
+		var made := People.crowd_street(id, id % 5 == 0)
+		if made != null:
+			made.position = Vector3(at_seat.x, 0.0, at_seat.y + 0.1)
+			made.set_meta("seat", seat)
+			_boat.add_child(made)
+			made.call("sit", 0.33)
+			_riders[id] = made
+			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = _sitter_meshes[int(id) % Models.PEOPLE]
 		var paint := Models.traffic_material(PackedColorArray([_palette[id * 5 % 8], _palette[8 + id * 3 % 8]]), false)
