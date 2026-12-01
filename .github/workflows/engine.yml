@@ -67,8 +67,19 @@ jobs:
           echo "NDK $ndk"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Swappy
+        # Android frame pacing, as in Godot's own builds (their CI's steps).
+        run: |
+          url=https://github.com/godotengine/godot-swappy/releases/download/from-source-2025-01-31/godot-swappy.7z
+          if ! curl -fsSL -o swappy.7z "$url"; then
+            url=$(curl -fsSL https://api.github.com/repos/godotengine/godot-swappy/releases/latest | python3 -c "import json,sys; print([a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if a['name'].endswith('.7z')][0])")
+            curl -fsSL -o swappy.7z "$url"
+          fi
+          7za x -y swappy.7z -ogodot/thirdparty/swappy-frame-pacing > /dev/null
+          find godot/thirdparty/swappy-frame-pacing -name '*.a'
       - name: Build
         run: |
+          set -o pipefail
           pip install --quiet scons
           cp tool/engine/custom.py godot/custom.py
           cd godot
