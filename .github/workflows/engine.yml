@@ -83,7 +83,7 @@ jobs:
           pip install --quiet scons
           cp tool/engine/custom.py godot/custom.py
           cd godot
-          scons platform=android arch=${{ matrix.arch }} -j"$(nproc)" 2>&1 | tail -40
+          scons platform=android arch=${{ matrix.arch }} target=template_release profile=custom.py -j"$(nproc)" 2>&1 | tail -40
           f=$(find platform/android/java/lib/libs/release -name libgodot_android.so | head -1)
           ls -la "$f"
           cp "$f" "$GITHUB_WORKSPACE/libgodot_android.${{ matrix.arch }}.so"
