@@ -52,6 +52,8 @@ var last_done := {}
 ## Waiting at a gate: the order and the question; {} when not.
 var gate := {}
 var _next_offer := 2.0
+## Where Ratul is (for a quick day's nearest kitchen); (-1, -1) at first.
+var _cell := Vector2i(-1, -1)
 var _next_id := 0
 
 
@@ -63,6 +65,7 @@ func _init(balance: Balance, road_map: RoadMap, seed_value := -1, owned: Array =
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+	_next_offer = b.n("delivery.first_offer_s")
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	gates = parsed.get("gates", [])
 	# Each kitchen at one of the map's places, the same ones every day.
@@ -109,6 +112,11 @@ func _home_for(from: Vector2i) -> Vector2i:
 
 func _make_offer() -> Dictionary:
 	var k: Dictionary = kitchens[rng.randi() % kitchens.size()]
+	# A quick day: from the kitchen nearest Ratul, so a minute is enough.
+	if Balance.quick and _cell.x >= 0:
+		for c in kitchens:
+			if map.distance(_cell, c.at) < map.distance(_cell, k.at):
+				k = c
 	var to := _home_for(k.at)
 	var tiles := map.distance(k.at, to)
 	var pay := int(roundf((b.n("delivery.base_pay") + b.n("delivery.pay_per_tile") * tiles) / 5.0) * 5.0)
@@ -119,6 +127,7 @@ func _make_offer() -> Dictionary:
 
 
 func update(dt: float, cell: Vector2i) -> Array:
+	_cell = cell
 	var events := []
 	# The order on offer: taken, or it goes to someone else.
 	if not offer.is_empty():

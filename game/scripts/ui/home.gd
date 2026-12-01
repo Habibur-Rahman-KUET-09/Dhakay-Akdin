@@ -28,6 +28,8 @@ const Driving = preload("res://scripts/ui/driving.gd")
 const Goods = preload("res://scripts/rules/goods.gd")
 const ReadAloud = preload("res://scripts/ui/read_aloud.gd")
 const Friends = preload("res://scripts/rules/friends.gd")
+const Moments = preload("res://scripts/ui/moments.gd")
+const LiveWeather = preload("res://scripts/ui/live_weather.gd")
 const Leaderboard = preload("res://scripts/rules/leaderboard.gd")
 const League = preload("res://scripts/rules/league.gd")
 const Ranked = preload("res://scripts/rules/ranked.gd")
@@ -191,6 +193,8 @@ func _build() -> void:
 
 ## From the title page into the mohalla.
 func enter() -> void:
+	# Whether Dhaka had fog this morning (for the street's winter fog).
+	LiveWeather.refresh(self, progress.date())
 	_title_done = true
 	_page = "hub"
 	_build()
@@ -3656,6 +3660,10 @@ func _go(scene: String) -> void:
 	CrashWatch.start(scene.get_file().get_basename())
 	if progress.quick() and not scene.ends_with("bus.tscn"):
 		_quick_sign()
+	# A few pictures of the day, for its reel.
+	var section: String = {"rickshaw": "rickshaw", "night": "night", "delivery": "delivery", "tea": "tea_stall", "fuchka": "fuchka",
+		"hawker": "hawker", "boat": "boat"}.get(scene.get_file().get_basename(), "")
+	Moments.start(get_tree().root, b.n(section + ".day_seconds") if section != "" else 300.0)
 	get_tree().change_scene_to_file.call_deferred(scene)
 
 

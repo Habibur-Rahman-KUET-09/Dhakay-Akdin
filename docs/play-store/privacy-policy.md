@@ -18,7 +18,7 @@
 
 **শিশুরা:** খেলাটা ১৩ বছরের বেশি বয়সীদের জন্য।
 
-**তৃতীয় পক্ষ:** Google Firebase (Authentication, Firestore, Hosting): [Firebase-এর গোপনীয়তা](https://firebase.google.com/support/privacy)। সংযোগ HTTPS-এ এনক্রিপ্ট করা।
+**তৃতীয় পক্ষ:** Google Firebase (Authentication, Firestore, Hosting): [Firebase-এর গোপনীয়তা](https://firebase.google.com/support/privacy)। ঢাকার সকালে কুয়াশা ছিল কিনা জানতে খেলা দিনে একবার [Open-Meteo](https://open-meteo.com/en/terms)-কে ঢাকার আবহাওয়া জিজ্ঞেস করে; আপনার কোনো তথ্য বা অবস্থান পাঠানো হয় না। সংযোগ HTTPS-এ এনক্রিপ্ট করা।
 
 ## English
 
@@ -34,4 +34,4 @@
 
 **Children:** the game is meant for people over 13.
 
-**Third parties:** Google Firebase (Authentication, Firestore, Hosting): [Firebase privacy](https://firebase.google.com/support/privacy). Connections are encrypted (HTTPS).
+**Third parties:** Google Firebase (Authentication, Firestore, Hosting): [Firebase privacy](https://firebase.google.com/support/privacy). Once a day the game asks [Open-Meteo](https://open-meteo.com/en/terms) for Dhaka's weather (whether the morning was foggy); nothing about you or your location is sent. Connections are encrypted (HTTPS).

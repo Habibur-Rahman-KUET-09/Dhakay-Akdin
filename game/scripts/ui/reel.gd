@@ -1,12 +1,15 @@
 ## The day's reel: a 12-second video for reels and statuses, drawn here
-## frame by frame (the character, the day's money counting up, the best
-## moments, the game's name) and made into an MP4 with the theme song by
-## the phone's own encoder (the Android plugin's makeVideo).
+## frame by frame (the character; pictures of the day as it was played,
+## ui/moments.gd, with the best moments written over them; the day's money
+## counting up; the game's name) and made into an MP4 with the theme song
+## by the phone's own encoder (the Android plugin's makeVideo). Named for
+## whose day it was, as "kashem_bhaier_ekdin_reels.mp4".
 extends Node
 
 const Look = preload("res://scripts/ui/look.gd")
 const Strings = preload("res://scripts/ui/strings.gd")
 const Share = preload("res://scripts/ui/share.gd")
+const Moments = preload("res://scripts/ui/moments.gd")
 
 signal status(text: String)
 signal finished(path: String)
@@ -15,11 +18,19 @@ const SIZE := Vector2i(540, 960)
 const FPS := 12
 const SECONDS := 12.0
 const DIR := "user://reel"
-const OUT := "user://share/reel.mp4"
+const OUT_DIR := "user://share"
+## The file's name for each character's day.
+const FILE := {"rickshaw": "rahim_chachar_ekdin", "tea": "monir_mamar_ekdin", "bus": "babur_ekdin", "fuchka": "julekha_khalar_ekdin",
+	"delivery": "ratuler_ekdin", "hawker": "kashem_bhaier_ekdin", "boat": "haripada_majhir_ekdin"}
 const RATE := 22050
 
-## {face, colour (Color), name, money, stars, lines: [], url}
+## {who, face, colour (Color), name, money, stars, lines: [], url}
 var info := {}
+## The day's pictures, if any were taken (else the best moments alone).
+var _shots: Array[Image] = []
+var _clip: TextureRect
+var _caption: Label
+var _clip_textures: Array[ImageTexture] = []
 var s: Strings
 var _vp: SubViewport
 var _pages: Array[Control] = []
@@ -29,14 +40,22 @@ var _stars: Array[TextureRect] = []
 var _lines: Array[Label] = []
 
 
+## Where the video goes: share/<whose>_ekdin_reels.mp4.
+func out_path() -> String:
+	return OUT_DIR.path_join("%s_reels.mp4" % str(FILE.get(str(info.get("who", "")), "pranerdhaka")))
+
+
 func make() -> void:
+	_shots = Moments.shots.duplicate()
+	for img in _shots:
+		_clip_textures.append(ImageTexture.create_from_image(img))
 	_vp = SubViewport.new()
 	_vp.size = SIZE
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_vp)
 	_vp.add_child(_build())
 	DirAccess.make_dir_recursive_absolute(DIR)
-	DirAccess.make_dir_recursive_absolute(OUT.get_base_dir())
+	DirAccess.make_dir_recursive_absolute(OUT_DIR)
 	var count := int(FPS * SECONDS)
 	for i in count:
 		_animate(float(i) / FPS)
@@ -58,12 +77,12 @@ func make() -> void:
 	p.connect("video_ready", _ready_video, CONNECT_ONE_SHOT)
 	p.connect("video_failed", _failed_video, CONNECT_ONE_SHOT)
 	p.makeVideo(ProjectSettings.globalize_path(DIR), count, FPS, ProjectSettings.globalize_path(DIR.path_join("music.pcm")),
-		RATE, ProjectSettings.globalize_path(OUT))
+		RATE, ProjectSettings.globalize_path(out_path()))
 
 
 func _ready_video(_path: String) -> void:
 	_disconnect()
-	finished.emit.call_deferred(OUT)
+	finished.emit.call_deferred(out_path())
 
 
 func _failed_video(why: String) -> void:
@@ -144,13 +163,34 @@ func _build() -> Control:
 		_stars.append(star)
 		row.add_child(star)
 	two.add_child(row)
-	# 3: the best moments.
+	# 3: the day as it was played, a picture at a time, the best moments
+	# written over them; without pictures, the moments alone.
 	var three := _page()
-	three.add_child(_label(s.t("reelMoments"), 30, Look.YELLOW))
-	for line in (info.lines as Array).slice(0, 3):
-		var l := _label(str(line), 24, Color.WHITE)
-		_lines.append(l)
-		three.add_child(l)
+	if not _clip_textures.is_empty():
+		three.position = Vector2(0, 0)
+		three.size = Vector2(SIZE)
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(SIZE.x - 60, SIZE.y - 250)
+		holder.clip_contents = true
+		_clip = TextureRect.new()
+		_clip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_clip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_clip.size = holder.custom_minimum_size
+		_clip.pivot_offset = holder.custom_minimum_size / 2.0
+		holder.add_child(_clip)
+		var centre := CenterContainer.new()
+		centre.add_child(holder)
+		three.add_child(centre)
+		_caption = _label("", 26, Look.YELLOW)
+		_caption.add_theme_constant_override("outline_size", 10)
+		_caption.add_theme_color_override("font_outline_color", Color("2B2238"))
+		three.add_child(_caption)
+	else:
+		three.add_child(_label(s.t("reelMoments"), 30, Look.YELLOW))
+		for line in (info.lines as Array).slice(0, 3):
+			var l := _label(str(line), 24, Color.WHITE)
+			_lines.append(l)
+			three.add_child(l)
 	# 4: play too.
 	var four := _page()
 	four.add_child(_label(s.t("reelPlay"), 40, Look.YELLOW))
@@ -164,7 +204,9 @@ func _build() -> Control:
 ## The picture at second t: which page shows, fading in and out, and what
 ## moves on it.
 func _animate(t: float) -> void:
-	var starts := [0.0, 3.0, 6.0, 9.5, SECONDS]
+	# With pictures: who (0-2.2), the money (2.2-4.8), the day in pictures
+	# (4.8-10), play too. Without: who, money, moments, play too.
+	var starts := [0.0, 2.2, 4.8, 10.0, SECONDS] if _clip != null else [0.0, 3.0, 6.0, 9.5, SECONDS]
 	for i in _pages.size():
 		var a: float = starts[i]
 		var z: float = starts[i + 1]
@@ -173,11 +215,23 @@ func _animate(t: float) -> void:
 		_pages[i].visible = alpha > 0.0
 	var pop := clampf(t / 0.6, 0.0, 1.0)
 	_face.scale = Vector2.ONE * lerpf(0.6, 1.0, ease(pop, 0.4)) * (1.0 + 0.03 * sin(t * 6.0))
-	var k := clampf((t - 3.2) / 1.6, 0.0, 1.0)
+	var money_at: float = starts[1] + 0.2
+	var k := clampf((t - money_at) / 1.4, 0.0, 1.0)
 	_money.text = s.t("taka", {"n": int(round(float(info.money) * k))})
 	var stars := int(round(float(info.stars)))
-	var shown := clampi(int((t - 4.6) / 0.25) + 1, 0, stars)
+	var shown := clampi(int((t - money_at - 1.3) / 0.2) + 1, 0, stars)
 	for i in 5:
 		_stars[i].texture = Look.icon_texture("star" if i < shown else "star_off", 64)
 	for i in _lines.size():
 		_lines[i].modulate.a = clampf((t - 6.3 - i * 0.9) / 0.4, 0.0, 1.0)
+	if _clip != null and t >= 4.8 and t < 10.0:
+		# Each picture a while, slowly coming closer; a moment under it.
+		var n := _clip_textures.size()
+		var each := 5.2 / float(n)
+		var i := clampi(int((t - 4.8) / each), 0, n - 1)
+		var into := (t - 4.8 - i * each) / each
+		_clip.texture = _clip_textures[i]
+		_clip.scale = Vector2.ONE * lerpf(1.0, 1.12, into)
+		_clip.modulate.a = clampf(into / 0.12, 0.0, 1.0)
+		var lines: Array = info.lines
+		_caption.text = str(lines[i % lines.size()]) if not lines.is_empty() else ""

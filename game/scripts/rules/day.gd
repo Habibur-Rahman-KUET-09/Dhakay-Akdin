@@ -213,6 +213,9 @@ func _init(road_map: RoadMap, b: Balance, seed_value := -1, date := "", trip := 
 		_lost_rng.randomize()
 	fares = Fares.new(b)
 	_new_trip_time()
+	# A quick day: short rides, so a minute holds a few of them.
+	if Balance.quick and b.raw.has("quick_day"):
+		trip = mini(trip, int(b.plain("quick_day.trip_tiles")))
 	super(road_map, b.n("rickshaw.speed_tiles_per_s"), b.n("rickshaw.waterlog_speed"), trip, seed_value)
 	accel = b.n("rickshaw.accel_tiles_per_s2")
 	coast = b.n("rickshaw.coast_decel")
@@ -247,11 +250,12 @@ func _init(road_map: RoadMap, b: Balance, seed_value := -1, date := "", trip := 
 		foggy = weather.randf() < calendar.fog_chance(date)
 
 
-## How thick the morning fog is, 1 at dawn thinning to 0 by mid-morning.
+## How thick the morning fog is, 1 at dawn thinning to 0 by about nine
+## (as Dhaka's winter fog lifts once the sun is up).
 func fog() -> float:
 	if not foggy:
 		return 0.0
-	return clampf(1.0 - clock / (0.3 * day_seconds), 0.0, 1.0)
+	return clampf(1.0 - clock / (0.15 * day_seconds), 0.0, 1.0)
 
 
 ## The hour of the day, 7.0 to 21.0.
@@ -830,10 +834,16 @@ func _top_up() -> void:
 		if k != RoadMap.Kind.ROAD and k != RoadMap.Kind.MAIN_ROAD:
 			continue
 		var d := _near(at)
-		if d < 4 or d > 18 or waiting.any(func(o): return absi(o.at.x - at.x) + absi(o.at.y - at.y) < 3):
+		if d < int(balance.n("rickshaw.near_min")) or d > int(balance.n("rickshaw.near_max")) or waiting.any(func(o): return absi(o.at.x - at.x) + absi(o.at.y - at.y) < 3):
 			continue
 		var dist := map.distances_from(at)
 		var choices := map.places.filter(func(pl): return dist.has(pl.at) and dist[pl.at] >= min_trip)
+		# Not too far either, when there is a cap (a quick day's).
+		var cap := int(balance.n("rickshaw.trip_max"))
+		if cap > 0:
+			var close := choices.filter(func(pl): return dist[pl.at] <= cap)
+			if not close.is_empty():
+				choices = close
 		if choices.is_empty():
 			continue
 		var place_to: Dictionary = choices[rng.randi() % choices.size()]

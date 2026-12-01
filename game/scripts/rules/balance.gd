@@ -13,8 +13,11 @@ func _init(data: Dictionary = {}) -> void:
 	raw = data if not data.is_empty() else JSON.parse_string(FileAccess.get_file_as_string(PATH))
 
 
-## A number by dotted path, e.g. "rickshaw.speed_tiles_per_s".
+## A number by dotted path, e.g. "rickshaw.speed_tiles_per_s". On a quick
+## day, quick_day.overrides may give another (a busier minute).
 func n(path: String) -> float:
+	if quick and raw.has("quick_day") and (raw.quick_day.get("overrides", {}) as Dictionary).has(path):
+		return float(raw.quick_day.overrides[path])
 	var v := plain(path)
 	if quick and path.ends_with(".day_seconds") and raw.has("quick_day"):
 		return float(raw.quick_day.seconds)

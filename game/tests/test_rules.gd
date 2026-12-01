@@ -851,3 +851,65 @@ func test_a_quick_day_lets_the_last_trip_finish() -> void:
 	d.update(0.05)
 	check(d.over, "not for ever")
 	Balance.quick = false
+
+
+## A quick day's minute holds a few rides and a few orders, driven with
+## easy driving (nearer passengers, shorter rides, orders at once).
+func test_a_quick_minute_holds_a_few_trips() -> void:
+	Balance.quick = true
+	var b := Balance.new()
+	var d := Day.new(_mirpur(), b, 3, "", Day.trip_for_level(3))
+	d.follow_route = true
+	d.easy = true
+	d.cruise = true
+	var t := 0.0
+	while not d.over and t < 200.0:
+		d.room = 1.0
+		d.update(0.1)
+		t += 0.1
+		if not d.offer_for.is_empty():
+			d.accept()
+	check(d.trips >= 2, "rides in a quick day (%d)" % d.trips)
+	var map := _mirpur()
+	var r := Day.new(map, b, 4, "", Day.trip_for_level(3))
+	var orders = load("res://scripts/rules/delivery.gd").new(b, map, 4, [])
+	r.start_delivery(orders)
+	r.day_seconds = b.n("delivery.day_seconds")
+	r.base_speed *= b.n("delivery.speed")
+	r.follow_route = true
+	r.easy = true
+	r.cruise = true
+	t = 0.0
+	while not r.over and t < 200.0:
+		r.room = 1.0
+		r.update(0.1)
+		t += 0.1
+		if not orders.offer.is_empty() and orders.active.size() < 3:
+			orders.accept()
+			r._aim()
+	check(orders.delivered >= 2, "orders in a quick day (%d)" % orders.delivered)
+	Balance.quick = false
+
+
+## Dhaka's real weather this morning, from Open-Meteo's answer.
+func test_the_real_morning_fog() -> void:
+	var W = load("res://scripts/ui/live_weather.gd")
+	var hours := []
+	for h in 24:
+		hours.append("2026-12-01T%02d:00" % h)
+	var clear := []
+	var see := []
+	for h in 24:
+		clear.append(0)
+		see.append(20000.0)
+	eq(W.decide({"hourly": {"time": hours, "weather_code": clear, "visibility": see}}), 0, "a clear morning: no fog")
+	var foggy := clear.duplicate()
+	foggy[7] = 45
+	eq(W.decide({"hourly": {"time": hours, "weather_code": foggy, "visibility": see}}), 1, "fog at seven")
+	var low := see.duplicate()
+	low[6] = 400.0
+	eq(W.decide({"hourly": {"time": hours, "weather_code": clear, "visibility": low}}), 1, "can see only 400 m at six")
+	var late := clear.duplicate()
+	late[14] = 45
+	eq(W.decide({"hourly": {"time": hours, "weather_code": late, "visibility": see}}), 0, "fog in the afternoon is not the morning's")
+	eq(W.decide({}), -1, "no answer: cannot tell")

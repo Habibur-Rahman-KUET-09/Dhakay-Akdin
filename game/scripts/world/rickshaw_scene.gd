@@ -22,6 +22,7 @@ const Models = preload("res://scripts/world/models.gd")
 const People = preload("res://scripts/world/people.gd")
 const RealRickshaw = preload("res://scripts/world/real_rickshaw.gd")
 const ToonRickshaw = preload("res://scripts/world/toon_rickshaw.gd")
+const LiveWeather = preload("res://scripts/ui/live_weather.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
 const Traffic = preload("res://scripts/world/traffic.gd")
 const Music = preload("res://scripts/ui/music.gd")
@@ -191,6 +192,10 @@ func _ready() -> void:
 	# Shorter rides in the first days, the full length later.
 	shift = Day.new(map, b, -1, progress.date(), Day.trip_for_level(progress.level()))
 	shift.interactive = Activity.wanted()
+	# Fog when Dhaka really had fog this morning, if the game could ask.
+	var live_fog := LiveWeather.fog_on(progress.date())
+	if live_fog >= 0:
+		shift.foggy = live_fog == 1
 	shift.follow_route = Driving.easy()
 	shift.easy = Driving.easy()
 	shift.level = progress.level()
@@ -1964,7 +1969,7 @@ func _day_light() -> void:
 	# A winter morning's fog: white, thick at dawn, gone by mid-morning.
 	var fog := shift.fog()
 	if fog > 0.0:
-		_env.fog_density = maxf(_env.fog_density, lerpf(0.008, 0.05, fog))
+		_env.fog_density = maxf(_env.fog_density, lerpf(0.008, 0.032, fog))
 		_env.fog_light_color = _env.fog_light_color.lerp(Color("E8E8E4"), fog)
 		_sky.sky_horizon_color = _sky.sky_horizon_color.lerp(Color("EDEDEA"), fog)
 		_sun.light_energy *= lerpf(1.0, 0.6, fog)

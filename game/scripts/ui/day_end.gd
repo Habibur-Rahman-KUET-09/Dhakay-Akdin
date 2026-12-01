@@ -208,8 +208,8 @@ const GAME_URL := "https://pranerdhaka.web.app"
 
 
 ## The day in a rickshaw-art frame: its picture (drawn once the page is
-## up), a button to send the picture, and the line for WhatsApp or
-## Facebook.
+## up), a button to send it (the phone's share sheet: WhatsApp, Facebook
+## and the rest are on it), the reel, and the day's line.
 func _share_card() -> Control:
 	var frame := PanelContainer.new()
 	var outer := Look.card(Look.MAGENTA, 22, 4)
@@ -256,17 +256,6 @@ func _share_card() -> Control:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(line)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	for way in ["whatsapp", "facebook"]:
-		var go := Look.chunky(s.t("share_" + way), Color("25D366") if way == "whatsapp" else Color("1877F2"), Color.WHITE, 16, 4, 14)
-		go.name = "Share_" + way
-		go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		go.custom_minimum_size = Vector2(0, 52)
-		go.pressed.connect(_share.bind(way))
-		grid.add_child(go)
-	col.add_child(grid)
 	_draw_photo.call_deferred()
 	return frame
 
@@ -584,7 +573,7 @@ func _make_reel() -> void:
 	lines.append_array(info.get("lines", []))
 	_reel = Reel.new()
 	_reel.s = s
-	_reel.info = {"face": str(face[0]), "colour": Color(str(face[1])), "name": s.t(NAMES.get(who, "rickshawName")),
+	_reel.info = {"who": who, "face": str(face[0]), "colour": Color(str(face[1])), "name": s.t(NAMES.get(who, "rickshawName")),
 		"money": int(info.get("money", 0)), "stars": float(info.get("stars", 0.0)), "lines": lines, "url": GAME_URL.replace("https://", "")}
 	_reel.status.connect(func(text: String): _reel_button.text = text)
 	_reel.finished.connect(_reel_done)
