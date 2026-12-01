@@ -21,6 +21,7 @@ const City = preload("res://scripts/world/city.gd")
 const Models = preload("res://scripts/world/models.gd")
 const People = preload("res://scripts/world/people.gd")
 const RealRickshaw = preload("res://scripts/world/real_rickshaw.gd")
+const ToonRickshaw = preload("res://scripts/world/toon_rickshaw.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
 const Traffic = preload("res://scripts/world/traffic.gd")
 const Music = preload("res://scripts/ui/music.gd")
@@ -305,11 +306,16 @@ func _ready() -> void:
 			hood_colour = Color(str(cycle.box))
 			body_colour = Color(str(cycle.frame))
 		rickshaw = Models.player_bicycle(hood_colour, body_colour)
-	elif People.has("rickshaw") and not People.toon("rickshaw"):
-		# The real-looking Rahim rides a real-looking rickshaw.
-		rickshaw = RealRickshaw.make(hood_colour, body_colour, hood_style)
 	else:
-		rickshaw = Models.player_rickshaw(hood_colour, body_colour, hood_style)
+		# His rickshaw as drawn in its pictures (its own paint), unless a
+		# bought paint, hood art or the festive hood is to show.
+		if paint.is_empty() and art.is_empty() and hood_style == 0:
+			rickshaw = ToonRickshaw.make(hood_colour, body_colour)
+		if rickshaw == null and People.has("rickshaw") and not People.toon("rickshaw"):
+			# The real-looking Rahim rides a real-looking rickshaw.
+			rickshaw = RealRickshaw.make(hood_colour, body_colour, hood_style)
+		elif rickshaw == null:
+			rickshaw = Models.player_rickshaw(hood_colour, body_colour, hood_style)
 	var own := _palette.duplicate()
 	own[0] = hood_colour
 	own[1] = body_colour
@@ -347,6 +353,9 @@ func _ready() -> void:
 	seat_paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
 	_rider_seat.material_override = seat_paint
 	_rider_seat.visible = false
+	if rickshaw.has_meta("cushion"):
+		# On this rickshaw's own cushion (the mesh sits on the classic one's).
+		_rider_seat.position = (rickshaw.get_meta("cushion") as Vector3) - Vector3(0, 1.04, 0.58)
 	rickshaw.add_child(_rider_seat)
 	add_child(rickshaw)
 	if shift.night:
@@ -2153,6 +2162,10 @@ func _chat_tick(dt: float) -> void:
 ## camera sees them all day: a painting, and a line written under it
 ## (always in Bangla, as rickshaw painters write it).
 func _back_art(on: Node3D, plate: Dictionary, slogan: Dictionary) -> void:
+	# Where the classic rickshaw's back is, moved to this one's.
+	var back := Vector3.ZERO
+	if on.has_meta("plate"):
+		back = (on.get_meta("plate") as Vector3) - Vector3(0, 0.74, 0.96)
 	if not plate.is_empty():
 		var tex := load("res://textures/ui/%s.png" % str(plate.get("picture", ""))) as Texture2D
 		if tex != null:
@@ -2166,7 +2179,7 @@ func _back_art(on: Node3D, plate: Dictionary, slogan: Dictionary) -> void:
 			art.name = "BackPlate"
 			art.mesh = quad
 			art.material_override = mat
-			art.position = Vector3(0, 0.74, 0.96)
+			art.position = Vector3(0, 0.74, 0.96) + back
 			on.add_child(art)
 	if not slogan.is_empty():
 		var board := MeshInstance3D.new()
@@ -2176,7 +2189,7 @@ func _back_art(on: Node3D, plate: Dictionary, slogan: Dictionary) -> void:
 		var paint := StandardMaterial3D.new()
 		paint.albedo_color = Color("1C3E7B")
 		board.material_override = paint
-		board.position = Vector3(0, 0.47, 0.95)
+		board.position = Vector3(0, 0.47, 0.95) + back
 		on.add_child(board)
 		var words := Label3D.new()
 		words.name = "BackSlogan"
@@ -2187,7 +2200,7 @@ func _back_art(on: Node3D, plate: Dictionary, slogan: Dictionary) -> void:
 		words.outline_size = 12
 		words.modulate = Look.YELLOW
 		words.outline_modulate = Color("7B1FA2")
-		words.position = Vector3(0, 0.47, 0.965)
+		words.position = Vector3(0, 0.47, 0.965) + back
 		on.add_child(words)
 
 

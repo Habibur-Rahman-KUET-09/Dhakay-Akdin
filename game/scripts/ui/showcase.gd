@@ -409,7 +409,7 @@ func _build() -> void:
 		"bus", "hawker":
 			_ground(Color("6B6E76"), 3.2)
 			_marks(Color("F2F0EA"), [Vector3(-1.4, 0.005, -1.0), Vector3(0.2, 0.005, -1.0), Vector3(1.8, 0.005, -1.0)], Vector3(0.9, 0.02, 0.12))
-			_painted(Models.bus(), Color("C62828") if who == "bus" else Color("1E6FB0"), Color("F6B800"), Vector3(2.2, 0, 3.8), PI / 2 - 0.25)
+			_painted(Models.bus(), Color("3F8F32") if who == "bus" else Color("1E6FB0"), Color("F6B800"), Vector3(2.2, 0, 3.8), PI / 2 - 0.25)
 			hero_at = Vector3(-0.3, 0, -0.5)
 			_dist = 5.6
 			_look_y = 1.0

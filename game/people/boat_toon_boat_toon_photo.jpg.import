@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6avknsirfyf0"
-path.s3tc="res://.godot/imported/boat_toon_boat_toon_photo.jpg-d300bf513616ac4978e788b3cd984457.s3tc.ctex"
-path.etc2="res://.godot/imported/boat_toon_boat_toon_photo.jpg-d300bf513616ac4978e788b3cd984457.etc2.ctex"
+path="res://.godot/imported/boat_toon_boat_toon_photo.jpg-d300bf513616ac4978e788b3cd984457.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "a20af595f9c2c09a1f6e9aaa0f716897"
@@ -16,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://people/boat_toon_boat_toon_photo.jpg"
-dest_files=["res://.godot/imported/boat_toon_boat_toon_photo.jpg-d300bf513616ac4978e788b3cd984457.s3tc.ctex", "res://.godot/imported/boat_toon_boat_toon_photo.jpg-d300bf513616ac4978e788b3cd984457.etc2.ctex"]
+dest_files=["res://.godot/imported/boat_toon_boat_toon_photo.jpg-d300bf513616ac4978e788b3cd984457.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

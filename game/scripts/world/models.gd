@@ -861,62 +861,135 @@ static func bus_standing() -> Array[Vector2]:
 	return out
 
 
-## The inside of a Dhaka local bus, looking forward (-Z) from the back: a
-## ribbed floor, blue vinyl seats on steel frames, window pillars, the
-## ceiling rails, a battered dashboard and the driver's seat on the right,
-## the windscreen, and the door at the front left. Floor at y = 0.
+## The inside of a Dhaka local bus, looking forward (-Z) from the back, as
+## in the picture it was drawn from (tool/characters/ref/bus_inside_ref.png):
+## green walls and a curved green ceiling, a red stripe under the windows,
+## dark window frames, a grey ribbed floor, blue seats with a steel rail
+## along each back, steel poles and rails with cream hand loops, two
+## ceiling fans, a string of coloured tassels over the windscreen, the
+## mirror, the green dashboard with the wheel and the driver's black seat
+## on the right, and the door at the front left with yellow-edged steps.
+## Floor at y = 0.
 static func bus_interior() -> ArrayMesh:
 	var b := Builder.new()
-	var paint := Color("C62828")
-	var cream := Color("EFE6D2")
-	var steel := Color("8C9196")
-	# Floor with ribs, the back wall.
-	b.box(Vector3(2.4, 0.05, 9.0), Vector3(0, -0.025, 0), Color("3B3B3B"))
-	for i in 30:
-		b.box(Vector3(0.5, 0.012, 0.03), Vector3(0, 0.006, -4.3 + i * 0.3), Color("2A2A2A"))
-	b.box(Vector3(2.4, 2.3, 0.05), Vector3(0, 1.15, 4.5), cream)
-	# Side walls: a painted lower panel, pillars between the windows, a
-	# cream upper strip; the door gap at the front left.
+	var green := Color("479433")
+	var deep := Color("357526")
+	var red := Color("D8342A")
+	var frame := Color("3A3F44")
+	var steel := Color("9AA1A8")
+	var cream := Color("EADDB8")
+	# The floor: grey rubber, ribbed down the aisle.
+	b.box(Vector3(2.4, 0.05, 9.0), Vector3(0, -0.025, 0), Color("626264"))
+	for i in 13:
+		b.box(Vector3(0.018, 0.01, 8.6), Vector3(-0.36 + i * 0.06, 0.005, 0), Color("4C4C4E"))
+	b.box(Vector3(2.4, 2.3, 0.05), Vector3(0, 1.15, 4.5), green)
+	b.box(Vector3(2.4, 0.1, 0.06), Vector3(0, 0.97, 4.47), red)
+	# The sides: a green panel, the red stripe, the sill, the windows' dark
+	# frames (each with its sliding half's rail), green over them; the door
+	# gap at the front left.
 	for side in [-1, 1]:
 		var x: float = side * 1.2
 		for k in 9:
 			var z0 := -4.5 + k * 1.0
 			if side < 0 and k == 1:
 				continue
-			b.box(Vector3(0.05, 1.0, 1.0), Vector3(x, 0.5, z0 + 0.5), paint)
-			b.box(Vector3(0.06, 0.06, 1.0), Vector3(x, 1.0, z0 + 0.5), steel)
+			b.box(Vector3(0.05, 0.92, 1.0), Vector3(x, 0.46, z0 + 0.5), green)
+			b.box(Vector3(0.06, 0.1, 1.0), Vector3(x, 0.97, z0 + 0.5), red)
+			b.box(Vector3(0.09, 0.05, 1.0), Vector3(x, 1.045, z0 + 0.5), frame)
+			b.box(Vector3(0.08, 0.035, 1.0), Vector3(x, 1.52, z0 + 0.5), frame)
+			b.box(Vector3(0.08, 0.04, 1.0), Vector3(x, 1.95, z0 + 0.5), frame)
 		for k in 10:
-			b.box(Vector3(0.06, 0.95, 0.08), Vector3(x, 1.47, -4.5 + k * 1.0), cream.darkened(0.1))
-		b.box(Vector3(0.05, 0.35, 9.0), Vector3(x, 2.12, 0), cream)
-	b.box(Vector3(0.06, 2.0, 0.08), Vector3(-1.2, 1.0, -3.5), steel)
-	b.box(Vector3(0.06, 2.0, 0.08), Vector3(-1.2, 1.0, -2.5), steel)
-	# Ceiling and the two hand rails along it, with loops.
-	b.box(Vector3(2.4, 0.05, 9.0), Vector3(0, 2.3, 0), cream.darkened(0.05))
-	for x in [-0.32, 0.32]:
-		b.cyl(0.02, 8.6, Vector3(x, 2.0, 0), steel, Vector3(90, 0, 0), 6)
-		for k in 12:
-			b.box(Vector3(0.015, 0.18, 0.015), Vector3(x, 1.9, -4.0 + k * 0.7), Color("2B2B2B"))
-	# Seats: a frame, a blue cushion, a backrest; grab rail on top.
+			b.box(Vector3(0.07, 0.95, 0.13), Vector3(x, 1.5, -4.5 + k * 1.0), green)
+			b.box(Vector3(0.09, 0.95, 0.035), Vector3(x, 1.5, -4.5 + k * 1.0), frame)
+		b.box(Vector3(0.05, 0.14, 9.0), Vector3(x, 2.04, 0), green)
+	# The door: dark posts, a steel grab pole, and two steps down, their
+	# edges painted yellow.
+	for z in [-3.5, -2.5]:
+		b.box(Vector3(0.08, 2.05, 0.08), Vector3(-1.2, 1.02, z), frame)
+	b.cyl(0.02, 1.1, Vector3(-1.0, 0.75, -2.62), steel, Vector3.ZERO, 8)
+	b.cyl(0.02, 0.4, Vector3(-1.1, 1.3, -2.62), steel, Vector3(0, 0, 90), 8)
+	for i in 2:
+		var y := -0.18 - i * 0.18
+		var x := -1.05 - i * 0.22
+		b.box(Vector3(0.26, 0.05, 0.92), Vector3(x, y, -3.0), Color("6A6A6C"))
+		b.box(Vector3(0.04, 0.055, 0.92), Vector3(x + 0.12, y + 0.005, -3.0), Color("F2C318"))
+	b.box(Vector3(0.05, 0.02, 0.92), Vector3(-0.93, 0.005, -3.0), Color("F2C318"))
+	# The ceiling: a green arch from wall to wall, the length of the bus.
+	var segs := 12
+	for i in segs:
+		var a0 := PI * i / segs
+		var a1 := PI * (i + 1) / segs
+		var p0 := Vector3(-cos(a0) * 1.2, 2.1 + sin(a0) * 0.3, 0)
+		var p1 := Vector3(-cos(a1) * 1.2, 2.1 + sin(a1) * 0.3, 0)
+		b.quad(p0 + Vector3(0, 0, 4.5), p1 + Vector3(0, 0, 4.5), p1 + Vector3(0, 0, -4.5), p0 + Vector3(0, 0, -4.5), deep.darkened(0.12).lightened(0.05 * sin(PI * (i + 0.5) / segs)))
+	# Steel rails along the ceiling, poles down to the seats' aisle ends,
+	# and the cream triangle loops on short straps.
+	for rx in [-0.42, 0.42]:
+		b.cyl(0.022, 8.4, Vector3(rx, 2.05, 0), steel, Vector3(90, 0, 0), 8)
+		for k in 11:
+			var lz := -3.6 + k * 0.72
+			b.box(Vector3(0.025, 0.16, 0.012), Vector3(rx, 1.95, lz), Color("6B4A2E"))
+			var top := Vector3(rx, 1.87, lz)
+			b.box(Vector3(0.022, 0.16, 0.022), top + Vector3(-0.045, -0.07, 0), cream, Vector3(0, 0, -28))
+			b.box(Vector3(0.022, 0.16, 0.022), top + Vector3(0.045, -0.07, 0), cream, Vector3(0, 0, 28))
+			b.box(Vector3(0.14, 0.024, 0.024), top + Vector3(0, -0.14, 0), cream)
+	for pz in [-2.5, -0.5, 1.5]:
+		for px in [-0.26, 0.26]:
+			b.cyl(0.022, 2.1, Vector3(px, 1.05, pz), steel, Vector3.ZERO, 8)
+			b.cyl(0.02, 0.18, Vector3(px + signf(px) * 0.08, 2.05, pz), steel, Vector3(0, 0, 90), 6)
+	# Two ceiling fans: a bronze cage round the blades.
+	for fz in [-2.0, 1.0]:
+		var at := Vector3(0, 2.32, fz)
+		b.cyl(0.03, 0.06, at + Vector3(0, -0.02, 0), Color("5A4A36"), Vector3.ZERO, 8)
+		b.cyl(0.26, 0.07, at + Vector3(0, -0.09, 0), Color("6E5A40"), Vector3.ZERO, 16)
+		b.cyl(0.2, 0.075, at + Vector3(0, -0.09, 0), Color("3E3328"), Vector3.ZERO, 16)
+		for k in 3:
+			b.box(Vector3(0.36, 0.01, 0.07), at + Vector3(0, -0.1, 0), Color("8C7A5E"), Vector3(0, k * 120, 0))
+		b.cyl(0.05, 0.05, at + Vector3(0, -0.13, 0), Color("C9B48C"), Vector3.ZERO, 10)
+	# Seats: a blue cushion and back on steel legs; the steel rail along the
+	# top of each back.
+	var blue := Color("1D54BE")
 	for p in bus_seats():
 		var at := Vector3(p.x, 0, p.y)
-		b.box(Vector3(0.38, 0.08, 0.42), at + Vector3(0, 0.45, 0), Color("1C4E9B"))
-		b.box(Vector3(0.38, 0.55, 0.06), at + Vector3(0, 0.75, 0.22), Color("1C4E9B"), Vector3(-8, 0, 0))
-		b.box(Vector3(0.36, 0.03, 0.03), at + Vector3(0, 1.05, 0.25), steel)
-		for dx in [-0.16, 0.16]:
-			b.box(Vector3(0.03, 0.42, 0.03), at + Vector3(dx, 0.21, 0), steel)
-	# Front: the driver's seat and wheel on the right, a dashboard covered
-	# in stickers, the windscreen frame, a route board over it.
-	b.box(Vector3(0.45, 0.5, 0.45), Vector3(0.7, 0.25, -3.9), Color("3B3B3B"))
-	b.box(Vector3(0.45, 0.6, 0.08), Vector3(0.7, 0.8, -3.7), Color("1C4E9B"))
-	b.box(Vector3(2.4, 0.9, 0.4), Vector3(0, 0.45, -4.45), Color("2B2B2B"))
-	b.cyl(0.2, 0.03, Vector3(0.7, 1.05, -4.25), Color("1A1A1A"), Vector3(60, 0, 0), 16)
-	for i in 5:
-		b.quad(Vector3(-0.9 + i * 0.3, 0.92, -4.26), Vector3(-0.75 + i * 0.3, 0.92, -4.26),
-			Vector3(-0.75 + i * 0.3, 0.84, -4.26), Vector3(-0.9 + i * 0.3, 0.84, -4.26),
-			[Color("F6B800"), Color("2E9E6B"), Color("E2432A"), Color("2D8BD6"), Color("C2185B")][i])
-	b.box(Vector3(2.4, 0.08, 0.08), Vector3(0, 0.95, -4.5), steel)
-	b.box(Vector3(2.4, 0.3, 0.08), Vector3(0, 2.15, -4.5), Color("1A1A1A"))
-	b.box(Vector3(0.08, 1.3, 0.08), Vector3(0, 1.55, -4.5), steel)
+		b.box(Vector3(0.38, 0.1, 0.42), at + Vector3(0, 0.46, 0), blue)
+		b.box(Vector3(0.38, 0.12, 0.08), at + Vector3(0, 0.5, -0.2), blue.lightened(0.08))
+		b.box(Vector3(0.38, 0.55, 0.08), at + Vector3(0, 0.78, 0.22), blue, Vector3(-8, 0, 0))
+		b.cyl(0.022, 0.4, at + Vector3(0, 1.08, 0.27), steel, Vector3(0, 0, 90), 8)
+		for dx in [-0.18, 0.18]:
+			b.box(Vector3(0.025, 0.42, 0.025), at + Vector3(dx, 0.21, 0.05), steel)
+			b.box(Vector3(0.025, 0.3, 0.025), at + Vector3(dx, 0.95, 0.27), steel, Vector3(-8, 0, 0))
+	# The front: the green dashboard with a panel door, the wheel and the
+	# driver's black seat on the right, the windscreen's posts, a green
+	# header with the coloured tassels along it, and the mirror.
+	b.box(Vector3(2.4, 0.95, 0.4), Vector3(0, 0.475, -4.45), green)
+	b.box(Vector3(0.5, 0.55, 0.02), Vector3(-0.15, 0.4, -4.24), deep)
+	b.box(Vector3(0.06, 0.04, 0.02), Vector3(0.05, 0.4, -4.23), frame)
+	b.box(Vector3(0.7, 0.18, 0.36), Vector3(0.7, 0.98, -4.42), Color("2B2B2B"))
+	b.box(Vector3(0.48, 0.12, 0.48), Vector3(0.72, 0.5, -3.75), Color("2A2A2C"))
+	b.box(Vector3(0.48, 0.7, 0.1), Vector3(0.72, 0.9, -3.52), Color("2A2A2C"), Vector3(-6, 0, 0))
+	b.box(Vector3(0.3, 0.5, 0.3), Vector3(0.72, 0.22, -3.75), frame)
+	var wheel_at := Vector3(0.6, 1.12, -4.05)
+	b.cyl(0.21, 0.035, wheel_at, Color("1A1A1A"), Vector3(55, 0, 0), 18)
+	b.cyl(0.17, 0.045, wheel_at, Color("2E2E2E"), Vector3(55, 0, 0), 18)
+	b.cyl(0.05, 0.06, wheel_at, Color("444444"), Vector3(55, 0, 0), 10)
+	b.box(Vector3(0.36, 0.03, 0.03), wheel_at, Color("1A1A1A"), Vector3(55, 0, 0))
+	b.cyl(0.03, 0.4, wheel_at + Vector3(0, -0.12, -0.15), Color("1A1A1A"), Vector3(55, 0, 0), 8)
+	b.box(Vector3(2.4, 0.06, 0.08), Vector3(0, 0.97, -4.5), frame)
+	b.box(Vector3(0.08, 1.05, 0.08), Vector3(0, 1.5, -4.5), frame)
+	for x in [-1.16, 1.16]:
+		b.box(Vector3(0.1, 1.1, 0.1), Vector3(x, 1.5, -4.5), frame)
+	b.box(Vector3(2.4, 0.3, 0.08), Vector3(0, 2.15, -4.5), green)
+	b.box(Vector3(2.2, 0.015, 0.015), Vector3(0, 2.0, -4.44), Color("8A1E1E"))
+	var tassels := [Color("E53935"), Color("FBC02D"), Color("43A047"), Color("1E88E5"), Color("FB8C00"), Color("D81B60")]
+	for i in 21:
+		var tx := -1.0 + i * 0.1
+		var c: Color = tassels[i % tassels.size()]
+		b.box(Vector3(0.008, 0.05, 0.008), Vector3(tx, 1.975, -4.44), Color("8A1E1E"))
+		b.ball(0.022, Vector3(tx, 1.945, -4.44), c, Vector3.ONE, 1.0, Vector2.ZERO, 6)
+		b.cyl(0.025, 0.12, Vector3(tx, 1.87, -4.44), c, Vector3.ZERO, 5, 1.0, Vector2.ZERO, 0.006)
+	b.box(Vector3(0.44, 0.15, 0.04), Vector3(0, 1.84, -4.36), frame)
+	b.box(Vector3(0.4, 0.11, 0.01), Vector3(0, 1.84, -4.335), Color("B8C9D2"))
+	b.box(Vector3(0.02, 0.12, 0.02), Vector3(0, 1.96, -4.38), frame)
 	return b.commit()
 
 

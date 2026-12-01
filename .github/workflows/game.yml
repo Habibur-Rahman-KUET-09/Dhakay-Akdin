@@ -127,6 +127,29 @@ jobs:
           touch game/android/build/.gdignore
           ls -la game/addons/google_sign_in/bin
 
+      - name: The game's own engine
+        # The smaller engine engine.yml builds (tool/engine/custom.py), into
+        # Godot's Android library in place of its own; left as it is when
+        # that engine is not built yet.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="engine-${GODOT}-$(sha256sum tool/engine/custom.py | cut -c1-10)"
+          if ! gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir engine --pattern '*.so' 2>/dev/null; then
+            echo "::notice title=Engine::$tag not built yet: Godot's own engine in this APK"
+            exit 0
+          fi
+          aar=$(find game/android/build -name 'godot-lib*release*.aar' | head -1)
+          [ -n "$aar" ] || { echo "::warning title=Engine::no release library in the build template"; exit 0; }
+          unzip -l "$aar" | grep libgodot_android
+          mkdir -p aar/jni/arm64-v8a aar/jni/armeabi-v7a
+          cp engine/libgodot_android.arm64.so aar/jni/arm64-v8a/libgodot_android.so
+          cp engine/libgodot_android.arm32.so aar/jni/armeabi-v7a/libgodot_android.so
+          aar=$(realpath "$aar")
+          (cd aar && zip -q "$aar" jni/arm64-v8a/libgodot_android.so jni/armeabi-v7a/libgodot_android.so)
+          unzip -l "$aar" | grep libgodot_android
+          echo "::notice title=Engine::$tag in this APK"
+
       - name: APK
         if: github.event_name != 'pull_request'
         # Test APKs are signed with a key kept only in GitHub secrets

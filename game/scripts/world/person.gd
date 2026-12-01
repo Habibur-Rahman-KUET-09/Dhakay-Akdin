@@ -19,6 +19,11 @@ const CRANK := Vector3(0, 0.42, -0.52)
 const CRANK_R := 0.15
 const PEDAL_X := 0.12
 const GRIP := Vector3(0.29, 1.15, -1.08)
+## Where he sits, pedals and holds on: the classic rickshaw's above, or
+## the rickshaw's own ("saddle", "crank", "grip" metas: toon_rickshaw.gd).
+var _seat := SEAT
+var _crank := CRANK
+var _grip := GRIP
 ## How far he leans over the handlebar (radians).
 const LEAN := 0.42
 
@@ -159,7 +164,14 @@ static func _tint() -> Shader:
 ## on pedals (which this adds, turning with his feet).
 func ride() -> void:
 	riding = true
-	position = SEAT
+	var on := get_parent()
+	if on != null and on.has_meta("saddle"):
+		# Sitting on that saddle as on the classic one (its top at
+		# y 1.08, z -0.5).
+		_seat = (on.get_meta("saddle") as Vector3) + SEAT - Vector3(0, 1.08, -0.5)
+		_crank = on.get_meta("crank", CRANK)
+		_grip = on.get_meta("grip", GRIP)
+	position = _seat
 	# Small on the street: the rickshaw's shadow is enough, his own (all of
 	# him drawn again for the sun) is not worth the phone's time.
 	for m in find_children("*", "MeshInstance3D", true, false):
@@ -210,20 +222,20 @@ func pedal(dt: float, pushing: bool, speed: float) -> void:
 		var s := 1.0 if side == "l" else -1.0
 		# The skeleton's +X (his left) is -X here: he is turned round in it.
 		var a := crank + (0.0 if side == "l" else PI)
-		var p := CRANK - SEAT + Vector3(-s * PEDAL_X, cos(a) * CRANK_R, -sin(a) * CRANK_R)
+		var p := _crank - _seat + Vector3(-s * PEDAL_X, cos(a) * CRANK_R, -sin(a) * CRANK_R)
 		var ankle := to_s * (p + Vector3(0, 0.1, 0.09))
 		_limb("thigh_" + side, "calf_" + side, "foot_" + side, ankle, to_s.basis * Vector3(-s * 0.15, 0, -1))
 		# The foot along the pedal, toes down more as it comes up behind.
 		var toes := to_s.basis * Vector3(0, -0.35 - 0.25 * maxf(0.0, sin(a)), -1).normalized()
 		_aim("foot_" + side, "ball_" + side, toes)
-		var grip := to_s * (Vector3(-s * GRIP.x, GRIP.y, GRIP.z) - SEAT + Vector3(0, 0.02, 0.05))
+		var grip := to_s * (Vector3(-s * _grip.x, _grip.y, _grip.z) - _seat + Vector3(0, 0.02, 0.05))
 		_limb("upperarm_" + side, "lowerarm_" + side, "hand_" + side, grip, to_s.basis * Vector3(-s, -0.6, 0.4))
 	# The cranks with the pedals.
 	for k in _cranks.size():
 		# The first is on -X, with the left foot (crank + 0).
 		var a := crank + (0.0 if k == 0 else PI)
 		var arm := _cranks[k]
-		arm.position = CRANK + Vector3((-1 if k == 0 else 1) * 0.07, cos(a) * CRANK_R * 0.5, -sin(a) * CRANK_R * 0.5)
+		arm.position = _crank + Vector3((-1 if k == 0 else 1) * 0.07, cos(a) * CRANK_R * 0.5, -sin(a) * CRANK_R * 0.5)
 		arm.rotation = Vector3(-a, 0, 0)
 		(arm.get_child(0) as Node3D).rotation = Vector3(a, 0, 0)
 

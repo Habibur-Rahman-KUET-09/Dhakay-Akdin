@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmoy7uyti5f4b"
-path.s3tc="res://.godot/imported/delivery_cycle_toon_delivery_cycle_toon_photo.jpg-82928f3240cb0317fcd74e0a0ff60774.s3tc.ctex"
-path.etc2="res://.godot/imported/delivery_cycle_toon_delivery_cycle_toon_photo.jpg-82928f3240cb0317fcd74e0a0ff60774.etc2.ctex"
+path="res://.godot/imported/delivery_cycle_toon_delivery_cycle_toon_photo.jpg-82928f3240cb0317fcd74e0a0ff60774.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "9303e01f73f9e22a348e603e336dff0b"
@@ -16,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://people/delivery_cycle_toon_delivery_cycle_toon_photo.jpg"
-dest_files=["res://.godot/imported/delivery_cycle_toon_delivery_cycle_toon_photo.jpg-82928f3240cb0317fcd74e0a0ff60774.s3tc.ctex", "res://.godot/imported/delivery_cycle_toon_delivery_cycle_toon_photo.jpg-82928f3240cb0317fcd74e0a0ff60774.etc2.ctex"]
+dest_files=["res://.godot/imported/delivery_cycle_toon_delivery_cycle_toon_photo.jpg-82928f3240cb0317fcd74e0a0ff60774.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
