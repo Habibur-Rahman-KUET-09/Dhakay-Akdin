@@ -3416,7 +3416,39 @@ func _cloud_card() -> Control:
 		fetch.pressed.connect(_email_form.bind(false))
 		grid.add_child(fetch)
 		box.add_child(grid)
+	# The account and everything kept online can be deleted from here (as
+	# the Play Store asks of apps with accounts).
+	var drop := Look.chunky(s.t("cloudDelete"), Color.WHITE, Look.VERMILION, 14, 3, 12)
+	drop.name = "CloudDelete"
+	drop.pressed.connect(_delete_form)
+	box.add_child(drop)
 	return panel
+
+
+## Deleting the account online: what it means, then a button to do it.
+func _delete_form() -> void:
+	var note := Look.label("", 14, true, Look.OUTLINE)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var help := Look.label(s.t("cloudDeleteHelp"), 14)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var go := Look.chunky(s.t("cloudDeleteGo"), Look.VERMILION, Color.WHITE, 16, 5, 14)
+	go.name = "CloudDeleteGo"
+	go.pressed.connect(func():
+		go.disabled = true
+		_working(note)
+		var f := Friends.of(progress.data)
+		var e: String = await cloud.delete_account(str(f.get("code", "")))
+		if e == "":
+			cloud.forget()
+			f["code"] = ""
+			progress.save()
+			note.add_theme_color_override("font_color", Look.PARROT_DARK)
+			note.text = s.t("cloudDeleted")
+		else:
+			note.add_theme_color_override("font_color", Look.VERMILION)
+			note.text = s.t("cloudDeleteFailed", {"error": e})
+			go.disabled = false)
+	_overlay(s.t("cloudDelete"), [help, go, note], _build)
 
 
 ## Asks for an email and password: to tie this phone's progress to them

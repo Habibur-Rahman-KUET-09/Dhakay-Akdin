@@ -5886,6 +5886,31 @@
   "en": "1-minute day",
   "bx": "1 min er din"
  },
+ "cloudDelete": {
+  "bn": "অনলাইনের account মুছুন",
+  "en": "Delete the online account",
+  "bx": "Online account muchun"
+ },
+ "cloudDeleteHelp": {
+  "bn": "আপনার account, অনলাইনে রাখা অগ্রগতির কপি আর বন্ধুদের কার্ড চিরতরে মুছে যাবে। এই ফোনের খেলা যেমন আছে থাকবে। পরে আবার দিন শেষ করলে নতুন একটা নামহীন কপি শুরু হবে।",
+  "en": "Your account, the copy of your progress kept online and your friend card are deleted for good. The game on this phone stays as it is. After your next day, a new nameless copy starts.",
+  "bx": "Apnar account, online e rakha progress er copy ar bondhuder card chirotore muche jabe. Ei phone er khela jemon ache thakbe. Porer din sesh korle notun ekta namhin copy shuru hobe."
+ },
+ "cloudDeleteGo": {
+  "bn": "হ্যাঁ, মুছে দিন",
+  "en": "Yes, delete it",
+  "bx": "Ha, muche din"
+ },
+ "cloudDeleted": {
+  "bn": "মুছে গেছে।",
+  "en": "Deleted.",
+  "bx": "Muche geche."
+ },
+ "cloudDeleteFailed": {
+  "bn": "মোছা গেল না ({error})। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  "en": "Could not delete ({error}). Check the internet and try again.",
+  "bx": "Mucha gelo na ({error}). Internet dekhe abar try korun."
+ },
  "cloudRestore": {
   "bn": "অনলাইনের কপি ফিরিয়ে আনুন",
   "en": "Bring back the online copy",

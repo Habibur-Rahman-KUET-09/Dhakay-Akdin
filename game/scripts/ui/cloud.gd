@@ -678,7 +678,22 @@ func _google_fail(reason: String) -> void:
 	_google_done.emit("", reason)
 
 
-## Removes this account and its copy (used by the build's own check).
+## Forgets the account on this phone once it is deleted: the next copy
+## online makes a new nameless one.
+func forget() -> void:
+	uid = ""
+	email = ""
+	provider = ""
+	_refresh = ""
+	_token = ""
+	_token_until = 0.0
+	last_day = -1
+	last_time = ""
+	_remember()
+
+
+## Removes this account, its copy and its friend card (the settings'
+## "delete", and the build's own check).
 func delete_account(code_to_drop := "") -> String:
 	if await ensure_user() != "":
 		return "NETWORK"

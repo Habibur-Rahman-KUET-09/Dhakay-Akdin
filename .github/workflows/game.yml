@@ -125,6 +125,10 @@ jobs:
           unzip -q ~/.local/share/godot/export_templates/$GODOT_TEMPLATES/android_source.zip -d game/android/build
           printf '%s' "$GODOT_TEMPLATES" > game/android/.build_version
           touch game/android/build/.gdignore
+          # Built against Android 16 (API 36), the level the Play Store asks
+          # for (the export preset targets it).
+          sed -i -E "s/(compileSdk *: *)[0-9]+/\136/; s/(targetSdk *: *)[0-9]+/\136/" game/android/build/config.gradle
+          grep -nE "compileSdk|targetSdk|minSdk|buildTools" game/android/build/config.gradle || true
           ls -la game/addons/google_sign_in/bin
 
       - name: The game's own engine
@@ -163,6 +167,9 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/test.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: test
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
         run: |
           if [ -z "$TEST_KEYSTORE_BASE64" ] || [ -z "$GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD" ]; then
             echo "::error::Add the TEST_KEYSTORE_BASE64 and TEST_KEYSTORE_PASSWORD repository secrets to sign the APK."
@@ -192,6 +199,25 @@ jobs:
             test -s "build/PranerDhaka-$v-$abi.apk"
             cp "build/PranerDhaka-$v-$abi.apk" dist/
           done
+          # The bundle for the Play Store: both families in one .aab (Play
+          # gives each phone only its own part). Signed with the upload key
+          # (UPLOAD_KEYSTORE_BASE64, UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS)
+          # when the repository has it, else with the test key.
+          sed -i "s/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=true/; s/^architectures\/armeabi-v7a=.*/architectures\/armeabi-v7a=true/; s/^gradle_build\/export_format=.*/gradle_build\/export_format=1/" game/export_presets.cfg
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ] && [ -n "$UPLOAD_KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/upload.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${UPLOAD_KEY_ALIAS:-upload}"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$UPLOAD_KEYSTORE_PASSWORD"
+            echo "::notice title=Play bundle::signed with the upload key"
+          else
+            echo "::notice title=Play bundle::no upload key in the secrets: signed with the test key"
+          fi
+          godot --headless --path game --export-release "Android" "$PWD/build/PranerDhaka-$v.aab" 2>&1 | tee export-aab.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" export-aab.log; then exit 1; fi
+          test -s "build/PranerDhaka-$v.aab"
+          cp "build/PranerDhaka-$v.aab" dist/
+          rm -f "$RUNNER_TEMP/upload.keystore"
           ls -la dist
 
       # The same game for a browser, on Firebase Hosting (<project>.web.app)
@@ -244,5 +270,5 @@ jobs:
           name: প্রাণের ঢাকা ${{ steps.v.outputs.version }} (3D)
           prerelease: true
           body: |
-            পরীক্ষামূলক 3D সংস্করণ। বেশিরভাগ ফোনে `arm64-v8a` APK-টা নামান; খুব পুরোনো ফোনে `armeabi-v7a`। সাথে খেলার কয়েকটা screenshot।
+            পরীক্ষামূলক 3D সংস্করণ। বেশিরভাগ ফোনে `arm64-v8a` APK-টা নামান; খুব পুরোনো ফোনে `armeabi-v7a`। `.aab` ফাইলটা Play Store-এ তোলার জন্য। সাথে খেলার কয়েকটা screenshot।
           files: dist/*
