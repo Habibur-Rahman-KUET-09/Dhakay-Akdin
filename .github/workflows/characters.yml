@@ -67,11 +67,12 @@ jobs:
           data="$HOME/.config/blender/${BLENDER_SERIES}/extensions/.user/user_default/mpfb/data"
           mkdir -p "$data"
           page=https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
-          curl -s "$page" | grep -oE 'href="[^"]+\.zip"' | sed 's/href="//; s/"$//' | sort -u | tee "$RUNNER_TEMP/zips.txt"
+          curl -s --connect-timeout 20 --max-time 120 --retry 4 --retry-all-errors "$page" | grep -oE 'href="[^"]+\.zip"' | sed 's/href="//; s/"$//' | sort -u | tee "$RUNNER_TEMP/zips.txt"
           for z in $(cat "$RUNNER_TEMP/zips.txt"); do
             case "$z" in http*) url="$z" ;; /*) url="https://static.makehumancommunity.org$z" ;; *) url="https://static.makehumancommunity.org/assets/assetpacks/$z" ;; esac
             echo "get $url"
-            curl -sSL "$url" -o "$RUNNER_TEMP/pack.zip" && unzip -qo "$RUNNER_TEMP/pack.zip" -d "$data" || echo "failed: $url"
+            # A pack that hangs is asked again, never waited on for long.
+            curl -sSL --connect-timeout 20 --max-time 300 --retry 4 --retry-all-errors "$url" -o "$RUNNER_TEMP/pack.zip" && unzip -qo "$RUNNER_TEMP/pack.zip" -d "$data" || echo "failed: $url"
           done
           ls "$data" | head -30
 
