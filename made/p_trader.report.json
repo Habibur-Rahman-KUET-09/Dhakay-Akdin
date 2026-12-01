@@ -130,7 +130,7 @@
    0.0564
   ]
  },
- "ai_faces": 6000,
+ "ai_faces": 3000,
  "ai_landmarks": {
   "sole": 0.0,
   "chin": 1.3276,
@@ -138,12 +138,12 @@
   "eyes": 1.4733,
   "skull": 1.6131,
   "ear_x": [
-   -0.1394791454076767,
-   0.13832105696201324
+   -0.12103616446256638,
+   0.13783660531044006
   ],
   "head_y": [
    -0.21544936299324036,
-   0.1256800889968872
+   0.13130700588226318
   ],
   "nose": [
    -0.0099,
@@ -153,16 +153,16 @@
   "shift": -0.0214
  },
  "painted": {
-  "ai_body": 257729
+  "ai_body": 258690
  },
  "ai_normal_map": {
   "ai_body": 0
  },
- "ai_arm_tubes": 425,
- "ai_split_arms": 375,
- "ai_cut_webs": 21,
+ "ai_arm_tubes": 218,
+ "ai_split_arms": 181,
+ "ai_cut_webs": 13,
  "meshes": {
-  "ai_body": 5979
+  "ai_body": 2987
  },
  "materials": {
   "ai_body_photo": [
@@ -194,5 +194,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 387596
+ "glb_bytes": 223968
 }
