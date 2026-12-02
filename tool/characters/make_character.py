@@ -250,7 +250,11 @@ if SPEC.get("photos"):
             clothes.bind(ai, human)
             report["ai_arm_tubes"] = photo_fit.arm_tubes(ai, human, human.parent, P.get("ai", {}).get("arm_tube", 0.072))
             report["ai_split_arms"] = photo_fit.split_arms(ai, photos, body)
-            report["ai_cut_webs"] = photo_fit.cut_webs(ai, human.parent)
+            # Only for those whose arms go far (the handlebar, the oars): for
+            # the rest the holes it leaves at the sleeves show more than any
+            # stretch of their small movements.
+            if P.get("ai", {}).get("cut_webs", True):
+                report["ai_cut_webs"] = photo_fit.cut_webs(ai, human.parent)
             for o in list(bpy.data.objects):
                 if o.type == "MESH" and o != ai:
                     bpy.data.objects.remove(o, do_unlink=True)

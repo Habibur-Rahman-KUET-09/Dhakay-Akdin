@@ -155,7 +155,8 @@
     "ai": {
       "faces": 12000,
       "bake_normals": true,
-      "arm_tube": 0.1
+      "arm_tube": 0.1,
+      "cut_webs": false
     },
     "view_power": 6.0,
     "front_face": 8.0,
