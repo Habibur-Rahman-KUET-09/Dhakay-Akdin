@@ -158,8 +158,8 @@
  "ai_normal_map": {
   "ai_body": 2048
  },
- "ai_arm_tubes": 1928,
- "ai_split_arms": 3488,
+ "ai_arm_tubes": 202,
+ "ai_split_arms": 3640,
  "ai_cut_webs": 206,
  "meshes": {
   "ai_body": 44794
@@ -196,5 +196,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 2288824
+ "glb_bytes": 2288388
 }
