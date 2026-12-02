@@ -1237,6 +1237,10 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
         img[:] = base
     # A triangle past u = 1 (across a wrapped seam) is painted where the
     # repeating texture shows it too: once more, a texture's width back.
+    # Texels no view sees (the crown of the head seen from above, the
+    # inside of a boat), with where they are on the model: filled after
+    # from the nearest point of the model a view does see.
+    seen_pos, seen_col, hidden = [], [], []
     jobs = []
     for tri in mesh.loop_triangles:
         uv = np.array([tuple(uvl[l].uv) for l in tri.loops]) * size
@@ -1283,6 +1287,11 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
         ok = wsum > 1e-3
         img[ty[ok], tx[ok]] = col[ok]
         have[ty[ok], tx[ok]] = True
+        if visibility is not None:
+            seen_pos.append(pos[ok])
+            seen_col.append(col[ok])
+            if (~ok).any():
+                hidden.append((tx[~ok], ty[~ok], pos[~ok]))
         if only_skin is not None:
             limb_empty[ty[only_skin & ~ok], tx[only_skin & ~ok]] = True
             limb_done[ty[only_skin & ok], tx[only_skin & ok]] = True
@@ -1293,9 +1302,11 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
         gain = img[limb_done].mean(0) / np.maximum(base[limb_done].mean(0), 1e-3)
         img[limb_empty] = np.clip(base[limb_empty] * gain, 0, 1)
         have |= limb_empty
-    # Fill what no photo saw (and the seams) from its neighbours, all the
-    # way (an average of everything is grey: it showed as grey patches).
-    for _ in range(1024 if visibility is not None else 8):
+    if hidden and seen_pos:
+        filled = fill_from_nearest(seen_pos, seen_col, hidden, have, img)
+        print("paint: %d hidden texels from the nearest seen point" % filled)
+    # Fill the seams (texels between the pieces) from their neighbours.
+    for _ in range(24 if visibility is not None else 8):
         grow = ~have & (np.roll(have, 1, 0) | np.roll(have, -1, 0) | np.roll(have, 1, 1) | np.roll(have, -1, 1))
         if not grow.any():
             break
@@ -1335,6 +1346,33 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
 ## on the face when there are no close-ups. Set from the spec.
 VIEW_POWER = 2.0
 FRONT_FACE = 1.0
+
+
+def fill_from_nearest(seen_pos, seen_col, hidden, have, img, most=400000):
+    """Each hidden texel takes the colour of the nearest point of the model
+    (in space, not on the texture sheet, where a neighbour may be another
+    part of him) that a view sees. Returns how many."""
+    from mathutils.kdtree import KDTree
+    pts = np.concatenate(seen_pos)
+    cols = np.concatenate(seen_col)
+    if len(pts) == 0:
+        return 0
+    step = max(1, len(pts) // most)
+    pts, cols = pts[::step], cols[::step]
+    tree = KDTree(len(pts))
+    for i, p in enumerate(pts):
+        tree.insert(p, i)
+    tree.balance()
+    n = 0
+    for tx, ty, pos in hidden:
+        for x, y, p in zip(tx, ty, pos):
+            if have[y, x]:
+                continue
+            _, i, _ = tree.find(p)
+            img[y, x] = cols[i]
+            have[y, x] = True
+            n += 1
+    return n
 
 
 def colour_at(pos, nrm, mapping, photos, arm_fix, side_mirror_above, only_skin=None, vis=None):
