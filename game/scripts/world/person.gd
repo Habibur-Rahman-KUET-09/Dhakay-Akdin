@@ -249,6 +249,21 @@ func sit(height := 0.5, hands: Array = []) -> void:
 	_skel.force_update_all_bone_transforms()
 
 
+## Seated (sit), his hands to these points (the parent's space, left
+## then right): the oars' handles as they swing. Arms only; any number of
+## times (each from the rest pose).
+func hold(hands: Array) -> void:
+	if _skel == null or not has_rig() or not sitting or hands.size() != 2:
+		return
+	var to_s := _skeleton_from_here()
+	for side in ["l", "r"]:
+		var sgn := 1.0 if side == "l" else -1.0
+		var hand := to_s * (transform.affine_inverse() * (hands[0 if side == "l" else 1] as Vector3))
+		# Elbows out and down, as a man pulling at oars.
+		_limb("upperarm_" + side, "lowerarm_" + side, "hand_" + side, hand, to_s.basis * Vector3(-sgn * 0.5, -0.8, 0.5))
+	_skel.force_update_all_bone_transforms()
+
+
 ## Each frame on the rickshaw: the crank turns while he pedals (speed in
 ## tiles a second; coasting, his feet stay where they are).
 func pedal(dt: float, pushing: bool, speed: float) -> void:

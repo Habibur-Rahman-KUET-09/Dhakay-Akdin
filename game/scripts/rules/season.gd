@@ -38,6 +38,14 @@ static func of(save: Dictionary, date: String) -> Dictionary:
 	if typeof(have) != TYPE_DICTIONARY or str(have.get("id", "")) != id_of(date):
 		have = {"id": id_of(date), "points": 0, "claimed": []}
 		save["season"] = have
+	# Numbers come back from the save file as decimals (1.0), and
+	# [1.0].has(1) is false: every claimed tier looked unclaimed again
+	# once the game was opened anew. Whole numbers, each once.
+	var tiers_got: Array = []
+	for t in have.get("claimed", []):
+		if not tiers_got.has(int(t)):
+			tiers_got.append(int(t))
+	have["claimed"] = tiers_got
 	return have
 
 

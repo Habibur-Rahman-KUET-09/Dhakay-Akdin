@@ -31,3 +31,21 @@ func test_a_new_month_starts_again() -> void:
 	Season.note(save, 500, "2026-11-30")
 	eq(Season.open_tiers(save, "2026-11-30"), 5, "five tiers in November")
 	eq(Season.open_tiers(save, "2026-12-01"), 0, "December starts again")
+
+
+func test_claimed_tiers_stay_claimed_after_the_game_opens_again() -> void:
+	var b := Balance.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	var save := {"tara": 0}
+	Season.note(save, 300, "2026-12-02")
+	Season.claim(save, b, "2026-12-02", 1, rng)
+	Season.claim(save, b, "2026-12-02", 2, rng)
+	# Through the save file, as the phone keeps it (numbers come back 1.0).
+	var again: Dictionary = JSON.parse_string(JSON.stringify(save))
+	check(Season.claimed(again, "2026-12-02", 1), "tier 1 still claimed")
+	check(Season.claimed(again, "2026-12-02", 2), "tier 2 still claimed")
+	eq(Season.waiting(again, "2026-12-02"), 1, "only tier 3 waiting")
+	var stars := int(again.tara)
+	eq(Season.claim(again, b, "2026-12-02", 1, rng), {}, "not given twice")
+	eq(int(again.tara), stars, "no second prize")

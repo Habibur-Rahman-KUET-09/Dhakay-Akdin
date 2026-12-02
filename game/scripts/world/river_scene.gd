@@ -27,6 +27,9 @@ var river: RiverDay
 var _boat: Node3D
 var _oars: Array[Node3D] = []
 var _oar_swing := [0.0, 0.0]
+## Haripada at the oars, his hands on their handles (_hold_oars).
+var _majhi: Node3D
+var _held_swing := false
 var _riders := {}
 ## The floor the people sit on: higher in the drawn boat.
 var _floor := 0.0
@@ -304,20 +307,29 @@ func _build_boat() -> void:
 	if majhi != null:
 		majhi.position = Vector3(0, _floor, 2.2)
 		_boat.add_child(majhi)
-		majhi.call("sit", 0.42, [Vector3(-0.55, 0.95, 1.7), Vector3(0.55, 0.95, 1.7)])
+		majhi.call("sit", 0.42)
+		_majhi = majhi
 	var oar_mesh := Models.boat_oar()
 	var wood := Models.material()
+	# Each oar rests on the side (its pin) and its handle comes in to his
+	# hand, in front of his chest: the blade dips in the water outside.
+	var pin := Vector3(1.0 if _floor > 0.0 else 0.7, _floor + 0.45, 1.6)
+	var hand := Vector3(0.3, _floor + 0.78, 1.6)
+	var reach := Vector2(pin.x - hand.x, hand.y - pin.y)
 	for side in [-1, 1]:
 		var pivot := Node3D.new()
-		pivot.position = Vector3(side * (1.15 if _floor > 0.0 else 0.7), 1.35 if _floor == 0.0 else 1.05, 1.7)
+		pivot.position = Vector3(side * pin.x, pin.y, pin.z)
 		_boat.add_child(pivot)
 		var oar := MeshInstance3D.new()
+		oar.name = "Oar"
 		oar.mesh = oar_mesh
 		oar.material_override = wood
-		oar.position = Vector3(0, 0.5, 0)
+		# The handle's end (the mesh's top) at the hand.
+		oar.position = Vector3(0, reach.length(), 0)
 		pivot.add_child(oar)
-		pivot.rotation = Vector3(0, 0, side * deg_to_rad(55))
+		pivot.rotation = Vector3(0, 0, side * atan2(reach.x, reach.y))
 		_oars.append(pivot)
+	_hold_oars()
 
 
 ## The passengers on the planks.
@@ -377,6 +389,9 @@ func _place_boat(dt: float, snap := false) -> void:
 	for i in 2:
 		_oar_swing[i] = move_toward(_oar_swing[i], 0.0, dt * 2.5)
 		_oars[i].rotation.x = -_oar_swing[i] * 0.9
+	if _oar_swing[0] > 0.0 or _oar_swing[1] > 0.0 or _held_swing:
+		_hold_oars()
+		_held_swing = _oar_swing[0] > 0.0 or _oar_swing[1] > 0.0
 	# Close enough to see who is aboard, the river ahead over them.
 	var back := Vector3(-h * 7.5, 4.0, 0.0)
 	var look_at_point := _boat.position + Vector3(h * 16.0, -0.8, 0.0)
@@ -803,3 +818,13 @@ func _again() -> void:
 ## The boatman's song on the river, not the bus's.
 func _tune() -> String:
 	return "tune_river"
+
+
+## His hands where the oars' handles are now.
+func _hold_oars() -> void:
+	if _majhi == null or _oars.size() < 2:
+		return
+	var ends := []
+	for p in _oars:
+		ends.append(_boat.to_local((p as Node3D).get_node("Oar").global_position))
+	_majhi.call("hold", ends)
