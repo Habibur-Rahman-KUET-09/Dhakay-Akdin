@@ -42,8 +42,38 @@ class Photo:
         self.rows = view_data["rows"]
         mx = px.max(-1)
         mn = px.min(-1)
-        self.background = (mx > 0.86) & ((mx - mn) / (mx + 1e-6) < 0.12)
+        self.background = Photo.outside(px)
         self._nearest()
+
+    @staticmethod
+    def outside(px):
+        """The white round the person: pure white reached from the picture's
+        edge (and the near-white fringe along it), not every light pixel. A
+        white vest or shirt inside the outline is the person's: taken as
+        background it came out as grey and smeared patches."""
+        mx = px.max(-1)
+        mn = px.min(-1)
+        light = (mx > 0.86) & ((mx - mn) / (mx + 1e-6) < 0.12)
+        white = mn > 0.975
+        bg = np.zeros_like(white)
+        bg[0, :], bg[-1, :], bg[:, 0], bg[:, -1] = white[0, :], white[-1, :], white[:, 0], white[:, -1]
+
+        def grow(m):
+            g = m.copy()
+            g[1:] |= m[:-1]
+            g[:-1] |= m[1:]
+            g[:, 1:] |= m[:, :-1]
+            g[:, :-1] |= m[:, 1:]
+            return g
+
+        for _ in range(8000):
+            nxt = grow(bg) & white
+            if np.array_equal(nxt, bg):
+                break
+            bg = nxt
+        for _ in range(3):
+            bg = grow(bg) & light
+        return bg
 
     def _nearest(self, reach=40):
         """For each background pixel near the person, the nearest person
@@ -1263,10 +1293,9 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
         gain = img[limb_done].mean(0) / np.maximum(base[limb_done].mean(0), 1e-3)
         img[limb_empty] = np.clip(base[limb_empty] * gain, 0, 1)
         have |= limb_empty
-    if base is None and have.any():
-        img[~have] = img[have].mean(0)
-    # Fill what no photo saw (and the seams) from its neighbours.
-    for _ in range(24 if visibility is not None else 8):
+    # Fill what no photo saw (and the seams) from its neighbours, all the
+    # way (an average of everything is grey: it showed as grey patches).
+    for _ in range(1024 if visibility is not None else 8):
         grow = ~have & (np.roll(have, 1, 0) | np.roll(have, -1, 0) | np.roll(have, 1, 1) | np.roll(have, -1, 1))
         if not grow.any():
             break
@@ -1278,6 +1307,8 @@ def paint(obj, mapping, photos, size, arm_fix, roughness=0.8, base=None, side_mi
             cnt += hv
         img[grow] = acc[grow] / np.maximum(cnt[grow], 1)[:, None]
         have |= grow
+    if base is None and have.any() and not have.all():
+        img[~have] = img[have].mean(0)
     out = bpy.data.images.new(obj.name + "_photo", size, size)
     rgba = np.concatenate([img, np.ones((size, size, 1), dtype=np.float32)], -1)
     out.pixels[:] = rgba.ravel()

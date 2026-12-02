@@ -157,9 +157,12 @@
     "ai_source": "made/julekha_toon.hunyuan3d-2mv.0.glb",
     "ai": {
       "faces": 45000,
-      "bake_normals": true
+      "bake_normals": true,
+      "arm_tube": 0.1
     },
     "view_power": 6.0,
-    "front_face": 8.0
+    "front_face": 8.0,
+    "mirror_side": true,
+    "jpeg_quality": 92
   }
 }

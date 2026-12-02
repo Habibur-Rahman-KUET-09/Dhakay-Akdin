@@ -189,6 +189,11 @@ if SPEC.get("photos"):
                 report["ai_face_photos"] = [k for k, _, _ in amap.faces]
             tex = P.get("texture", {"body": 2048})
             mirror = alm.get("chin", body.floor + body.height * 0.86)
+            if P.get("mirror_side"):
+                # Only his left is drawn from the side: his right takes it
+                # too, all the way down (else it is filled from the front
+                # and back, smeared).
+                mirror = -1e9
             # The head on its own texture (the face gets far more pixels);
             # what hides what is still tested against the whole of him.
             whole = ai.copy()
@@ -243,7 +248,7 @@ if SPEC.get("photos"):
                 bpy.context.view_layer.objects.active = ai
                 bpy.ops.object.join()
             clothes.bind(ai, human)
-            report["ai_arm_tubes"] = photo_fit.arm_tubes(ai, human, human.parent)
+            report["ai_arm_tubes"] = photo_fit.arm_tubes(ai, human, human.parent, P.get("ai", {}).get("arm_tube", 0.072))
             report["ai_split_arms"] = photo_fit.split_arms(ai, photos, body)
             report["ai_cut_webs"] = photo_fit.cut_webs(ai, human.parent)
             for o in list(bpy.data.objects):
@@ -356,7 +361,7 @@ report["materials"] = {m.name: [n.type for n in m.node_tree.nodes] if m.use_node
 glb = os.path.join(OUT, NAME + ".glb")
 try:
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_apply=True, export_animations=False,
-                              export_yup=True, export_image_format="JPEG", export_jpeg_quality=82)
+                              export_yup=True, export_image_format="JPEG", export_jpeg_quality=int(SPEC.get("photos", {}).get("jpeg_quality", 82)))
     report["glb_bytes"] = os.path.getsize(glb)
 except Exception as e:
     report["errors"].append("export: %r" % e)

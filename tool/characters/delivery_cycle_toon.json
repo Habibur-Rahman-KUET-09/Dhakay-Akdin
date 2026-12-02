@@ -2,8 +2,9 @@
   "about": "Ratul's delivery bicycle as a cartoon (side, front and back views; the side view was facing right and is mirrored). Made by make_prop.py from the AI's shape (ai3d) and the views in ref/.",
   "prop": {
     "height": 1.15,
-    "faces": 20000,
-    "texture": 1024
+    "faces": 40000,
+    "texture": 2048,
+    "jpeg_quality": 92
   },
   "photos": {
     "ai_mesh": "delivery_cycle_toon.ai.glb",

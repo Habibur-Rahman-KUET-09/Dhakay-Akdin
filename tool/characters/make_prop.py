@@ -149,7 +149,7 @@ try:
         o.select_set(o.name == NAME)
     glb = os.path.join(OUT, NAME + ".glb")
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_apply=True,
-                              export_animations=False, export_yup=True, export_image_format="JPEG", export_jpeg_quality=85)
+                              export_animations=False, export_yup=True, export_image_format="JPEG", export_jpeg_quality=int(P.get("jpeg_quality", 85)))
     report["glb_bytes"] = os.path.getsize(glb)
 except Exception as e:
     report["errors"].append("export: %r" % e)

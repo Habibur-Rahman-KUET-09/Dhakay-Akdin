@@ -2,8 +2,9 @@
   "about": "Julekha Khala's fuchka cart as a cartoon (front and side views). Made by make_prop.py from the AI's shape (ai3d) and the views in ref/.",
   "prop": {
     "height": 2.3,
-    "faces": 24000,
-    "texture": 1024
+    "faces": 60000,
+    "texture": 4096,
+    "jpeg_quality": 92
   },
   "photos": {
     "ai_mesh": "fuchka_cart_toon.ai.glb",
