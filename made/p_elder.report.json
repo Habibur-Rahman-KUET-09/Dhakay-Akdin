@@ -160,9 +160,8 @@
  },
  "ai_arm_tubes": 742,
  "ai_split_arms": 707,
- "ai_cut_webs": 24,
  "meshes": {
-  "ai_body": 11976
+  "ai_body": 12000
  },
  "materials": {
   "ai_body_photo": [
@@ -196,5 +195,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 779156
+ "glb_bytes": 779300
 }
