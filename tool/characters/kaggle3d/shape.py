@@ -11,6 +11,11 @@ import sys
 import urllib.request
 
 NAMES = "__NAMES__".split()
+# Other tries of the same views: each seed's shape as its own file
+# (<name>.hunyuan3d-2mv.s<seed>.glb; the first make's seed, 1234, keeps
+# the old name .0), to pick the cleanest. And how finely it is made.
+SEEDS = [int(x) for x in "__SEEDS__".split()] or [1234]
+OCTREE = int("__OCTREE__" or 380)
 REPO = "__REPO__"
 RAW = f"https://raw.githubusercontent.com/{REPO}/main/tool/characters/ref"
 OUT = "/kaggle/working"
@@ -57,8 +62,21 @@ for name in NAMES:
     if "front" not in images:
         print(name, "no front view: skipped")
         continue
-    mesh = pipe(image=images, num_inference_steps=50, octree_resolution=380, num_chunks=20000,
-                generator=torch.manual_seed(1234), output_type="trimesh")[0]
-    path = os.path.join(OUT, f"{name}.hunyuan3d-2mv.0.glb")
-    mesh.export(path)
-    print(name, "->", path, os.path.getsize(path), flush=True)
+    for seed in SEEDS:
+        for octree in (OCTREE, 380):
+            try:
+                mesh = pipe(image=images, num_inference_steps=50, octree_resolution=octree, num_chunks=20000,
+                            generator=torch.manual_seed(seed), output_type="trimesh")[0]
+                break
+            except Exception as e:
+                # Too fine for the GPU's memory: the usual fineness.
+                print(name, seed, octree, "failed:", e, flush=True)
+                torch.cuda.empty_cache()
+                mesh = None
+        if mesh is None:
+            continue
+        tag = "0" if seed == 1234 and OCTREE == 380 else "s%d" % seed
+        path = os.path.join(OUT, f"{name}.hunyuan3d-2mv.{tag}.glb")
+        mesh.export(path)
+        print(name, seed, "->", path, os.path.getsize(path), flush=True)
+        torch.cuda.empty_cache()

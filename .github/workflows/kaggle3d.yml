@@ -10,6 +10,12 @@ on:
       names:
         description: "Who / what (space between), e.g. ratul_toon tea_stall_toon"
         default: ""
+      seeds:
+        description: "Seeds to try (space between); each shape its own file"
+        default: "1234"
+      octree:
+        description: "How finely (380 usual, 512 finer)"
+        default: "380"
       fetch_only:
         description: "Only wait for the notebook already running and fetch its shapes"
         type: boolean
@@ -36,7 +42,7 @@ jobs:
         if: ${{ !inputs.fetch_only }}
         run: |
           mkdir -p k
-          sed -e "s|__NAMES__|${{ inputs.names }}|" -e "s|__REPO__|${{ github.repository }}|" tool/characters/kaggle3d/shape.py > k/shape.py
+          sed -e "s|__NAMES__|${{ inputs.names }}|" -e "s|__REPO__|${{ github.repository }}|" -e "s|__SEEDS__|${{ inputs.seeds }}|" -e "s|__OCTREE__|${{ inputs.octree }}|" tool/characters/kaggle3d/shape.py > k/shape.py
           cat > k/kernel-metadata.json <<META
           {"id": "${KAGGLE_USERNAME}/dhakar-ekdin-shapes", "title": "dhakar-ekdin-shapes", "code_file": "shape.py",
            "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": true,
