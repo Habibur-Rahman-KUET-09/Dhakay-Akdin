@@ -5916,6 +5916,101 @@
   "en": "Photo: {by}",
   "bx": "Chobi: {by}"
  },
+ "cardCredits": {
+  "bn": "কার্ডের ছবি (Wikimedia Commons)",
+  "en": "Card photos (Wikimedia Commons)",
+  "bx": "Card er chobi (Wikimedia Commons)"
+ },
+ "voiceCheck": {
+  "bn": "সব কণ্ঠ একসাথে শুনুন",
+  "en": "Hear all the voices",
+  "bx": "Shob kontho eksathe shunun"
+ },
+ "voiceCheckTitle": {
+  "bn": "কণ্ঠ",
+  "en": "Voices",
+  "bx": "Kontho"
+ },
+ "voiceCheckHelp": {
+  "bn": "সবার কণ্ঠ এক জায়গায়। কারও পাশে 'শুনুন' চাপলে তার পরের কথাটা বাজে, লেখাও দেখায়। 'সবার একটা করে' চাপলে সবাই একে একে একটা করে বলে।",
+  "en": "Everyone's voice in one place. Tap Listen beside someone for their next line, with its words. One from each plays everyone, one line each.",
+  "bx": "Shobar kontho ek jaygay. Karo pashe 'Shunun' chaple tar porer kothata baje, lekhao dekhay. 'Shobar ekta kore' chaple shobai eke eke ekta kore bole."
+ },
+ "voiceAll": {
+  "bn": "সবার একটা করে",
+  "en": "One from each",
+  "bx": "Shobar ekta kore"
+ },
+ "voiceStop": {
+  "bn": "থামান",
+  "en": "Stop",
+  "bx": "Thaman"
+ },
+ "voicePlay": {
+  "bn": "শুনুন",
+  "en": "Listen",
+  "bx": "Shunun"
+ },
+ "voiceLines": {
+  "bn": "{n}টা কথা",
+  "en": "{n} lines",
+  "bx": "{n}ta kotha"
+ },
+ "vw_man": {
+  "bn": "যাত্রী (পুরুষ)",
+  "en": "Passenger (man)",
+  "bx": "Jatri (purush)"
+ },
+ "vw_man2": {
+  "bn": "আরেক যাত্রী (পুরুষ)",
+  "en": "Another passenger (man)",
+  "bx": "Arek jatri (purush)"
+ },
+ "vw_woman": {
+  "bn": "যাত্রী (নারী)",
+  "en": "Passenger (woman)",
+  "bx": "Jatri (nari)"
+ },
+ "vw_woman2": {
+  "bn": "আরেক যাত্রী (নারী)",
+  "en": "Another passenger (woman)",
+  "bx": "Arek jatri (nari)"
+ },
+ "vw_student": {
+  "bn": "ছাত্র",
+  "en": "Student",
+  "bx": "Chhatro"
+ },
+ "vw_child": {
+  "bn": "শিশু",
+  "en": "Child",
+  "bx": "Shishu"
+ },
+ "vw_oldman": {
+  "bn": "মুরুব্বি",
+  "en": "Old man",
+  "bx": "Murubbi"
+ },
+ "vw_oldwoman": {
+  "bn": "দাদি",
+  "en": "Old woman",
+  "bx": "Dadi"
+ },
+ "vw_police": {
+  "bn": "ট্রাফিক পুলিশ",
+  "en": "Traffic police",
+  "bx": "Traffic police"
+ },
+ "vw_checker": {
+  "bn": "চেকার",
+  "en": "Ticket checker",
+  "bx": "Checker"
+ },
+ "vw_ostad": {
+  "bn": "ওস্তাদ (বাসচালক)",
+  "en": "Ostad (the driver)",
+  "bx": "Ostad (bus chalok)"
+ },
  "stopCredits": {
   "bn": "বাস স্টপের ছবি (Wikimedia Commons)",
   "en": "Bus stop photos (Wikimedia Commons)",

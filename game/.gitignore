@@ -14,3 +14,12 @@ people/*.png
 !people/pictures/*.import
 !people/crowd/*.import
 !stops/*.import
+!cards/*.import
+# The cast's small pictures (tool/make_faces.py), kept lossy.
+!textures/ui/rahim.png.import
+!textures/ui/monir.png.import
+!textures/ui/babu.png.import
+!textures/ui/julekha.png.import
+!textures/ui/ratul.png.import
+!textures/ui/kashem.png.import
+!textures/ui/haripada.png.import

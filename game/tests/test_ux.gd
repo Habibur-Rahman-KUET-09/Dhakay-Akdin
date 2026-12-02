@@ -106,3 +106,29 @@ func test_google_sign_in_says_what_went_wrong() -> void:
 	eq(Cloud.google_error("ERROR android.credentials.GetCredentialException.TYPE_UNKNOWN [28444] Developer console is not set up correctly."), "GOOGLE_SETUP", "the app's key not in the project")
 	eq(Cloud.google_error("ERROR android.credentials.GetCredentialException.TYPE_NO_CREDENTIAL No credentials available"), "NO_ACCOUNT", "no credential")
 	eq(Cloud.google_error("ERROR android.credentials.GetCredentialException.TYPE_INTERRUPTED"), "ERROR_TYPE_INTERRUPTED", "anything else: kept, short")
+
+
+func test_no_looping_tween_can_outlive_what_it_moves() -> void:
+	# A looping tween on a node that is freed spins forever in a release
+	# build (the day's end froze at the card): every set_loops() must be on
+	# a tween made by the node it moves (node.create_tween()), never a bare
+	# create_tween() on a parent that lives on.
+	var bad: Array[String] = []
+	for path in _scripts("res://scripts"):
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		for i in lines.size():
+			var line: String = lines[i]
+			if line.contains("set_loops(") and (line.contains("= create_tween()") or line.contains("\tcreate_tween()")):
+				bad.append("%s:%d" % [path, i + 1])
+	check(bad.is_empty(), "looping tweens not bound to what they move: %s" % [bad])
+
+
+func _scripts(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_scripts(dir.path_join(d)))
+	return out
+

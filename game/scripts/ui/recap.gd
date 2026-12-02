@@ -7,6 +7,7 @@ extends Control
 const Look = preload("res://scripts/ui/look.gd")
 const Strings = preload("res://scripts/ui/strings.gd")
 const Cards = preload("res://scripts/rules/cards.gd")
+const CardArt = preload("res://scripts/ui/card_art.gd")
 const Season = preload("res://scripts/rules/season.gd")
 const Juice = preload("res://scripts/ui/juice.gd")
 const DayLines = preload("res://scripts/ui/day_lines.gd")
@@ -28,6 +29,7 @@ var _bars: HBoxContainer
 var _bg: ColorRect
 var _torn := false
 var _cone: Node2D
+var _wobble: Tween
 
 
 func setup(strings: Strings, day_info: Dictionary, gained: Dictionary, save: Object, face_icon: String) -> Control:
@@ -166,7 +168,7 @@ func _money(col: VBoxContainer) -> void:
 	var big := _line(s.t("taka", {"n": 0}), 64)
 	big.add_theme_font_override("font", Look.font(Look.DISPLAY))
 	col.add_child(big)
-	var tw := create_tween()
+	var tw := big.create_tween()
 	tw.tween_method(func(v: float): if is_instance_valid(big): big.text = s.t("taka", {"n": int(v)}), 0.0, float(money), 1.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_callback(func(): if is_instance_valid(big): Juice.celebrate(self, "ting", Vector2(size.x / 2.0, size.y * 0.45)))
 	var stars := HBoxContainer.new()
@@ -254,13 +256,19 @@ func _card_page(col: VBoxContainer) -> void:
 	twist.color = Look.VERMILION
 	twist.name = "Twist"
 	_cone.add_child(twist)
-	var wobble := create_tween().set_loops()
-	wobble.tween_property(_cone, "rotation", 0.06, 0.5).set_trans(Tween.TRANS_SINE)
-	wobble.tween_property(_cone, "rotation", -0.06, 0.5).set_trans(Tween.TRANS_SINE)
+	# Bound to the cone, so it ends with it. A looping tween left running on
+	# a node that is gone loops forever in a release build (the engine only
+	# catches it in debug): the game froze at the card on the next tap.
+	_wobble = _cone.create_tween().set_loops()
+	_wobble.tween_property(_cone, "rotation", 0.06, 0.5).set_trans(Tween.TRANS_SINE)
+	_wobble.tween_property(_cone, "rotation", -0.06, 0.5).set_trans(Tween.TRANS_SINE)
 
 
 func _tear() -> void:
 	_torn = true
+	if _wobble != null:
+		_wobble.kill()
+		_wobble = null
 	if OS.has_feature("mobile"):
 		Input.vibrate_handheld(40)
 	var sound := AudioStreamPlayer.new()
@@ -318,6 +326,13 @@ func _the_card() -> Control:
 	tag_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag_row.add_child(tag)
 	col.add_child(tag_row)
+	# The place, food, ride or festival itself, when the game has its photo.
+	var pic := CardArt.picture(str(got_card.id), Vector2(260, 170))
+	if pic != null:
+		var frame := CenterContainer.new()
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(pic)
+		col.add_child(frame)
 	var name := Look.label(str(c.get("name", {}).get(s.lang, "")), 30, true, set_colour.darkened(0.2))
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(name)

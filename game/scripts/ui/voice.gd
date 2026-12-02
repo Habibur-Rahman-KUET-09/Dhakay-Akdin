@@ -53,6 +53,31 @@ static func ids_of(group: String) -> Array[String]:
 	return out
 
 
+## Every line `speaker` says that has speech: [{id, text}], the street's
+## first, then the story's (for the settings' voice check).
+static func lines_of(speaker: String) -> Array:
+	var out: Array = []
+	var v = JSON.parse_string(FileAccess.get_file_as_string(CONTENT))
+	if typeof(v) == TYPE_DICTIONARY:
+		for g in v.lines:
+			var lines: Array = v.lines[g]
+			for i in lines.size():
+				if str(lines[i].by) == speaker:
+					out.append({"id": "%s_%d" % [g, i], "text": str(lines[i].bn)})
+	var story = JSON.parse_string(FileAccess.get_file_as_string("res://content/story.json"))
+	if typeof(story) == TYPE_DICTIONARY:
+		for c in story.chapters + story.get("scenes", []):
+			var lines: Array = []
+			for p in c.panels:
+				lines.append_array(p.lines)
+			for o in c.get("choice", {}).get("options", []):
+				lines.append_array(o.lines)
+			for l in lines:
+				if str(l.by) == speaker:
+					out.append({"id": story_id(speaker, str(l.bn)), "text": str(l.bn)})
+	return out.filter(func(x): return ResourceLoader.exists(path_of(str(x.id))))
+
+
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	add_child(_player)

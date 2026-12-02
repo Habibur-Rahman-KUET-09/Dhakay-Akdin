@@ -26,6 +26,10 @@ const Sfx = preload("res://scripts/ui/sfx.gd")
 const Activity = preload("res://scripts/ui/activity.gd")
 const Driving = preload("res://scripts/ui/driving.gd")
 const Goods = preload("res://scripts/rules/goods.gd")
+const CardArt = preload("res://scripts/ui/card_art.gd")
+## Each character's small picture (textures/ui/<name>.png, tool/make_faces.py).
+const CAST_FACE := {"rickshaw": "rahim", "tea": "monir", "bus": "babu", "fuchka": "julekha", "delivery": "ratul",
+		"hawker": "kashem", "boat": "haripada"}
 const ReadAloud = preload("res://scripts/ui/read_aloud.gd")
 const Friends = preload("res://scripts/rules/friends.gd")
 const Moments = preload("res://scripts/ui/moments.gd")
@@ -87,6 +91,12 @@ var _page := "hub"
 var _sheet := ""
 var _shop_who := ""
 var _settings_open := false
+## The voice check (from the settings): every speaker's lines to hear.
+var _voice_check_open := false
+var _check_player: AudioStreamPlayer
+var _check_queue: Array = []
+## Which of each speaker's lines plays next.
+var _check_at := {}
 ## Friends: what just happened (a prize, gifts), the note under the
 ## buttons on their page, and whether they are being brought up to date.
 var _friends_news: Array = []
@@ -179,6 +189,8 @@ func _build() -> void:
 		_start_sheet(_sheet)
 	if _settings_open:
 		_settings()
+	if _voice_check_open:
+		_voice_check()
 	if _story_at >= 0:
 		_story_view()
 	for c in get_children():
@@ -210,6 +222,9 @@ func show_page(page: String) -> void:
 		_league_state = ""
 	_page = page
 	_sheet = ""
+	# A story's button that leads to a page (the pass's "open"): the page
+	# comes up instead of the story, not under it.
+	_story_at = -1
 	_build()
 	if page == "friends":
 		_refresh_friends()
@@ -220,6 +235,7 @@ func show_page(page: String) -> void:
 func open_sheet(who: String) -> void:
 	_tab = who
 	_sheet = who
+	_story_at = -1
 	_build()
 
 
@@ -3278,6 +3294,10 @@ func _settings() -> void:
 	rows.append(Look.label(s.t("graphicsHelp"), 13, false, Look.MUTED))
 	rows.append(_choice_row(s.t("music"), [s.t("musicOn"), s.t("musicOff")], 0 if Music.wanted() else 1, func(i): _set_music(i == 0), "Music_", ["on", "off"]))
 	rows.append(_choice_row(s.t("voices"), [s.t("musicOn"), s.t("musicOff")], 0 if Voice.wanted() else 1, func(i): _set_voices(i == 0), "Voices_", ["on", "off"]))
+	var check := Look.chunky(s.t("voiceCheck"), Look.SKY, Color.WHITE, 16, 4, 14)
+	check.name = "VoiceCheck"
+	check.pressed.connect(_open_voice_check)
+	rows.append(check)
 	rows.append(_choice_row(s.t("hands"), [s.t("musicOn"), s.t("musicOff")], 0 if Activity.wanted() else 1, func(i): _set_hands(i == 0), "Hands_", ["on", "off"]))
 	rows.append(_choice_row(s.t("easyDriving"), [s.t("musicOn"), s.t("musicOff")], 0 if Driving.easy() else 1, func(i): _set_easy(i == 0), "Easy_", ["on", "off"]))
 	rows.append(Look.label(s.t("easyDrivingHelp"), 13, false, Look.MUTED))
@@ -3302,6 +3322,13 @@ func _settings() -> void:
 		rows.append(Look.label(s.t("stopCredits"), 14, true))
 		for id in stops:
 			rows.append(Look.label("%s · %s · %s" % [s.t("stop_" + str(id)), str(stops[id].get("author", "")), str(stops[id].get("license", ""))], 12, false, Look.MUTED))
+	# And the album cards' photographs.
+	var card_sources := CardArt.sources()
+	if not card_sources.is_empty():
+		rows.append(Look.label(s.t("cardCredits"), 14, true))
+		for id in card_sources:
+			var c := Cards.card(str(id))
+			rows.append(Look.label("%s · %s · %s" % [str(c.get("name", {}).get(s.lang, id)), str(card_sources[id].get("author", "")), str(card_sources[id].get("license", ""))], 12, false, Look.MUTED))
 	var version := Look.label("%s · %s" % [s.t("testBuild"), ProjectSettings.get_setting("application/config/version", "dev")], 12, false, Color("8A8178"))
 	rows.append(version)
 	_overlay(s.t("settings"), rows, _close_settings)
@@ -3329,6 +3356,140 @@ func _choice_row(title: String, options: Array, picked: int, then: Callable, pre
 
 func _close_settings() -> void:
 	_settings_open = false
+
+
+# --- The voice check ---------------------------------------------------------------
+
+
+## The seven, then the people round them, as the voice check lists them.
+const CHECK_HEROES := {"rahim": "rickshawName", "monir": "teaName", "babu": "busName", "julekha": "fuchkaName",
+		"ratul": "deliveryName", "kashem": "hawkerName", "haripada": "boatName"}
+const CHECK_STREET := ["man", "man2", "woman", "woman2", "student", "child", "oldman", "oldwoman", "police",
+		"checker", "ostad"]
+
+
+func _open_voice_check() -> void:
+	_voice_check_open = true
+	_build()
+
+
+func _close_voice_check() -> void:
+	_voice_check_open = false
+	_check_queue.clear()
+	if _check_player != null:
+		_check_player.stop()
+
+
+## Everyone's voice in one place: a row each, a tap plays their next line
+## (and shows it); "one from each" plays the whole cast one after another.
+## Plays even with the voices turned off for the day.
+func _voice_check() -> void:
+	if _check_player == null:
+		_check_player = AudioStreamPlayer.new()
+		add_child(_check_player)
+		_check_player.finished.connect(_check_next)
+	var rows := []
+	var help := Look.label(s.t("voiceCheckHelp"), 14, false, Look.MUTED)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.append(help)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	var all := Look.chunky(s.t("voiceAll"), Look.YELLOW, Look.OUTLINE, 16, 4, 14)
+	all.name = "VoiceAll"
+	all.autowrap_mode = TextServer.AUTOWRAP_OFF
+	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	all.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(all)
+	var stop := Look.chunky(s.t("voiceStop"), Color.WHITE, Look.OUTLINE, 16, 4, 14)
+	stop.name = "VoiceStop"
+	stop.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stop.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stop.pressed.connect(func():
+		_check_queue.clear()
+		_check_player.stop())
+	top.add_child(stop)
+	rows.append(top)
+	var everyone: Array = []
+	for who in CHECK_HEROES:
+		everyone.append([who, s.t(CHECK_HEROES[who])])
+	for who in CHECK_STREET:
+		everyone.append([who, s.t("vw_" + who)])
+	var firsts: Array = []
+	for pair in everyone:
+		var who := str(pair[0])
+		var lines := Voice.lines_of(who)
+		if lines.is_empty():
+			continue
+		firsts.append(lines[0])
+		var panel := _card(Color.WHITE, 12)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		panel.add_child(row)
+		if CHECK_HEROES.has(who):
+			row.add_child(_face_tile(who, 44))
+		else:
+			row.add_child(_icon_tile("voice", Look.SKY, Color.WHITE, 44))
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_constant_override("separation", 0)
+		row.add_child(text)
+		text.add_child(Look.label("%s · %s" % [str(pair[1]), s.t("voiceLines", {"n": lines.size()})], 16, true))
+		var said := Look.label("", 13, false, Look.MUTED)
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.add_child(said)
+		var play := Look.chunky(s.t("voicePlay"), Look.PARROT, Color.WHITE, 15, 3, 12)
+		play.name = "VoicePlay_" + who
+		play.autowrap_mode = TextServer.AUTOWRAP_OFF
+		play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		play.pressed.connect(func():
+			var k := int(_check_at.get(who, 0)) % lines.size()
+			_check_at[who] = k + 1
+			said.text = "“%s” (%s/%s)" % [str(lines[k].text), s.num(str(k + 1)), s.num(str(lines.size()))]
+			_check_queue.clear()
+			_check_play(str(lines[k].id)))
+		row.add_child(play)
+		rows.append(panel)
+	all.pressed.connect(func():
+		_check_queue = firsts.map(func(x): return str(x.id))
+		_check_player.stop()
+		_check_next())
+	_overlay(s.t("voiceCheckTitle"), rows, _close_voice_check)
+
+
+func _check_play(id: String) -> void:
+	_check_player.stop()
+	_check_player.stream = load(Voice.path_of(id))
+	_check_player.play()
+
+
+func _check_next() -> void:
+	if not _check_queue.is_empty():
+		_check_play(str(_check_queue.pop_front()))
+
+
+## A character's own small picture (head and shoulders, filling the tile)
+## on their colour.
+func _face_tile(who: String, px := 44) -> Control:
+	var colours := {"rahim": "C2185B", "monir": "2E9E6B", "babu": "2D8BD6", "julekha": "E2432A", "ratul": "F26B1D",
+			"kashem": "A0722F", "haripada": "1F6E8C"}
+	var tile := PanelContainer.new()
+	var st := Look.card(Color(str(colours.get(who, "2D8BD6"))), 12, 3)
+	st.content_margin_left = 0
+	st.content_margin_right = 0
+	st.content_margin_top = 0
+	st.content_margin_bottom = 0
+	tile.add_theme_stylebox_override("panel", st)
+	tile.custom_minimum_size = Vector2(px, px)
+	tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tile.clip_contents = true
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var face := TextureRect.new()
+	face.texture = Look.icon_texture(who, px)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(face)
+	return tile
 
 
 func _set_hands(value: bool) -> void:
@@ -3768,9 +3929,13 @@ func _album_tile(c: Dictionary, set_info: Dictionary) -> Control:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 4)
 	panel.add_child(col)
-	var icon := Look.icon(str(set_info.icon) if have else "lock", 34, Color.WHITE if have else Look.MUTED)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(icon)
+	var pic: Control = CardArt.picture(str(c.id), Vector2(0, 74)) if have else null
+	if pic != null:
+		col.add_child(pic)
+	else:
+		var icon := Look.icon(str(set_info.icon) if have else "lock", 34, Color.WHITE if have else Look.MUTED)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(icon)
 	var name := Look.label(str(c.name.get(s.lang, c.name.en)) if have else "?", 14, true, Color.WHITE if have else Look.MUTED)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -3859,6 +4024,10 @@ func _season_page(page: VBoxContainer) -> void:
 		var num := Look.label(s.num(str(t)), 20, true, Look.SKY_DARK if t <= open else Look.MUTED)
 		num.custom_minimum_size = Vector2(36, 0)
 		row.add_child(num)
+		var pic := _prize_picture(Season.tiers()[t - 1])
+		if t > open:
+			pic.modulate = Color(1, 1, 1, 0.55)
+		row.add_child(pic)
 		var what := Look.label(_prize_text(Season.tiers()[t - 1]), 15, true, Look.OUTLINE if t <= open else Look.MUTED)
 		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -3874,6 +4043,49 @@ func _season_page(page: VBoxContainer) -> void:
 		else:
 			row.add_child(Look.icon("lock", 24, Look.MUTED))
 		page.add_child(panel)
+
+
+## A prize, small: the rickshaw plate's own picture, the character in the
+## outfit's colours, a card, a photo frame, or stars.
+func _prize_picture(prize: Dictionary, px := 52) -> Control:
+	if prize.has("look"):
+		var who := str(prize.look[0])
+		var l := Goods.look(who, str(prize.look[1]))
+		if l.has("picture") and ResourceLoader.exists("res://textures/ui/%s.png" % str(l.picture)):
+			return _icon_tile(str(l.picture), Look.CREAM, Color.WHITE, px)
+		var tile := PanelContainer.new()
+		var st := Look.card(Color(str(l.get("shirt", "F4F1E8"))), 14, 3)
+		st.content_margin_left = 0
+		st.content_margin_right = 0
+		st.content_margin_top = 0
+		st.content_margin_bottom = 0
+		tile.add_theme_stylebox_override("panel", st)
+		tile.custom_minimum_size = Vector2(px, px)
+		tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tile.clip_contents = true
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var holder := Control.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lower := ColorRect.new()
+		lower.color = Color(str(l.get("lower", l.get("shirt", "F4F1E8"))))
+		lower.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		lower.offset_top = -px * 0.36
+		lower.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(lower)
+		var face := TextureRect.new()
+		face.texture = Look.icon_texture(str(CAST_FACE.get(who, "rahim")), px)
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.set_anchors_preset(Control.PRESET_FULL_RECT)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(face)
+		tile.add_child(holder)
+		return tile
+	if prize.has("frame"):
+		return _icon_tile("bunting", Look.MAGENTA, Color.WHITE, px)
+	if prize.has("card"):
+		return _icon_tile("plate_tiger", Look.SKY, Color.WHITE, px)
+	return _icon_tile("star", Look.YELLOW, Look.OUTLINE, px)
 
 
 func _prize_text(prize: Dictionary) -> String:
