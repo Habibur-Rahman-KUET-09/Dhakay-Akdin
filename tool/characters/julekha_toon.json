@@ -73,7 +73,7 @@
       "keep": 0.2
     }
   },
-  "max_texture": 2048,
+  "max_texture": 512,
   "roughness": 0.62,
   "skin_tone": [
     0.62,
@@ -145,8 +145,8 @@
       "colour": "2B4C7E"
     },
     "texture": {
-      "body": 2048,
-      "cloth": 1024
+      "body": 512,
+      "cloth": 512
     },
     "hair_cap": {
       "brow": 0.035,
@@ -156,7 +156,7 @@
     "ai_mesh": "julekha_toon.ai.glb",
     "ai_source": "made/julekha_toon.hunyuan3d-2mv.0.glb",
     "ai": {
-      "faces": 45000,
+      "faces": 6000,
       "bake_normals": true
     },
     "view_power": 6.0,
