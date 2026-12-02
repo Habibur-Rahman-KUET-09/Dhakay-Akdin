@@ -133,6 +133,8 @@ var _frames_logged := 0
 ## The traffic policeman who stops a wrong-way rickshaw, and his whistle.
 var _police: Node3D
 var _police_left := 0.0
+## How long the rickshaw has stood still for no clear reason (_still_hint).
+var _still_for := 0.0
 var _whistle: AudioStreamPlayer
 ## Coins for a fare paid.
 var _coin: AudioStreamPlayer
@@ -724,6 +726,7 @@ func _process(dt: float) -> void:
 	_chat_tick(dt)
 	_move_friend_riders(dt)
 	_stop_hint()
+	_still_hint(dt)
 	_tired_nag(dt)
 	_follow(dt)
 	_honk(dt)
@@ -917,6 +920,9 @@ func _handle(events: Array) -> void:
 		_voice.say("hail_" + str(w.get("type", "normal")), true)
 	if events.has(Day.OFFER_GONE):
 		hud.hide_offer()
+	if events.has(Day.DELIVERED) and shift.follow_route:
+		# Dropped off: rolls on towards the next one by itself.
+		shift.cruise = true
 	if events.has(Day.DELIVERED):
 		_coin.play()
 		var t: Dictionary = shift.last_trip
@@ -1908,6 +1914,9 @@ func _on_refuse() -> void:
 
 func _boarded() -> void:
 	hud.hide_offer()
+	# On the way at once (easy driving): no tap needed to set off again.
+	if shift.follow_route:
+		shift.cruise = true
 	# The very first passenger of the very first day: a newcomer to Dhaka.
 	if mode == "rickshaw" and int(progress.data.rickshaw.get("days", 0)) == 0 and shift.trips == 0 and not _first_told:
 		_first_told = true
@@ -2263,6 +2272,25 @@ func _stop_hint() -> void:
 			_stop_hinted[w.at] = true
 			_say(strings.t("stopForPassenger"), Look.MAGENTA, 3.0)
 			return
+
+
+## Standing still for a while, the player should know why, or the game
+## looks stuck: in a jam, that it goes on by itself when the road clears;
+## with nothing holding it, to touch the pedal.
+func _still_hint(dt: float) -> void:
+	var busy := _activity != null or not shift.offer_for.is_empty() or shift.stuck or shift.held > 0.0 \
+		or not shift.driver.moving
+	if busy or shift.speed_now > 0.15:
+		_still_for = 0.0
+		return
+	_still_for += dt
+	if _still_for < 2.5 or _notice != "":
+		return
+	_still_for = -6.0
+	if (shift.pedal or shift.cruise) and shift.room < 0.3:
+		_say(strings.t("jamWait"), Look.SKY, 3.0)
+	elif not shift.pedal and not shift.cruise:
+		_say(strings.t("touchPedal"), Look.MAGENTA, 3.0)
 
 
 ## Tired: a reminder now and then to stop for tea, until he does.

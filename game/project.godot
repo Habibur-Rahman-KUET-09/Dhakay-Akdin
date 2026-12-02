@@ -47,9 +47,11 @@ pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
-; Text server (ICU) data, ~4 MB. Left out once to save space; put back while
-; a crash on phones is looked into.
-locale/include_text_server_data=true
+; Text server (ICU) data, ~4 MB (2.8 in the APK): line-break rules and
+; dictionaries for Thai, Khmer, Chinese and the like. Bangla and English
+; break at spaces, which the text server does without it. (It was put back
+; once while a crash was hunted; the crash was the looped hum, v0.2.19.)
+locale/include_text_server_data=false
 
 [rendering]
 

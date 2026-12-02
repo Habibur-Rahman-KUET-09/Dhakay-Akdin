@@ -95,6 +95,10 @@ var _page := "hub"
 var _sheet := ""
 var _shop_who := ""
 var _settings_open := false
+## The settings' thanks (credits) shown.
+var _credits_open := false
+## How far each overlay (by its title) was scrolled.
+var _overlay_scroll := {}
 ## The voice check (from the settings): every speaker's lines to hear.
 var _voice_check_open := false
 ## The first-day guide's step (0..GUIDE_STEPS-1), or -1 when not shown.
@@ -130,6 +134,9 @@ var _rank_paid := {}
 var _salami := {}
 ## The story open over the home page (an index in _stories()), or -1.
 var _story_at := -1
+## The story to come back to from a page or sheet opened from it (-1: none).
+var _story_back := -1
+var _story_back_page := ""
 var _swipe_from := Vector2.ZERO
 var _show: Node
 ## Reading aloud: on (kept from the setting), and a finger held down
@@ -236,11 +243,19 @@ func show_page(page: String) -> void:
 	if _page == "board" and page != "board":
 		_board_news = []
 		_league_state = ""
+	# A story's button that leads to a page (the pass's "open"): the page
+	# comes up instead of the story, not under it, and going back from that
+	# page comes back to the story, where the others still are.
+	if _story_at >= 0 and page != "hub":
+		_story_back = _story_at
+		_story_back_page = page
+		_story_at = -1
+	elif _story_back >= 0:
+		if page == "hub" and _page == _story_back_page:
+			_story_at = _story_back
+		_story_back = -1
 	_page = page
 	_sheet = ""
-	# A story's button that leads to a page (the pass's "open"): the page
-	# comes up instead of the story, not under it.
-	_story_at = -1
 	_build()
 	if page == "friends":
 		_refresh_friends()
@@ -251,12 +266,18 @@ func show_page(page: String) -> void:
 func open_sheet(who: String) -> void:
 	_tab = who
 	_sheet = who
+	if _story_at >= 0:
+		_story_back = _story_at
+		_story_back_page = "sheet"
 	_story_at = -1
 	_build()
 
 
 func _close_sheet() -> void:
 	_sheet = ""
+	if _story_back >= 0 and _story_back_page == "sheet":
+		_story_at = _story_back
+	_story_back = -1
 	_build()
 
 
@@ -286,9 +307,24 @@ func _title_page() -> void:
 	var kicker_row := CenterContainer.new()
 	kicker_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	kicker_row.offset_top = 22
-	kicker_row.offset_bottom = 60
+	kicker_row.offset_bottom = 70
 	art_box.add_child(kicker_row)
-	kicker_row.add_child(Look.pill("", s.t("titleKicker"), Look.OUTLINE, Look.CREAM, 17))
+	# The seven, small, in a row: whose days these are.
+	var strip := PanelContainer.new()
+	var st := Look.card(Look.OUTLINE, 24, 0)
+	st.content_margin_left = 10
+	st.content_margin_right = 10
+	st.content_margin_top = 6
+	st.content_margin_bottom = 6
+	strip.add_theme_stylebox_override("panel", st)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var faces := HBoxContainer.new()
+	faces.add_theme_constant_override("separation", 6)
+	faces.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(faces)
+	for who in CHECK_HEROES:
+		faces.add_child(_face_tile(who, 38))
+	kicker_row.add_child(strip)
 
 	var low := MarginContainer.new()
 	for side in ["left", "right"]:
@@ -398,20 +434,155 @@ func _top_bar() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	panel.add_child(row)
-	row.add_child(_level_badge())
+	row.add_child(_tappable(_level_badge(), "level"))
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 6)
 	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats.alignment = BoxContainer.ALIGNMENT_BEGIN
 	row.add_child(stats)
-	stats.add_child(_stat("coin", str(int(progress.data.taka))))
-	stats.add_child(_stat("star", str(int(progress.data.tara))))
-	stats.add_child(_stat("flame", str(int(progress.data.streak.count))))
+	stats.add_child(_tappable(_stat("coin", str(int(progress.data.taka))), "taka"))
+	stats.add_child(_tappable(_stat("star", str(int(progress.data.tara))), "tara"))
+	stats.add_child(_tappable(_stat("flame", str(int(progress.data.streak.count))), "streak"))
 	var gear := _square_button("gear", s.t("settings"))
 	gear.name = "Settings"
 	gear.pressed.connect(_open_settings)
 	row.add_child(gear)
 	return panel
+
+
+## `c` with a see-through button over it that opens what it counts.
+func _tappable(c: Control, what: String) -> Control:
+	var wrap := MarginContainer.new()
+	wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	wrap.add_child(c)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tap := Button.new()
+	tap.name = "Info_" + what
+	tap.flat = true
+	for state in ["normal", "hover", "pressed", "focus"]:
+		tap.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	tap.pressed.connect(func():
+		Juice.tap()
+		_info(what))
+	wrap.add_child(tap)
+	return wrap
+
+
+## What a number on the top bar means, and where it goes from here.
+func _info(what: String) -> void:
+	var rows := []
+	match what:
+		"level":
+			var lv := progress.level()
+			var need := progress.to_next(lv)
+			rows.append(_info_head("star", s.t("infoLevel", {"n": lv}), Look.PARROT))
+			rows.append(Look.bar(progress.xp(), need, Look.PARROT, 18))
+			rows.append(_info_line(s.t("infoLevelNext", {"xp": maxi(0, need - progress.xp()), "n": lv + 1})))
+			rows.append(_info_line(s.t("infoLevelHow")))
+			rows.append(Look.label(s.t("infoLevelOpens"), 16, true))
+			var opens := [["tea", "tea_stall"], ["bus", "bus"], ["fuchka", "fuchka"], ["delivery", "delivery"], ["hawker", "hawker"], ["boat", "boat"]]
+			for pair in opens:
+				var who := str(pair[0])
+				var at := int(b.n("unlocks." + str(pair[1])))
+				var open := progress.unlocked(str(pair[1]))
+				var row := HBoxContainer.new()
+				row.add_theme_constant_override("separation", 10)
+				row.add_child(_face_tile(str(CAST_FACE[who]), 40))
+				var l := Look.label(s.t(_name_key(who)), 16, true, Look.OUTLINE if open else Look.MUTED)
+				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				row.add_child(l)
+				row.add_child(Look.icon("check" if open else "lock", 24, Look.PARROT if open else Look.MUTED))
+				var at_l := Look.label(s.t("infoAtLevel", {"n": at}), 14, false, Look.MUTED)
+				at_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+				at_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				row.add_child(at_l)
+				rows.append(row)
+		"taka":
+			rows.append(_info_head("coin", s.t("infoTaka", {"n": int(progress.data.taka)}), Look.YELLOW))
+			rows.append(_info_line(s.t("infoTakaWhat")))
+			rows.append(_info_pair(s.t("schoolTitle"), "%d / %d" % [int(progress.data.rickshaw.school), progress.school_goal()]))
+			rows.append(_info_pair(s.t("fundTitle"), s.t("takaN", {"n": int(progress.data.fund)})))
+			var days: Array = progress.data.get("history", [])
+			if not days.is_empty():
+				rows.append(Look.label(s.t("infoLastDays"), 16, true))
+				for h in days.slice(0, 5):
+					rows.append(_info_pair(s.t("infoDayN", {"n": int(h.get("day", 0)), "who": s.t(_name_key(str(h.get("who", "rickshaw"))))}), s.t("takaN", {"n": int(h.get("earned", 0))})))
+			rows.append(_info_go(s.t("nav_shop"), "shop"))
+		"tara":
+			rows.append(_info_head("star", s.t("infoTara", {"n": int(progress.data.tara)}), Look.YELLOW))
+			rows.append(Look.label(s.t("infoTaraGet"), 16, true))
+			for k in ["infoTaraGet1", "infoTaraGet2", "infoTaraGet3", "infoTaraGet4"]:
+				rows.append(_info_line("• " + s.t(k)))
+			rows.append(Look.label(s.t("infoTaraUse"), 16, true))
+			rows.append(_info_line(s.t("infoTaraUseLine", {"n": int(b.n("unlocks.early_unlock_tara"))})))
+			rows.append(_info_go(s.t("nav_shop"), "shop"))
+		"streak":
+			var st: Dictionary = progress.data.streak
+			rows.append(_info_head("flame", s.t("infoStreak", {"n": int(st.count)}), Look.VERMILION))
+			rows.append(_info_line(s.t("infoStreakBest", {"n": int(st.get("best", 0))})))
+			rows.append(_info_line(s.t("infoStreakHow")))
+			# The week's ladder: what each day in a row pays.
+			var ladder := HBoxContainer.new()
+			ladder.add_theme_constant_override("separation", 4)
+			var rewards: Array = b.at("tara.streak")
+			var step := int(st.count) % (rewards.size() + 1)
+			for k in rewards.size() + 1:
+				var cell := VBoxContainer.new()
+				cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				cell.add_theme_constant_override("separation", 2)
+				var done := k < step or (step == 0 and int(st.count) > 0)
+				var tile := _icon_tile("flame" if k < rewards.size() else "star", Look.VERMILION if done else Color("ECE6DA"), Color.WHITE if done else Look.MUTED, 38)
+				tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				cell.add_child(tile)
+				var t := Look.label("+" + s.num(str(int(rewards[k]))) if k < rewards.size() else s.t("infoHood"), 12, true, Look.OUTLINE)
+				t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				t.autowrap_mode = TextServer.AUTOWRAP_OFF
+				cell.add_child(t)
+				ladder.add_child(cell)
+			rows.append(ladder)
+			var tm := progress.tomorrow()
+			rows.append(_info_line(s.t("tmrStreak", {"n": int(tm.streak), "pays": s.t("tmrHood") if str(tm.gift) != "" else s.t("plusStars", {"n": int(tm.stars)})})))
+	_overlay(s.t("info_" + what), rows)
+
+
+func _info_head(icon_name: String, text: String, fill: Color) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(_icon_tile(icon_name, fill, Look.OUTLINE, 52))
+	var l := Look.label(text, 22, true)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	return row
+
+
+func _info_line(text: String) -> Label:
+	var l := Look.label(text, 15, false, Look.OUTLINE)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+func _info_pair(left: String, right: String) -> Control:
+	var row := HBoxContainer.new()
+	var a := Look.label(left, 15, false)
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(a)
+	var v := Look.label(right, 15, true)
+	v.autowrap_mode = TextServer.AUTOWRAP_OFF
+	row.add_child(v)
+	return row
+
+
+func _info_go(text: String, page: String) -> Control:
+	var go := Look.chunky(text, Look.YELLOW, Look.OUTLINE, 17, 4, 14)
+	go.custom_minimum_size = Vector2(0, 54)
+	go.pressed.connect(func():
+		for c in get_children():
+			if c is ColorRect and c.get_child_count() > 0 and c.get_child(0) is PanelContainer:
+				c.queue_free()
+		show_page(page))
+	return go
 
 
 func _stat(icon_name: String, text: String) -> Control:
@@ -576,7 +747,7 @@ func _stories() -> Array:
 			return cards})
 	if Unlocks.is_open(progress.data, "pass"):
 		var due := Season.waiting(progress.data, date)
-		list.append({"id": "pass", "icon": "star", "label": s.t("stPass"), "token": "%s %d %d" % [Season.id_of(date), Season.open_tiers(progress.data, date), due],
+		list.append({"id": "pass", "icon": "star", "label": s.t("stPass"), "token": "%s %d" % [Season.id_of(date), Season.open_tiers(progress.data, date)],
 			"badge": due, "make": func() -> Array: return [_pass_card()]})
 	if Unlocks.is_open(progress.data, "cards"):
 		list.append({"id": "cards", "icon": "plate_tiger", "label": s.t("stCards"), "token": str(Cards.of(progress.data).size()), "make": func() -> Array: return [_album_card()]})
@@ -598,7 +769,7 @@ func _stories() -> Array:
 
 func _story_fresh(item: Dictionary) -> bool:
 	var seen: Dictionary = progress.data.get("seen_stories", {})
-	return str(seen.get(item.id, "")) != str(item.token) or int(item.get("badge", 0)) > 0
+	return str(seen.get(item.id, "")) != str(item.token)
 
 
 func _story_seen(item: Dictionary) -> void:
@@ -2220,7 +2391,17 @@ func _people_page(page: VBoxContainer) -> void:
 			face = "frown"
 			fill = Color("FDE2DC")
 			mood = s.t("mood_bad")
-		row.add_child(_icon_tile(face, fill, Look.OUTLINE, 44))
+		# Their picture, with how they feel as a small face on its corner.
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(62, 62)
+		holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pic := _person_tile(str(p.get("face", "")), fill, 56, not met)
+		holder.add_child(pic)
+		var badge := _icon_tile(face, fill, Look.OUTLINE, 26)
+		badge.position = Vector2(38, 38)
+		holder.add_child(badge)
+		row.add_child(holder)
 		var text := VBoxContainer.new()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("separation", -2)
@@ -2232,6 +2413,8 @@ func _people_page(page: VBoxContainer) -> void:
 		var open := Button.new()
 		open.name = "Neighbour_" + str(p.id)
 		open.flat = true
+		# A finger dragging over the cards scrolls the page.
+		open.mouse_filter = Control.MOUSE_FILTER_PASS
 		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 			open.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		open.pressed.connect(_neighbour_page.bind(str(p.id)))
@@ -2929,67 +3112,213 @@ func _leader_card() -> Control:
 
 func _board_page(page: VBoxContainer) -> void:
 	page.add_child(_page_title(s.t("lbTitle")))
-	page.add_child(_ranked_card())
 	if not cloud.enabled():
+		page.add_child(_ranked_card())
 		page.add_child(Look.label(s.t("friendsOff"), 15, false, Look.MUTED))
 		return
 	for news in _board_news:
 		var news_card := _card(Look.YELLOW, 16)
 		news_card.add_child(Look.label(str(news), 15, true))
 		page.add_child(news_card)
-	page.add_child(_league_card())
-	page.add_child(_school_card())
-	# The name shown in the lists.
-	var name_row := HBoxContainer.new()
-	name_row.add_theme_constant_override("separation", 8)
-	var my_name := str(Friends.of(progress.data).name)
-	var who_am_i := Look.label(s.t("lbYourName", {"name": my_name}) if my_name != "" else s.t("lbNameHint"), 14, true, Look.OUTLINE if my_name != "" else Look.MAGENTA)
-	who_am_i.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who_am_i.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	name_row.add_child(who_am_i)
-	var rename := Look.chunky(s.t("friendsRename") if my_name != "" else s.t("lbSetName"), Color.WHITE, Look.OUTLINE, 14, 3, 14)
-	rename.name = "BoardName"
-	rename.autowrap_mode = TextServer.AUTOWRAP_OFF
-	rename.pressed.connect(_rename_form)
-	name_row.add_child(rename)
-	page.add_child(name_row)
-	page.add_child(_board_chips(Leaderboard.PERIODS, _lb_period, "lbPeriod_", "BoardPeriod_", true))
-	page.add_child(_board_chips(Leaderboard.WHO, _lb_who, "lbWho_", "BoardWho_", false))
+	page.add_child(_board_me())
+	# Which list: the time (tabs), then whose days (faces).
+	page.add_child(_board_tabs())
+	page.add_child(_board_faces())
 	if _lb_period == "ever":
 		page.add_child(Look.label(s.t("lbNoPrize"), 13, false, Look.MUTED))
 	else:
 		page.add_child(Look.label(s.t("lbPrizes", {"a": Leaderboard.prize(b, _lb_period, 1), "b": Leaderboard.prize(b, _lb_period, 2), "c": Leaderboard.prize(b, _lb_period, 3)}), 13, true, Look.PARROT_DARK))
-	var panel := _card(Color.WHITE, 18)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	panel.add_child(box)
 	if _lb_state != "ok":
-		box.add_child(Look.label(s.t("lbLoading") if _lb_state == "loading" else s.t("lbEmpty"), 15, false, Look.MUTED))
-	for i in _lb_rows.size():
+		var wait := _card(Color.WHITE, 18)
+		wait.add_child(Look.label(s.t("lbLoading") if _lb_state == "loading" else s.t("lbEmpty"), 15, false, Look.MUTED))
+		page.add_child(wait)
+	else:
+		page.add_child(_podium())
+		if _lb_rows.size() > 3:
+			var panel := _card(Color.WHITE, 18)
+			var box := VBoxContainer.new()
+			box.add_theme_constant_override("separation", 6)
+			panel.add_child(box)
+			for i in range(3, _lb_rows.size()):
+				if i > 3:
+					box.add_child(_dash())
+				box.add_child(_board_row(i))
+			page.add_child(panel)
+	page.add_child(_caption(s.t("lbMore")))
+	page.add_child(_ranked_card())
+	page.add_child(_league_card())
+	page.add_child(_school_card())
+	page.add_child(Look.label(s.t("lbHelp"), 13, false, Look.MUTED))
+
+
+## On top: me in this list, my rank big, my name and how to change it.
+func _board_me() -> Control:
+	var panel := _card(Color("1C3E7B"), 20)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	panel.add_child(row)
+	var mine := Leaderboard.mine(progress.data, _lb_period, _lb_who, progress.date())
+	var rank := Look.title("#" + s.num(str(_lb_rank)) if _lb_rank > 0 else "–", 44, Look.YELLOW, false)
+	rank.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rank.custom_minimum_size = Vector2(84, 0)
+	rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(rank)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 2)
+	row.add_child(col)
+	var my_name := str(Friends.of(progress.data).name)
+	col.add_child(Look.label(my_name if my_name != "" else s.t("lbNameHint"), 18, true, Color.WHITE if my_name != "" else Look.YELLOW))
+	col.add_child(Look.label(s.t("takaN", {"n": mine}) if mine > 0 else s.t("lbYouNone"), 15, true, Color("CFE0FF")))
+	var rename := Look.chunky(s.t("friendsRename") if my_name != "" else s.t("lbSetName"), Color.WHITE, Look.OUTLINE, 13, 3, 12)
+	rename.name = "BoardName"
+	rename.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rename.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rename.pressed.connect(_rename_form)
+	col.add_child(rename)
+	return panel
+
+
+## Today, this week, this month, ever: one row of tabs.
+func _board_tabs() -> Control:
+	var bar := PanelContainer.new()
+	var st := Look.card(Color("E9E1D2"), 18, 0)
+	st.content_margin_left = 4
+	st.content_margin_right = 4
+	st.content_margin_top = 4
+	st.content_margin_bottom = 4
+	bar.add_theme_stylebox_override("panel", st)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	bar.add_child(row)
+	for id in Leaderboard.PERIODS:
+		var on: bool = id == _lb_period
+		var tab := Button.new()
+		tab.name = "BoardPeriod_" + str(id)
+		tab.text = s.t("lbPeriod_" + str(id))
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size = Vector2(0, 42)
+		tab.add_theme_font_override("font", Look.font(Look.BOLD))
+		tab.add_theme_font_size_override("font_size", Look.px(14))
+		for state in ["normal", "hover", "pressed", "focus"]:
+			var sb := Look.card(Color.WHITE if on else Color(0, 0, 0, 0), 14, 2 if on else 0)
+			sb.content_margin_top = 4
+			sb.content_margin_bottom = 4
+			tab.add_theme_stylebox_override(state, sb)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			tab.add_theme_color_override(c, Look.OUTLINE if on else Look.MUTED)
+		tab.pressed.connect(_pick_board.bind(str(id), true))
+		row.add_child(tab)
+	return bar
+
+
+## Everyone, or one of the seven: a row of faces (the picked one ringed).
+func _board_faces() -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll.custom_minimum_size = Vector2(0, 86)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	scroll.add_child(row)
+	for id in Leaderboard.WHO:
+		var on: bool = id == _lb_who
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 2)
+		col.mouse_filter = Control.MOUSE_FILTER_PASS
+		var tile: Control
+		if id == "all":
+			tile = _icon_tile("people", Look.SKY_DARK if on else Color.WHITE, Color.WHITE if on else Look.OUTLINE, 52)
+		else:
+			tile = _face_tile(str(CAST_FACE[id]), 52)
+		tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if not on:
+			tile.modulate = Color(1, 1, 1, 0.55)
+		col.add_child(tile)
+		var l := Look.label(s.t("lbWho_" + str(id)), 11, on, Look.OUTLINE if on else Look.MUTED)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		col.add_child(l)
+		var wrap := MarginContainer.new()
+		wrap.add_child(col)
+		var tap := Button.new()
+		tap.name = "BoardWho_" + str(id)
+		tap.flat = true
+		tap.mouse_filter = Control.MOUSE_FILTER_PASS
+		for state in ["normal", "hover", "pressed", "focus"]:
+			tap.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		tap.pressed.connect(_pick_board.bind(str(id), false))
+		wrap.add_child(tap)
+		row.add_child(wrap)
+	return scroll
+
+
+## The first three on steps: second, first (tallest), third.
+func _podium() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in [1, 0, 2]:
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.alignment = BoxContainer.ALIGNMENT_END
+		col.add_theme_constant_override("separation", 4)
+		row.add_child(col)
+		if i >= _lb_rows.size():
+			continue
 		var r: Dictionary = _lb_rows[i]
 		var me: bool = r.uid == cloud.uid
-		if i > 0:
-			box.add_child(_dash())
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		var rank := Look.title(str(i + 1), 26, [Look.YELLOW, Look.MUTED, Look.VERMILION][i] if i < 3 else Look.OUTLINE, false)
-		rank.custom_minimum_size = Vector2(36, 0)
-		rank.autowrap_mode = TextServer.AUTOWRAP_OFF
-		row.add_child(rank)
-		var who := Look.label((s.t("friendsYou") + " · " if me else "") + Leaderboard.shown_name(str(r.name), str(r.uid), s.t("lbAnon")), 16, true, Look.MAGENTA if me else Look.OUTLINE)
-		who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(who)
-		var money := Look.label(s.t("takaN", {"n": int(r.value)}), 15, true)
+		var medal := _icon_tile("star", [Look.YELLOW, Color("C9CED6"), Color("D98C4A")][i], Look.OUTLINE, 44 if i == 0 else 36)
+		medal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(medal)
+		var who := Look.label((s.t("friendsYou") + " · " if me else "") + Leaderboard.shown_name(str(r.name), str(r.uid), s.t("lbAnon")), 14, true, Look.MAGENTA if me else Look.OUTLINE)
+		who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(who)
+		var money := Look.label(s.t("takaN", {"n": int(r.value)}), 13, true, Look.MUTED)
+		money.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		money.autowrap_mode = TextServer.AUTOWRAP_OFF
-		row.add_child(money)
-		box.add_child(row)
-	page.add_child(panel)
-	var mine := Leaderboard.mine(progress.data, _lb_period, _lb_who, progress.date())
-	var you := s.t("lbYouNone")
-	if mine > 0:
-		you = s.t("lbYou", {"rank": _lb_rank, "n": mine}) if _lb_rank > 0 else s.t("lbYouNoRank", {"n": mine})
-	page.add_child(Look.label(you, 15, true, Look.MAGENTA))
-	page.add_child(Look.label(s.t("lbHelp"), 13, false, Look.MUTED))
+		col.add_child(money)
+		var step := PanelContainer.new()
+		step.add_theme_stylebox_override("panel", Look.card([Color("F6C343"), Color("DDE2E8"), Color("EFC29A")][i], 12, 3))
+		step.custom_minimum_size = Vector2(0, [96, 70, 54][i])
+		var n := Look.title(s.num(str(i + 1)), 34, Look.OUTLINE, false)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		step.add_child(n)
+		col.add_child(step)
+	return row
+
+
+## One place in the list below the steps; mine marked.
+func _board_row(i: int) -> Control:
+	var r: Dictionary = _lb_rows[i]
+	var me: bool = r.uid == cloud.uid
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var rank := PanelContainer.new()
+	var rs := Look.card(Look.MAGENTA if me else Color("EFE8DC"), 18, 2)
+	rs.content_margin_left = 0
+	rs.content_margin_right = 0
+	rs.content_margin_top = 0
+	rs.content_margin_bottom = 0
+	rank.add_theme_stylebox_override("panel", rs)
+	rank.custom_minimum_size = Vector2(36, 36)
+	rank.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var num := Look.label(s.num(str(i + 1)), 15, true, Color.WHITE if me else Look.OUTLINE)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	num.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rank.add_child(num)
+	row.add_child(rank)
+	var who := Look.label((s.t("friendsYou") + " · " if me else "") + Leaderboard.shown_name(str(r.name), str(r.uid), s.t("lbAnon")), 16, true, Look.MAGENTA if me else Look.OUTLINE)
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(who)
+	var money := Look.label(s.t("takaN", {"n": int(r.value)}), 15, true)
+	money.autowrap_mode = TextServer.AUTOWRAP_OFF
+	money.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(money)
+	return row
 
 
 ## The area league this week: each side's average, my trips, last
@@ -3037,24 +3366,6 @@ func _load_league() -> void:
 		_build()
 
 
-## A row of choices for the lists (periods, or characters).
-func _board_chips(ids: Array, picked: String, key: String, prefix: String, is_period: bool) -> Control:
-	var grid := GridContainer.new()
-	# Five characters do not fit in a row: three and two.
-	grid.columns = ids.size() if ids.size() <= 4 else 3
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	for id in ids:
-		var on: bool = id == picked
-		var chip := Look.chunky(s.t(key + str(id)), Look.SKY_DARK if on else Color.WHITE, Color.WHITE if on else Look.OUTLINE, 13, 3, 12)
-		chip.name = prefix + str(id)
-		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chip.custom_minimum_size = Vector2(0, 44)
-		chip.pressed.connect(_pick_board.bind(str(id), is_period))
-		grid.add_child(chip)
-	return grid
-
-
 func _pick_board(id: String, is_period: bool) -> void:
 	if is_period:
 		_lb_period = id
@@ -3098,8 +3409,18 @@ func _neighbour_page(id: String) -> void:
 	if p.is_empty():
 		return
 	var rows := []
-	rows.append(Look.label(p.role[s.lang], 16, true, Look.MUTED))
 	var met: bool = progress.data.npcs.has(id)
+	# Their picture, big.
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	top.add_child(_person_tile(str(p.get("face", "")), Color("E6F4EC") if met else Look.SAND, 112, not met))
+	var who_box := VBoxContainer.new()
+	who_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	who_box.add_child(Look.label(p[s.lang], 22, true))
+	who_box.add_child(Look.label(p.role[s.lang], 16, true, Look.MUTED))
+	top.add_child(who_box)
+	rows.append(top)
 	var rel := progress.relation(id)
 	var feel := s.t("notMet") if not met else s.t("neighbourFeel", {"n": ("+" if rel > 0 else "") + str(rel)})
 	rows.append(Look.label(feel, 16, true, Look.PARROT_DARK if met and rel > 0 else (Color("B3261E") if met and rel < 0 else Look.OUTLINE)))
@@ -3267,6 +3588,9 @@ static func _let_scroll(node: Node) -> void:
 	for c in node.get_children():
 		if c is Control and not (c is BaseButton or c is LineEdit or c is ScrollContainer):
 			(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		# A see-through button over a whole card: taps open it, drags scroll.
+		elif c is Button and (c as Button).flat:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
 		_let_scroll(c)
 
 
@@ -3303,76 +3627,163 @@ func _open_settings() -> void:
 
 func _settings() -> void:
 	var rows := []
-	var codes := ["bn", "en"]
-	rows.append(_choice_row(s.t("languageLabel"), ["বাংলা", "English"], codes.find(s.lang), func(i): _set_language(codes[i]), "Language_", codes))
-	var levels := ["high", "low"]
-	rows.append(_choice_row(s.t("graphics"), [s.t("graphics_high"), s.t("graphics_low")], levels.find(Graphics.level()), func(i): _set_graphics(levels[i]), "Graphics_", levels))
-	rows.append(Look.label(s.t("graphicsHelp"), 13, false, Look.MUTED))
-	rows.append(_choice_row(s.t("music"), [s.t("musicOn"), s.t("musicOff")], 0 if Music.wanted() else 1, func(i): _set_music(i == 0), "Music_", ["on", "off"]))
-	rows.append(_choice_row(s.t("voices"), [s.t("musicOn"), s.t("musicOff")], 0 if Voice.wanted() else 1, func(i): _set_voices(i == 0), "Voices_", ["on", "off"]))
-	var check := Look.chunky(s.t("voiceCheck"), Look.SKY, Color.WHITE, 16, 4, 14)
-	check.name = "VoiceCheck"
-	check.pressed.connect(_open_voice_check)
-	rows.append(check)
-	# How loud each of the three is.
-	rows.append(Look.label(s.t("volumes"), 16, true))
+	# Playing.
+	var play := _settings_section("play", s.t("setSecPlay"))
+	play.add_child(_switch_row(s.t("easyDriving"), s.t("easyDrivingHelp"), Driving.easy(), func(on): _set_easy(on), "Easy"))
+	play.add_child(_switch_row(s.t("hands"), "", Activity.wanted(), func(on): _set_hands(on), "Hands"))
+	play.add_child(_switch_row(s.t("reminder"), s.t("reminderHelp"), Reminder.wanted(), func(on): _set_reminder(on), "Reminder"))
+	rows.append(play.get_parent().get_parent())
+	# Sound.
+	var sound := _settings_section("sound", s.t("setSecSound"))
+	sound.add_child(_switch_row(s.t("music").trim_suffix(":"), "", Music.wanted(), func(on): _set_music(on), "Music"))
+	sound.add_child(_switch_row(s.t("voices").trim_suffix(":"), "", Voice.wanted(), func(on): _set_voices(on), "Voices"))
 	for bus in Volumes.BUSES:
-		rows.append(_volume_row(bus))
-	rows.append(_choice_row(s.t("reminder"), [s.t("musicOn"), s.t("musicOff")], 0 if Reminder.wanted() else 1, func(i): _set_reminder(i == 0), "Reminder_", ["on", "off"]))
-	rows.append(Look.label(s.t("reminderHelp"), 13, false, Look.MUTED))
-	rows.append(_choice_row(s.t("hands"), [s.t("musicOn"), s.t("musicOff")], 0 if Activity.wanted() else 1, func(i): _set_hands(i == 0), "Hands_", ["on", "off"]))
-	rows.append(_choice_row(s.t("easyDriving"), [s.t("musicOn"), s.t("musicOff")], 0 if Driving.easy() else 1, func(i): _set_easy(i == 0), "Easy_", ["on", "off"]))
-	rows.append(Look.label(s.t("easyDrivingHelp"), 13, false, Look.MUTED))
-	rows.append(_choice_row(s.t("readAloud"), [s.t("musicOn"), s.t("musicOff")], 0 if ReadAloud.wanted() else 1, func(i): _set_read_aloud(i == 0), "ReadAloud_", ["on", "off"]))
-	rows.append(Look.label(s.t("readAloudHelp"), 13, false, Look.MUTED))
-	rows.append(_choice_row(s.t("setTaps"), [s.t("musicOn"), s.t("musicOff")], 0 if Prefs.taps() else 1, func(i): _set_pref("taps", i == 0), "Taps_", ["on", "off"]))
-	rows.append(_choice_row(s.t("setHand"), [s.t("handRight"), s.t("handLeft")], 1 if Prefs.left_hand() else 0, func(i): _set_pref("left_hand", i == 1), "Hand_", ["right", "left"]))
-	rows.append(_choice_row(s.t("setText"), [s.t("textNormal"), s.t("textBig"), s.t("textBigger")], Prefs.SCALES.find(Prefs.text_scale()), func(i): _set_pref("text_scale", Prefs.SCALES[i]), "Text_", ["1", "2", "3"]))
-	rows.append(_choice_row(s.t("setBanglish"), [s.t("musicOn"), s.t("musicOff")], 0 if Prefs.banglish() else 1, func(i): _set_pref("banglish", i == 0), "Banglish_", ["on", "off"]))
-	rows.append(Look.label(s.t("setBanglishHelp"), 13, false, Look.MUTED))
-	rows.append(_choice_row(s.t("setTheme"), [s.t("themeAuto"), s.t("themeDay"), s.t("themeNight")], Prefs.THEMES.find(Prefs.theme()), func(i): _set_pref("theme", Prefs.THEMES[i]), "Theme_", Prefs.THEMES))
+		sound.add_child(_volume_row(bus))
+	var check := Look.chunky(s.t("voiceCheck"), Look.SKY, Color.WHITE, 15, 4, 14)
+	check.name = "VoiceCheck"
+	check.custom_minimum_size = Vector2(0, 50)
+	check.pressed.connect(_open_voice_check)
+	sound.add_child(check)
+	rows.append(sound.get_parent().get_parent())
+	# Seeing and reading.
+	var look := _settings_section("look", s.t("setSecLook"))
+	var codes := ["bn", "en"]
+	look.add_child(_segment_row(s.t("languageLabel"), ["বাংলা", "English"], codes.find(s.lang), func(i): _set_language(codes[i]), "Language_", codes))
+	look.add_child(_switch_row(s.t("setBanglish"), s.t("setBanglishHelp"), Prefs.banglish(), func(on): _set_pref("banglish", on), "Banglish"))
+	look.add_child(_segment_row(s.t("setText"), [s.t("textNormal"), s.t("textBig"), s.t("textBigger")], Prefs.SCALES.find(Prefs.text_scale()), func(i): _set_pref("text_scale", Prefs.SCALES[i]), "Text_", ["1", "2", "3"]))
+	look.add_child(_segment_row(s.t("setTheme"), [s.t("themeAuto"), s.t("themeDay"), s.t("themeNight")], Prefs.THEMES.find(Prefs.theme()), func(i): _set_pref("theme", Prefs.THEMES[i]), "Theme_", Prefs.THEMES))
+	look.add_child(_segment_row(s.t("setHand"), [s.t("handRight"), s.t("handLeft")], 1 if Prefs.left_hand() else 0, func(i): _set_pref("left_hand", i == 1), "Hand_", ["right", "left"]))
+	var levels := ["high", "low"]
+	look.add_child(_segment_row(s.t("graphics"), [s.t("graphics_high"), s.t("graphics_low")], levels.find(Graphics.level()), func(i): _set_graphics(levels[i]), "Graphics_", levels))
+	look.add_child(_help(s.t("graphicsHelp")))
+	look.add_child(_switch_row(s.t("readAloud"), s.t("readAloudHelp"), ReadAloud.wanted(), func(on): _set_read_aloud(on), "ReadAloud"))
+	look.add_child(_switch_row(s.t("setTaps"), "", Prefs.taps(), func(on): _set_pref("taps", on), "Taps"))
+	rows.append(look.get_parent().get_parent())
+	# Online.
 	rows.append(_cloud_card())
-	# Who recorded the street sounds (their licences ask to be named).
-	var credits := Sfx.credits()
-	if not credits.is_empty():
-		rows.append(Look.label(s.t("soundCredits"), 14, true))
-		for line in credits:
-			rows.append(Look.label(line, 12, false, Look.MUTED))
-	# Who took the bus stops' photographs (CC BY-SA asks to be named).
-	var stops := StopView.sources()
-	if not stops.is_empty():
-		rows.append(Look.label(s.t("stopCredits"), 14, true))
-		for id in stops:
-			rows.append(Look.label("%s · %s · %s" % [s.t("stop_" + str(id)), str(stops[id].get("author", "")), str(stops[id].get("license", ""))], 12, false, Look.MUTED))
-	# And the album cards' photographs.
-	var card_sources := CardArt.sources()
-	if not card_sources.is_empty():
-		rows.append(Look.label(s.t("cardCredits"), 14, true))
-		for id in card_sources:
-			var c := Cards.card(str(id))
-			rows.append(Look.label("%s · %s · %s" % [str(c.get("name", {}).get(s.lang, id)), str(card_sources[id].get("author", "")), str(card_sources[id].get("license", ""))], 12, false, Look.MUTED))
+	# Thanks: who made the sounds and photographs (their licences ask to be
+	# named), behind one button.
+	var thanks := Look.chunky(s.t("setThanksHide") if _credits_open else s.t("setThanks"), Color.WHITE, Look.OUTLINE, 15, 3, 14)
+	thanks.name = "Credits"
+	thanks.custom_minimum_size = Vector2(0, 48)
+	thanks.pressed.connect(func():
+		_credits_open = not _credits_open
+		_build())
+	rows.append(thanks)
+	if _credits_open:
+		var credits := Sfx.credits()
+		if not credits.is_empty():
+			rows.append(Look.label(s.t("soundCredits"), 14, true))
+			for line in credits:
+				rows.append(Look.label(line, 12, false, Look.MUTED))
+		var stops := StopView.sources()
+		if not stops.is_empty():
+			rows.append(Look.label(s.t("stopCredits"), 14, true))
+			for id in stops:
+				rows.append(Look.label("%s · %s · %s" % [s.t("stop_" + str(id)), str(stops[id].get("author", "")), str(stops[id].get("license", ""))], 12, false, Look.MUTED))
+		var card_sources := CardArt.sources()
+		if not card_sources.is_empty():
+			rows.append(Look.label(s.t("cardCredits"), 14, true))
+			for id in card_sources:
+				var c := Cards.card(str(id))
+				rows.append(Look.label("%s · %s · %s" % [str(c.get("name", {}).get(s.lang, id)), str(card_sources[id].get("author", "")), str(card_sources[id].get("license", ""))], 12, false, Look.MUTED))
 	var version := Look.label("%s · %s" % [s.t("testBuild"), ProjectSettings.get_setting("application/config/version", "dev")], 12, false, Color("8A8178"))
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.append(version)
 	_overlay(s.t("settings"), rows, _close_settings)
 
 
-## A setting's name, then its choices side by side (the one in use filled).
-func _choice_row(title: String, options: Array, picked: int, then: Callable, prefix: String, ids: Array) -> Control:
+## A white card with a heading (icon and words); returns the column inside
+## (its card is col.get_parent().get_parent()).
+func _settings_section(icon_key: String, title: String) -> VBoxContainer:
+	var panel := _card(Color.WHITE, 16)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	var inner := MarginContainer.new()
+	inner.add_child(col)
+	panel.add_child(inner)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	head.add_child(Look.icon({"play": "rickshaw", "sound": "voice", "look": "sun"}.get(icon_key, "gear"), 24, Look.MAGENTA))
+	var t := Look.label(title, 17, true, Look.MAGENTA)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	col.add_child(head)
+	return col
+
+
+func _help(text: String) -> Label:
+	var l := Look.label(text, 12, false, Look.MUTED)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## A setting that is on or off: its name (and a line on it), a switch.
+func _switch_row(title: String, help: String, on: bool, then: Callable, name: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 0)
+	row.add_child(text)
+	text.add_child(Look.label(title.trim_suffix(":"), 15, true))
+	if help != "":
+		text.add_child(_help(help))
+	var sw := Button.new()
+	sw.name = name + ("_off" if on else "_on")
+	sw.text = s.t("musicOn") if on else s.t("musicOff")
+	sw.custom_minimum_size = Vector2(76, 40)
+	sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sw.add_theme_font_override("font", Look.font(Look.BOLD))
+	sw.add_theme_font_size_override("font_size", Look.px(14))
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var sb := Look.card(Look.PARROT if on else Color("DDD5C7"), 20, 2)
+		sb.content_margin_top = 4
+		sb.content_margin_bottom = 4
+		sw.add_theme_stylebox_override(state, sb)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		sw.add_theme_color_override(c, Color.WHITE if on else Look.OUTLINE)
+	sw.pressed.connect(func():
+		Juice.tap()
+		then.call(not on))
+	row.add_child(sw)
+	return row
+
+
+## A setting with a few choices: its name, then the choices as one bar.
+func _segment_row(title: String, options: Array, picked: int, then: Callable, prefix: String, ids: Array) -> Control:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	box.add_child(Look.label(title.trim_suffix(":"), 16, true))
-	var grid := GridContainer.new()
-	grid.columns = options.size()
-	grid.add_theme_constant_override("h_separation", 8)
+	box.add_theme_constant_override("separation", 4)
+	box.add_child(Look.label(title.trim_suffix(":"), 15, true))
+	var bar := PanelContainer.new()
+	var st := Look.card(Color("EFE8DC"), 16, 0)
+	st.content_margin_left = 3
+	st.content_margin_right = 3
+	st.content_margin_top = 3
+	st.content_margin_bottom = 3
+	bar.add_theme_stylebox_override("panel", st)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	bar.add_child(row)
 	for i in options.size():
 		var on := i == picked
-		var pick := Look.chunky(options[i], Look.MAGENTA if on else Color.WHITE, Color.WHITE if on else Look.OUTLINE, 16, 4 if on else 2, 14)
-		pick.name = prefix + str(ids[i])
-		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pick.custom_minimum_size = Vector2(0, 50)
-		pick.pressed.connect(then.bind(i))
-		grid.add_child(pick)
-	box.add_child(grid)
+		var b := Button.new()
+		b.name = prefix + str(ids[i])
+		b.text = str(options[i])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 40)
+		b.add_theme_font_override("font", Look.font(Look.BOLD))
+		b.add_theme_font_size_override("font_size", Look.px(14))
+		for state in ["normal", "hover", "pressed", "focus"]:
+			var sb := Look.card(Look.MAGENTA if on else Color(0, 0, 0, 0), 13, 0)
+			sb.content_margin_top = 4
+			sb.content_margin_bottom = 4
+			b.add_theme_stylebox_override(state, sb)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, Color.WHITE if on else Look.OUTLINE)
+		b.pressed.connect(then.bind(i))
+		row.add_child(b)
+	box.add_child(bar)
 	return box
 
 
@@ -3582,6 +3993,35 @@ func _check_play(id: String) -> void:
 func _check_next() -> void:
 	if not _check_queue.is_empty():
 		_check_play(str(_check_queue.pop_front()))
+
+
+## A neighbour's picture (people/faces/<face>.png) on a coloured tile;
+## greyed for one not met yet. A plain smile when there is none.
+func _person_tile(face: String, fill: Color, px := 56, faint := false) -> Control:
+	var tile := PanelContainer.new()
+	var st := Look.card(fill, 14, 3)
+	st.content_margin_left = 0
+	st.content_margin_right = 0
+	st.content_margin_top = 0
+	st.content_margin_bottom = 0
+	tile.add_theme_stylebox_override("panel", st)
+	tile.custom_minimum_size = Vector2(px, px)
+	tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tile.clip_contents = true
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var path := "res://people/faces/%s.png" % face
+	var pic := TextureRect.new()
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if face != "" and ResourceLoader.exists(path):
+		pic.texture = load(path) as Texture2D
+	else:
+		pic.texture = Look.icon_texture("smile", px)
+	if faint:
+		pic.modulate = Color(1, 1, 1, 0.45)
+	tile.add_child(pic)
+	return tile
 
 
 ## A character's own small picture (head and shoulders, filling the tile)
@@ -3941,6 +4381,12 @@ func _overlay(title: String, rows: Array, on_close := Callable()) -> void:
 	list.add_theme_constant_override("separation", 12)
 	scroll.scroll_deadzone = 12
 	scroll.add_child(list)
+	# Built again after a change (a switch in the settings): it stays where
+	# it was scrolled to, not back at the top.
+	scroll.get_v_scroll_bar().value_changed.connect(func(v: float): _overlay_scroll[title] = v)
+	if _overlay_scroll.has(title):
+		var keep := float(_overlay_scroll[title])
+		get_tree().process_frame.connect(func(): if is_instance_valid(scroll): scroll.scroll_vertical = int(keep), CONNECT_ONE_SHOT)
 	for r in rows:
 		list.add_child(r)
 	_let_scroll(list)
@@ -4086,6 +4532,7 @@ func _cards_page(page: VBoxContainer) -> void:
 			gift_row.add_child(_prize_picture({"look": gift}, 36))
 			var paid: bool = (Cards.of(progress.data).sets_paid as Array).has(str(set_info.id))
 			var gl := Look.label(s.t("setGiftGot" if paid else "setGiftWill", {"what": s.t("look_" + str(gift[1]))}), 14, true, Look.PARROT_DARK if paid else Look.MUTED)
+			gl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			gl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			gift_row.add_child(gl)
 			page.add_child(gift_row)

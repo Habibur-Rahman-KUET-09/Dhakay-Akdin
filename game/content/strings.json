@@ -5562,7 +5562,7 @@
   "bx": "Dostora"
  },
  "stBoard": {
-  "bn": "তালিকা",
+  "bn": "লিডারবোর্ড",
   "en": "Ranks",
   "bx": "Rank"
  },
@@ -5672,7 +5672,7 @@
   "bx": "Weekly league, school league ar leaderboard."
  },
  "nav_board": {
-  "bn": "তালিকা",
+  "bn": "লিডারবোর্ড",
   "en": "Ranks",
   "bx": "Rank"
  },
@@ -6017,17 +6017,17 @@
   "bx": "Shobder matra"
  },
  "vol_Music": {
-  "bn": "গান",
+  "bn": "গানের আওয়াজ",
   "en": "Music",
   "bx": "Gaan"
  },
  "vol_Voice": {
-  "bn": "কথা",
+  "bn": "কথার আওয়াজ",
   "en": "Voices",
   "bx": "Kotha"
  },
  "vol_Street": {
-  "bn": "রাস্তার শব্দ",
+  "bn": "রাস্তার আওয়াজ",
   "en": "Street sounds",
   "bx": "Rastar shobdo"
  },
@@ -6150,6 +6150,171 @@
   "bn": "শুরু করি!",
   "en": "Let's start!",
   "bx": "Shuru kori!"
+ },
+ "jamWait": {
+  "bn": "জ্যাম! সামনের গাড়ি সরলেই রিকশা নিজে চলবে।",
+  "en": "A jam! The rickshaw goes on by itself as soon as it clears.",
+  "bx": "Jam! Shamner gari shorlei rickshaw nije cholbe."
+ },
+ "touchPedal": {
+  "bn": "রিকশা থেমে আছে: প্যাডেলে একবার চাপুন, চলবে।",
+  "en": "The rickshaw is standing: tap the pedal once and it goes.",
+  "bx": "Rickshaw theme ache: pedal e ekbar chapun, cholbe."
+ },
+ "info_level": {
+  "bn": "মহল্লা লেভেল",
+  "en": "Mohalla level",
+  "bx": "Mohalla level"
+ },
+ "info_taka": {
+  "bn": "টাকা",
+  "en": "Money",
+  "bx": "Taka"
+ },
+ "info_tara": {
+  "bn": "তারা",
+  "en": "Stars",
+  "bx": "Tara"
+ },
+ "info_streak": {
+  "bn": "টানা খেলা",
+  "en": "Days in a row",
+  "bx": "Tana khela"
+ },
+ "infoLevel": {
+  "bn": "লেভেল {n}",
+  "en": "Level {n}",
+  "bx": "Level {n}"
+ },
+ "infoLevelNext": {
+  "bn": "আর {xp} XP হলে লেভেল {n}",
+  "en": "{xp} XP more for level {n}",
+  "bx": "Ar {xp} XP hole level {n}"
+ },
+ "infoLevelHow": {
+  "bn": "যেকোনো চরিত্রে দিন খেললে XP আসে; লক্ষ্য পূরণ, ভালো রেটিং আর চ্যালেঞ্জে বেশি।",
+  "en": "Every day played brings XP; more for a target met, good ratings and challenges.",
+  "bx": "Jekono choritre din khelle XP ashe; lokkho puron, bhalo rating ar challenge e beshi."
+ },
+ "infoLevelOpens": {
+  "bn": "লেভেলে লেভেলে নতুন মানুষ",
+  "en": "New people, level by level",
+  "bx": "Level e level e notun manush"
+ },
+ "infoAtLevel": {
+  "bn": "লেভেল {n}",
+  "en": "level {n}",
+  "bx": "level {n}"
+ },
+ "infoTaka": {
+  "bn": "পকেটে {n} টাকা",
+  "en": "{n} taka in the pocket",
+  "bx": "Pokete {n} taka"
+ },
+ "infoTakaWhat": {
+  "bn": "দিনের আয়ের পকেটের ভাগ এখানে জমে। দোকানে রং, জামা আর ঘরের জিনিস কেনা যায়; একটু যায় সুমির স্কুলে আর মহল্লার তহবিলে।",
+  "en": "The pocket's share of each day's earnings. Spend it in the shop on paint, clothes and things for home; some goes to Sumi's school and the mohalla fund.",
+  "bx": "Diner ayer poketer bhag ekhane jome. Dokane rong, jama ar ghorer jinish kena jay; ektu jay Sumir school e ar mohallar tohobile."
+ },
+ "infoLastDays": {
+  "bn": "শেষ কয়েক দিনের আয়",
+  "en": "The last few days' earnings",
+  "bx": "Shesh koyek diner ay"
+ },
+ "infoDayN": {
+  "bn": "দিন {n} · {who}",
+  "en": "Day {n} · {who}",
+  "bx": "Din {n} · {who}"
+ },
+ "infoTara": {
+  "bn": "{n} তারা",
+  "en": "{n} stars",
+  "bx": "{n} tara"
+ },
+ "infoTaraGet": {
+  "bn": "তারা আসে",
+  "en": "Stars come from",
+  "bx": "Tara ashe"
+ },
+ "infoTaraGet1": {
+  "bn": "দিনের চ্যালেঞ্জ পূরণে",
+  "en": "the day's challenge",
+  "bx": "diner challenge puron e"
+ },
+ "infoTaraGet2": {
+  "bn": "টানা খেলায়",
+  "en": "playing days in a row",
+  "bx": "tana khelay"
+ },
+ "infoTaraGet3": {
+  "bn": "একই কার্ড আবার পেলে আর সেট পূর্ণ হলে",
+  "en": "a card you have already, and a whole set",
+  "bx": "ekoi card abar pele ar set purno hole"
+ },
+ "infoTaraGet4": {
+  "bn": "সিজন পাসের ধাপে",
+  "en": "the season pass's tiers",
+  "bx": "season passer dhape"
+ },
+ "infoTaraUse": {
+  "bn": "তারা দিয়ে",
+  "en": "Stars buy",
+  "bx": "Tara diye"
+ },
+ "infoTaraUseLine": {
+  "bn": "দোকানের তারার জিনিস (প্লেট, স্লোগান, সাইনবোর্ড…), দিনের বুস্ট, আর {n} তারায় লেভেলের আগেই নতুন চরিত্র।",
+  "en": "star items in the shop (plates, slogans, signs…), boosts for a day, and a new character before their level for {n} stars.",
+  "bx": "dokaner tarar jinish (plate, slogan, signboard…), diner boost, ar {n} taray leveler agei notun choritro."
+ },
+ "infoStreak": {
+  "bn": "টানা {n} দিন",
+  "en": "{n} days in a row",
+  "bx": "Tana {n} din"
+ },
+ "infoStreakBest": {
+  "bn": "সবচেয়ে বেশি: টানা {n} দিন",
+  "en": "Best: {n} days in a row",
+  "bx": "Shobcheye beshi: tana {n} din"
+ },
+ "infoStreakHow": {
+  "bn": "প্রতিদিন অন্তত একটা দিন খেললে আগুনটা জ্বলতে থাকে; একদিন বাদ দিলে আবার এক থেকে। সপ্তম দিনে বিশেষ উপহার।",
+  "en": "Play at least one day each day and the flame keeps burning; miss one and it starts again from one. A special gift on the seventh.",
+  "bx": "Protidin ontoto ekta din khelle agunta jolte thake; ekdin baad dile abar ek theke. Shoptom dine bishesh upohar."
+ },
+ "infoHood": {
+  "bn": "হুড",
+  "en": "hood",
+  "bx": "hood"
+ },
+ "lbMore": {
+  "bn": "মহল্লার লড়াই আর নিজের খেতাব",
+  "en": "The mohalla's contests and your title",
+  "bx": "Mohallar lorai ar nijer khetab"
+ },
+ "setSecPlay": {
+  "bn": "খেলা",
+  "en": "Playing",
+  "bx": "Khela"
+ },
+ "setSecSound": {
+  "bn": "শব্দ",
+  "en": "Sound",
+  "bx": "Shobdo"
+ },
+ "setSecLook": {
+  "bn": "দেখা আর পড়া",
+  "en": "Seeing and reading",
+  "bx": "Dekha ar pora"
+ },
+ "setThanks": {
+  "bn": "কৃতজ্ঞতা: শব্দ আর ছবি যাঁদের",
+  "en": "Thanks: whose sounds and photos",
+  "bx": "Kritoggota: shobdo ar chobi jader"
+ },
+ "setThanksHide": {
+  "bn": "কৃতজ্ঞতা লুকান",
+  "en": "Hide the thanks",
+  "bx": "Kritoggota lukan"
  },
  "stopCredits": {
   "bn": "বাস স্টপের ছবি (Wikimedia Commons)",

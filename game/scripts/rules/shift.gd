@@ -96,6 +96,17 @@ func update(dt: float) -> Array:
 		if way.turn >= 0 and way.tiles == 0:
 			events.erase(Driver.Event.WAITING)
 			events.append_array(swipe(way.turn))
+		elif way.turn < 0:
+			# Nowhere to go yet (just dropped someone, no one waiting, or
+			# already where the arrow points): roll on by itself, ahead if
+			# it can, else left or right, rather than stand at a junction
+			# as if the game had stopped.
+			for t in [Driver.AHEAD, Driver.LEFT, Driver.RIGHT]:
+				var got := swipe(t)
+				if driver.moving:
+					events.erase(Driver.Event.WAITING)
+					events.append_array(got)
+					break
 	if driver.moving:
 		waiting_turn = false
 	if follow_route:

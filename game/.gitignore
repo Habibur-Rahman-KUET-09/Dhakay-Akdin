@@ -15,6 +15,7 @@ people/*.png
 !people/crowd/*.import
 !stops/*.import
 !cards/*.import
+!people/faces/*.import
 # The cast's small pictures (tool/make_faces.py), kept lossy.
 !textures/ui/rahim.png.import
 !textures/ui/monir.png.import

@@ -1,5 +1,5 @@
 {
- "note": "Named neighbours (§৬.১). They turn up as passengers and customers; how they are treated is remembered.",
+ "note": "Named neighbours (§৬.১). They turn up as passengers and customers; how they are treated is remembered. face: their picture (game/people/faces/<face>.png, cut from the side characters' drawings by tool/make_faces.py crowd).",
  "people": [
   {
    "id": "rumana",
@@ -9,7 +9,8 @@
     "bn": "স্কুল শিক্ষিকা",
     "en": "Schoolteacher"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_saree"
   },
   {
    "id": "kamal",
@@ -19,7 +20,8 @@
     "bn": "অফিসের কেরানি",
     "en": "Office clerk"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_office"
   },
   {
    "id": "farhan",
@@ -29,7 +31,8 @@
     "bn": "কলেজ ছাত্র",
     "en": "College student"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_student"
   },
   {
    "id": "sultana",
@@ -39,7 +42,8 @@
     "bn": "গৃহিণী",
     "en": "Homemaker"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_borka"
   },
   {
    "id": "haider",
@@ -49,7 +53,8 @@
     "bn": "অবসরপ্রাপ্ত শিক্ষক",
     "en": "Retired teacher"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_elder"
   },
   {
    "id": "mithu",
@@ -59,7 +64,8 @@
     "bn": "দোকানের কর্মচারী",
     "en": "Shop assistant"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_man"
   },
   {
    "id": "nasrin",
@@ -69,7 +75,8 @@
     "bn": "নার্স",
     "en": "Nurse"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_hijab"
   },
   {
    "id": "jamal",
@@ -79,7 +86,8 @@
     "bn": "রাজমিস্ত্রি",
     "en": "Mason"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_worker"
   },
   {
    "id": "tania",
@@ -89,7 +97,8 @@
     "bn": "গার্মেন্টস কর্মী",
     "en": "Garment worker"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_hijab"
   },
   {
    "id": "belal",
@@ -99,7 +108,8 @@
     "bn": "মুদি দোকানি",
     "en": "Grocer"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_trader"
   },
   {
    "id": "shirin",
@@ -109,7 +119,8 @@
     "bn": "ব্যাংক কর্মকর্তা",
     "en": "Bank officer"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_saree"
   },
   {
    "id": "rafiq",
@@ -119,7 +130,8 @@
     "bn": "পত্রিকা বিক্রেতা",
     "en": "Newspaper seller"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_checker"
   },
   {
    "id": "joya",
@@ -129,7 +141,8 @@
     "bn": "বিশ্ববিদ্যালয়ের ছাত্রী",
     "en": "University student"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_schoolgirl"
   },
   {
    "id": "alam",
@@ -139,7 +152,8 @@
     "bn": "ডেলিভারি ম্যান",
     "en": "Delivery man"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_driver"
   },
   {
    "id": "rehana",
@@ -149,7 +163,8 @@
     "bn": "দর্জি",
     "en": "Tailor"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_grandma"
   },
   {
    "id": "sajib",
@@ -159,7 +174,8 @@
     "bn": "কিশোর ফুটবলার",
     "en": "Young footballer"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_kid"
   },
   {
    "id": "karim",
@@ -169,7 +185,8 @@
     "bn": "ব্যবসায়ী",
     "en": "Businessman"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_trader"
   },
   {
    "id": "pinky",
@@ -179,7 +196,8 @@
     "bn": "পার্লার কর্মী",
     "en": "Beauty parlour worker"
    },
-   "woman": true
+   "woman": true,
+   "face": "p_schoolgirl"
   },
   {
    "id": "motin",
@@ -189,7 +207,8 @@
     "bn": "মহল্লার মুরুব্বি",
     "en": "The mohalla's elder"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_elder"
   },
   {
    "id": "dipu",
@@ -199,7 +218,8 @@
     "bn": "অফিস পিয়ন",
     "en": "Office peon"
    },
-   "woman": false
+   "woman": false,
+   "face": "p_man"
   }
  ]
 }

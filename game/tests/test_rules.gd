@@ -621,6 +621,23 @@ func test_easy_driving_goes_on_after_a_drop_off_at_a_junction() -> void:
 	check(s.driver.cell != at or s.delivered > 1, "drove on to the next place, not stuck waiting")
 
 
+func test_easy_driving_rolls_on_with_nowhere_to_go() -> void:
+	# The arrow points where it already is (just dropped someone, no one
+	# waiting): at a junction it goes on by itself, not stand and wait.
+	var m: RoadMap = RoadMap.parse("cross", PackedStringArray(["#######", "#H....#", "#.#.#.#", "#.....#", "#######"]))
+	var s := Shift.new(m, 2.0, 0.5, 3, 1)
+	s.driver = Driver.new(m, 2.0, p(1, 3), RoadMap.E)
+	s.follow_route = true
+	s.cruise = true
+	s.accel = 100.0
+	var cells := {}
+	for i in 200:
+		s.destination = s.driver.cell
+		s.update(0.05)
+		cells[s.driver.cell] = true
+	check(cells.size() >= 4, "kept driving through junctions: %d tiles" % cells.size())
+
+
 func test_easy_driving_turns_at_a_crossing_it_could_go_straight_through() -> void:
 	var m: RoadMap = RoadMap.parse("cross", PackedStringArray(["#######", "#H....#", "#.#.#.#", "#.....#", "#######"]))
 	var s := Shift.new(m, 2.0, 0.5, 3, 1)
