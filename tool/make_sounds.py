@@ -185,30 +185,6 @@ TUNES = {
         [(74, 1), (71, .5), (74, .5), (76, 1), (74, 1), (71, .5), (69, .5), (66, 1), (69, 2)],
         [(66, .5), (69, .5), (71, 1), (69, .5), (66, .5), (64, 1), (62, .5), (64, .5), (66, 1), (64, 2)],
         [(64, 1), (66, .5), (64, .5), (62, 1), (57, 1), (62, 1), (64, 1), (62, 2)]]},
-    # The rickshaw: brisk, like pedalling, in G.
-    'tune_rickshaw': {'bpm': 116, 'voice': 'pluck', 'root': 43, 'drum': 'busy', 'phrases': [
-        [(67, .5), (69, .5), (71, 1), (74, .5), (71, .5), (69, 1), (67, .5), (69, .5), (71, 1), (69, 2)],
-        [(71, .5), (74, .5), (76, 1), (74, .5), (71, .5), (74, 1), (76, .5), (79, .5), (76, 1), (74, 2)],
-        [(76, .5), (74, .5), (71, 1), (69, .5), (71, .5), (74, 1), (71, .5), (69, .5), (67, 1), (69, 2)],
-        [(71, 1), (69, .5), (67, .5), (64, 1), (67, 1), (69, .5), (71, .5), (69, 1), (67, 2)]]},
-    # The tea stall: slow, a flute over the drone, in A.
-    'tune_tea': {'bpm': 80, 'voice': 'flute', 'root': 45, 'drum': 'soft', 'phrases': [
-        [(76, 2), (78, 1), (76, 1), (73, 2), (71, 2)],
-        [(69, 1), (71, 1), (73, 2), (76, 1), (73, 1), (71, 2)],
-        [(73, 2), (76, 1), (78, 1), (81, 2), (78, 1), (76, 1)],
-        [(73, 1), (71, 1), (69, 2), (66, 1), (69, 1), (69, 2)]]},
-    # The bus: fast and busy, in E.
-    'tune_bus': {'bpm': 128, 'voice': 'pluck', 'root': 40, 'drum': 'busy', 'phrases': [
-        [(64, .5), (66, .5), (68, .5), (71, .5), (68, 1), (66, 1), (64, .5), (66, .5), (68, 1), (66, 2)],
-        [(71, .5), (73, .5), (76, 1), (73, .5), (71, .5), (68, 1), (71, .5), (73, .5), (71, 1), (68, 2)],
-        [(76, 1), (73, .5), (71, .5), (73, 1), (76, 1), (78, .5), (76, .5), (73, 1), (71, 2)],
-        [(68, .5), (71, .5), (68, .5), (66, .5), (64, 1), (66, 1), (68, 1), (66, 1), (64, 2)]]},
-    # A festival: dhol and flute, bright, in C.
-    'tune_festival': {'bpm': 120, 'voice': 'flute', 'root': 48, 'drum': 'dhol', 'phrases': [
-        [(72, .5), (74, .5), (76, 1), (79, 1), (76, .5), (74, .5), (72, 1), (74, 1), (76, 2)],
-        [(79, .5), (81, .5), (79, 1), (76, 1), (74, .5), (76, .5), (79, 1), (81, 1), (79, 2)],
-        [(84, 1), (81, .5), (79, .5), (81, 1), (79, 1), (76, .5), (74, .5), (76, 1), (79, 2)],
-        [(76, 1), (74, .5), (72, .5), (69, 1), (72, 1), (74, .5), (76, .5), (74, 1), (72, 2)]]},
     # The theme song: a catchy hook to hum (and the reels' music), fast,
     # dhol under a plucked tune, in D.
     'tune_theme': {'bpm': 132, 'voice': 'pluck', 'root': 50, 'drum': 'dhol', 'phrases': [
@@ -217,6 +193,173 @@ TUNES = {
         [(81, .5), (83, .5), (86, 1), (83, .5), (81, .5), (78, 1), (81, .5), (78, .5), (76, 1), (78, 2)],
         [(76, .5), (78, .5), (81, .5), (78, .5), (76, 1), (74, 1), (71, .5), (74, .5), (76, 1), (74, 2)]]},
 }
+
+
+# The places' music: songs rather than loops of a drone, all grown from
+# the theme's hook (up the scale to the fifth and back) so the game sounds
+# like one album. 64 beats each (two 32-beat halves), a chord every 4
+# beats under the tune, a bass, a soft hand drum and an echo. Phrases are
+# (midi note, beats), 8 beats each; chords are (root midi, 'maj'|'min').
+G, D, EM, C = (43, 'maj'), (38, 'maj'), (40, 'min'), (36, 'maj')
+SONGS = {
+    # The rickshaw: an easy ride in G, the hook on a plucked dotara with a
+    # flute joining in the second half.
+    'tune_rickshaw': {'bpm': 104, 'voice': 'pluck', 'second': 'flute', 'drum': 'dha-ta', 'arp': False,
+                      'chords': [G, D, EM, C, G, D, C, D, EM, C, G, D, EM, C, D, G],
+                      'phrases': [
+        [(67, .5), (67, .5), (69, .5), (71, .5), (74, 1), (71, .5), (69, .5), (69, 1), (66, 1), (69, 2)],
+        [(67, .5), (67, .5), (69, .5), (71, .5), (71, 1), (67, .5), (64, .5), (64, 1), (67, 1), (72, 1), (71, 1)],
+        [(74, .5), (76, .5), (79, 1), (76, .5), (74, .5), (71, 1), (69, .5), (71, .5), (74, 1), (69, 2)],
+        [(72, 1), (71, .5), (69, .5), (67, 1), (64, 1), (66, 1), (67, 1), (69, 2)],
+        [(71, 1), (74, .5), (71, .5), (67, 1), (71, 1), (72, 1), (71, .5), (69, .5), (67, 2)],
+        [(67, .5), (69, .5), (71, .5), (74, .5), (76, 1), (74, 1), (74, .5), (72, .5), (71, .5), (69, .5), (69, 2)],
+        [(76, 1), (79, .5), (76, .5), (74, 1), (71, 1), (72, 1), (76, 1), (74, 2)],
+        [(74, .5), (72, .5), (71, .5), (69, .5), (66, 1), (69, 1), (71, 1), (69, .5), (67, .5), (67, 2)]]},
+    # The tea stall and the fuchka cart: slow and warm, a bansuri over
+    # plucked chords, in D.
+    'tune_tea': {'bpm': 76, 'voice': 'flute', 'second': None, 'drum': 'soft', 'arp': True,
+                 'chords': [(38, 'maj'), (47, 'min'), (43, 'maj'), (45, 'maj'), (38, 'maj'), (47, 'min'), (43, 'maj'), (45, 'maj'),
+                            (47, 'min'), (43, 'maj'), (38, 'maj'), (45, 'maj'), (47, 'min'), (43, 'maj'), (45, 'maj'), (38, 'maj')],
+                 'phrases': [
+        [(74, 1.5), (76, .5), (78, 2), (78, 1), (76, 1), (74, 1), (71, 1)],
+        [(74, 1), (71, 1), (67, 2), (69, 1), (71, 1), (73, 1), (76, 1)],
+        [(78, 1.5), (81, .5), (78, 1), (76, 1), (74, 1), (71, 1), (74, 2)],
+        [(71, 1), (74, 1), (76, 2), (73, 1), (71, 1), (69, 2)],
+        [(71, 1), (74, 1), (78, 2), (79, 1), (78, 1), (74, 2)],
+        [(74, 1), (76, 1), (78, 1), (81, 1), (81, 1.5), (78, .5), (76, 2)],
+        [(78, 1), (76, 1), (74, 1), (71, 1), (71, 1), (74, 1), (79, 2)],
+        [(78, 1), (76, 1), (73, 2), (74, 4)]]},
+    # The bus and the hawker: livelier, still sung, in E.
+    'tune_bus': {'bpm': 110, 'voice': 'pluck', 'second': 'flute', 'drum': 'dha-ta', 'arp': False,
+                 'chords': [(40, 'maj'), (47, 'maj'), (37, 'min'), (45, 'maj'), (40, 'maj'), (47, 'maj'), (45, 'maj'), (47, 'maj'),
+                            (37, 'min'), (45, 'maj'), (40, 'maj'), (47, 'maj'), (37, 'min'), (45, 'maj'), (47, 'maj'), (40, 'maj')],
+                 'phrases': [
+        [(76, .5), (78, .5), (80, 1), (83, 1), (80, 1), (78, .5), (80, .5), (78, .5), (75, .5), (71, 2)],
+        [(73, .5), (76, .5), (80, 1), (76, 1), (73, 1), (76, 1), (73, .5), (71, .5), (69, 2)],
+        [(80, .5), (83, .5), (85, 1), (83, 1), (80, 1), (78, 1), (80, .5), (78, .5), (75, 2)],
+        [(76, 1), (73, 1), (71, .5), (73, .5), (76, 1), (78, 1), (75, 1), (71, 2)],
+        [(80, 1), (76, .5), (80, .5), (85, 2), (81, 1), (80, .5), (78, .5), (76, 2)],
+        [(76, .5), (78, .5), (80, .5), (83, .5), (83, 2), (83, 1), (78, 1), (75, 2)],
+        [(73, 1), (76, 1), (80, 1), (78, 1), (76, 1), (73, 1), (69, 2)],
+        [(71, .5), (75, .5), (78, 1), (75, 1), (71, 1), (76, 1), (80, .5), (78, .5), (76, 2)]]},
+    # A festival: the hook in C, bright, flute and dotara together over a
+    # dhol.
+    'tune_festival': {'bpm': 116, 'voice': 'flute', 'second': 'pluck', 'drum': 'dhol', 'arp': False,
+                      'chords': [(36, 'maj'), (43, 'maj'), (45, 'min'), (41, 'maj'), (36, 'maj'), (43, 'maj'), (41, 'maj'), (43, 'maj'),
+                                 (45, 'min'), (41, 'maj'), (36, 'maj'), (43, 'maj'), (45, 'min'), (41, 'maj'), (43, 'maj'), (36, 'maj')],
+                      'phrases': [
+        [(72, .5), (72, .5), (74, .5), (76, .5), (79, 1), (76, .5), (74, .5), (74, 1), (71, 1), (74, 2)],
+        [(72, .5), (72, .5), (74, .5), (76, .5), (76, 1), (72, .5), (69, .5), (69, 1), (72, 1), (77, 1), (76, 1)],
+        [(79, .5), (81, .5), (84, 1), (81, .5), (79, .5), (76, 1), (74, .5), (76, .5), (79, 1), (74, 2)],
+        [(77, 1), (76, .5), (74, .5), (72, 1), (69, 1), (71, 1), (72, 1), (74, 2)],
+        [(76, 1), (79, .5), (76, .5), (72, 1), (76, 1), (77, 1), (76, .5), (74, .5), (72, 2)],
+        [(72, .5), (74, .5), (76, .5), (79, .5), (81, 1), (79, 1), (79, .5), (77, .5), (76, .5), (74, .5), (74, 2)],
+        [(81, 1), (84, .5), (81, .5), (79, 1), (76, 1), (77, 1), (81, 1), (79, 2)],
+        [(79, .5), (77, .5), (76, .5), (74, .5), (71, 1), (74, 1), (76, 1), (74, .5), (72, .5), (72, 2)]]},
+    # The river: a slow boatman's song (bhatiali) on the flute, no drum,
+    # the dotara rippling under it, in B minor.
+    'tune_river': {'bpm': 72, 'voice': 'flute', 'second': None, 'drum': None, 'arp': True,
+                   'chords': [(47, 'min'), (43, 'maj'), (38, 'maj'), (45, 'maj'), (47, 'min'), (43, 'maj'), (45, 'maj'), (45, 'maj'),
+                              (43, 'maj'), (45, 'maj'), (38, 'maj'), (47, 'min'), (43, 'maj'), (45, 'maj'), (47, 'min'), (45, 'maj')],
+                   'phrases': [
+        [(71, 2), (74, 1), (73, 1), (71, 2), (67, 2)],
+        [(69, 1), (71, 1), (74, 2), (73, 1), (71, 1), (69, 2)],
+        [(74, 1), (76, 1), (78, 2), (79, 1), (78, 1), (74, 2)],
+        [(76, 1), (74, 1), (73, 2), (69, 4)],
+        [(79, 2), (78, 1), (76, 1), (76, 2), (73, 2)],
+        [(74, 1), (76, 1), (78, 2), (78, 1), (76, 1), (74, 1), (71, 1)],
+        [(71, 1), (74, 1), (79, 2), (78, 1), (76, 1), (73, 2)],
+        [(74, 1), (73, 1), (71, 2), (69, 1), (71, 1), (73, 2)]]},
+}
+
+
+def _add(out, start, note, gain):
+    """Adds a note into a loop, its tail wrapping round to the start."""
+    total = len(out)
+    for i, v in enumerate(note):
+        out[(start + i) % total] += v * gain
+
+
+def _pad(freq, seconds):
+    """A soft held chord tone: two slightly detuned sines, slow in and out."""
+    n = int(RATE * seconds)
+    att, rel = int(RATE * 0.35), int(RATE * 0.6)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, i / att) * min(1.0, (n - i) / rel)
+        out.append((math.sin(2 * math.pi * freq * t) + math.sin(2 * math.pi * freq * 1.003 * t)) * 0.5 * env)
+    return out
+
+
+def song(spec, seed=7):
+    """64 beats made to loop: the tune (and in the second half a second
+    voice doubling it), chords held soft under it (or rippled on the
+    dotara), a bass on each chord, a hand drum, and an echo."""
+    rnd = random.Random(seed)
+    beat = 60.0 / spec['bpm']
+    total = int(RATE * beat * 64)
+    out = [0.0] * total
+    at = 0.0
+    for k, phrase in enumerate(spec['phrases']):
+        for m, beats in phrase:
+            start = int(at * beat * RATE)
+            voices = [spec['voice']] + ([spec['second']] if spec['second'] and k >= 4 else [])
+            for j, voice in enumerate(voices):
+                lift = 12 if voice == 'pluck' and spec['voice'] == 'flute' else 0
+                if voice == 'pluck':
+                    note = pluck(midi(m + lift), beats * beat + 0.5, rnd, 0.5)
+                    gain = 0.34 if j == 0 else 0.16
+                else:
+                    note = flute(midi(m), beats * beat * 0.97, rnd)
+                    gain = 0.34 if j == 0 else 0.14
+                _add(out, start, note, gain)
+            at += beats
+    assert abs(at - 64) < 1e-6, at
+    for c, (root, kind) in enumerate(spec['chords']):
+        start = int(c * 4 * beat * RATE)
+        third = 4 if kind == 'maj' else 3
+        tones = [root + 12, root + 12 + third, root + 19]
+        if spec['arp']:
+            # The dotara rippling the chord in half beats, up and back.
+            order = [0, 1, 2, 1, 0, 1, 2, 1]
+            for h, o in enumerate(order):
+                _add(out, start + int(h * beat / 2 * RATE), pluck(midi(tones[o] + 12), beat * 1.2, rnd, 0.35), 0.09)
+            for tone in tones:
+                _add(out, start, _pad(midi(tone), 4 * beat), 0.025)
+        else:
+            for tone in tones:
+                _add(out, start, _pad(midi(tone), 4 * beat), 0.04)
+        # The bass: the root on the chord's first beat, the fifth on its third.
+        _add(out, start, pluck(midi(root), beat * 1.8, rnd, 0.2), 0.3)
+        _add(out, start + int(2 * beat * RATE), pluck(midi(root + 7), beat * 1.6, rnd, 0.2), 0.22)
+    if spec['drum']:
+        patterns = {'dha-ta': 'L.HLL.H.', 'soft': 'L...H...', 'dhol': 'L.HLL.HH'}
+        pat = patterns[spec['drum']]
+        for k in range(128):
+            stroke = pat[k % len(pat)]
+            if stroke == '.':
+                continue
+            start = int(k * beat / 2 * RATE)
+            hit = []
+            for i in range(int(RATE * 0.25)):
+                t = i / RATE
+                if stroke == 'L':
+                    f = (62 if spec['drum'] == 'dhol' else 75) + 45 * math.exp(-t * 28)
+                    hit.append(math.sin(2 * math.pi * f * t) * math.exp(-t * 12))
+                else:
+                    hit.append((math.sin(2 * math.pi * 1100 * t) * 0.6 + rnd.uniform(-1, 1) * 0.3) * math.exp(-t * 50))
+            _add(out, start, hit, (0.28 if stroke == 'L' else 0.1) * (0.6 if spec['drum'] == 'soft' else 1.0))
+    # An echo three-quarters of a beat behind, twice, softer each time.
+    delay = int(RATE * beat * 0.75)
+    dry = out[:]
+    for k, g in ((1, 0.28), (2, 0.12)):
+        for i in range(total):
+            out[(i + k * delay) % total] += dry[i] * g
+    # Every place as loud as the next (by power, not by the sharpest
+    # pluck), the odd peak rounded off rather than clipped.
+    rms = math.sqrt(sum(v * v for v in out) / total)
+    return [math.tanh(v / rms * 0.15 * 1.3) / 1.3 for v in out]
 
 
 def ting():
@@ -320,13 +463,13 @@ def tune(spec, seed=11):
     return [v / peak * 0.8 for v in out]
 
 
-def write_music(name, samples):
+def write_music(name, samples, quality=4):
     """Music is kept as Ogg Vorbis (a tenth of the size) when ffmpeg is
     there to make it."""
     write(name + '.wav', samples)
     wav = os.path.join(OUT, name + '.wav')
     if shutil.which('ffmpeg'):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libvorbis', '-q:a', '4',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libvorbis', '-q:a', str(quality),
                         os.path.join(OUT, name + '.ogg')], check=True)
         os.remove(wav)
 
@@ -357,5 +500,8 @@ if __name__ == '__main__':
     write('tear.wav', tear())
     for name, spec in TUNES.items():
         write_music(name, tune(spec))
+    for name, spec in SONGS.items():
+        # Longer songs, so a little lighter: the phone's speaker can't tell.
+        write_music(name, song(spec), 2)
     write_pcm('reel_music.pcm', tune(TUNES['tune_theme']), 12.5)
     print('sounds written to', os.path.normpath(OUT))

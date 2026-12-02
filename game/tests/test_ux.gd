@@ -73,8 +73,11 @@ func test_rahim_is_a_real_person_with_a_rig() -> void:
 	check(People.has("rickshaw"), "Rahim's model is in the game")
 	for who in ["rickshaw", "tea", "fuchka", "bus", "hawker", "boat", "delivery"]:
 		check(People.picture(who) != null, "%s's own picture is on the home page" % who)
-	check(not People.has("delivery"), "no 3D Ratul yet (his picture stands in for him at home)")
-	check(People.make("delivery") == null, "no model: nothing made")
+	for who in ["tea", "fuchka", "bus", "hawker", "boat", "delivery"]:
+		var cast: Node3D = People.make(who)
+		check(cast != null and cast.has_rig(), "%s is made in 3D with a rig, for his place" % who)
+		if cast != null:
+			cast.free()
 	var p: Node3D = People.make("rickshaw")
 	check(p != null and p.has_rig(), "his rig has the bones the stage moves")
 	if p != null:

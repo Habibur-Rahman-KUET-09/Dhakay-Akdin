@@ -439,7 +439,7 @@ func _sounds() -> void:
 	_voice = Voice.new()
 	add_child(_voice)
 	var tune := Music.new()
-	tune.track = "tune_bus"
+	tune.track = _tune()
 	tune.volume_db = -20.0
 	add_child(tune)
 
@@ -1393,3 +1393,9 @@ func _funny(group: String) -> void:
 		return
 	_voice.play(str(line.id))
 	_say(str(line.text), Look.MAGENTA, 4.0)
+
+
+## The music here: the bus's (and the hawker's on it); the river has its
+## own.
+func _tune() -> String:
+	return "tune_bus"

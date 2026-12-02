@@ -5,6 +5,7 @@
 ## the right order to make each order (tea_day.gd has the rules).
 extends Node3D
 
+const ToonRickshaw = preload("res://scripts/world/toon_rickshaw.gd")
 const People = preload("res://scripts/world/people.gd")
 const RoadMap = preload("res://scripts/rules/road_map.gd")
 const TeaDay = preload("res://scripts/rules/tea_day.gd")
@@ -46,9 +47,11 @@ const HomeCall = preload("res://scripts/rules/home_call.gd")
 ## Where the bench and its four seats are, in the stall's own space
 ## (the stall faces -Z, the street).
 const BENCH_Z := -1.7
+## The drawn stall made the plain one's size.
+const STALL_SCALE := 1.15
 const SEAT_X := [-1.2, -0.4, 0.4, 1.2]
 const CAMERA_AT := Vector3(0, 2.9, -6.5)
-const LOOK_AT := Vector3(0, 1.25, 0)
+const LOOK_AT := Vector3(0, 1.0, 0)
 ## Button colours by what they are for: tea, snacks, paan.
 const STEP_COLOURS := {
 	"cup": Color("8B5A2B"), "kettle": Color("8B5A2B"), "milk": Color("8B5A2B"), "sugar": Color("8B5A2B"),
@@ -299,6 +302,13 @@ func _build_stall(map: RoadMap, tile: Vector2i) -> void:
 	stall_mesh.mesh = Models.tea_stall()
 	stall_mesh.material_override = plain
 	_stall.add_child(stall_mesh)
+	# The stall as drawn in its pictures (people/tea_stall_toon.glb), in
+	# the place of the plain one.
+	var drawn := People.thing("tea_stall_toon")
+	if drawn != null:
+		drawn.scale = Vector3.ONE * STALL_SCALE
+		_stall.add_child(drawn)
+		stall_mesh.visible = false
 	var board := Label3D.new()
 	board.text = strings.t("teaStallSign")
 	board.font = Look.font(Look.BOLD)
@@ -326,14 +336,31 @@ func _build_stall(map: RoadMap, tile: Vector2i) -> void:
 	mama.position = Vector3(-0.2, 0.05, 0.25)
 	mama.rotation.y = PI
 	_stall.add_child(mama)
+	# Monir Mama as he looks (people/monir_toon.glb), behind the counter
+	# facing his customers.
+	var monir := People.make("tea")
+	if monir != null:
+		monir.position = Vector3(-0.2, 0.0, 0.45)
+		if drawn != null:
+			# The drawn stall is solid to its jars: he stands at its side
+			# instead, turned a little to it and to his customers.
+			monir.position = Vector3(1.5, 0.0, -0.3)
+			monir.rotation.y = 0.35
+		_stall.add_child(monir)
+		monir.call("stand", 0.3)
+		mama.visible = false
 	var bench := MeshInstance3D.new()
 	bench.mesh = Models.bench()
 	bench.material_override = plain
 	bench.position = Vector3(0, 0, BENCH_Z)
 	_stall.add_child(bench)
-	if not day.upgrades.is_empty():
+	# The drawn stall has a roof of its own: no second awning across it.
+	var bought: Array = day.upgrades.duplicate()
+	if drawn != null:
+		bought.erase("awning")
+	if not bought.is_empty():
 		var extras := MeshInstance3D.new()
-		extras.mesh = Models.tea_extras(day.upgrades, BENCH_Z)
+		extras.mesh = Models.tea_extras(bought, BENCH_Z)
 		extras.material_override = plain
 		_stall.add_child(extras)
 		if day.has("fridge"):
@@ -358,12 +385,15 @@ func _build_stall(map: RoadMap, tile: Vector2i) -> void:
 		_stall.add_child(sitter)
 		_sitters.append(sitter)
 	# Rahim Chacha's rickshaw, parked by the bench while he has his tea.
-	_rahim_rickshaw = Models.player_rickshaw(Look.YELLOW, Look.MAGENTA)
-	var paint := Models.traffic_material(_palette, false)
-	paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 4))
-	(_rahim_rickshaw.get_meta("body") as MeshInstance3D).material_override = paint
-	for w in _rahim_rickshaw.get_meta("wheels"):
-		(w as MeshInstance3D).material_override = plain
+	# His own rickshaw as drawn, or the plain one painted.
+	_rahim_rickshaw = ToonRickshaw.make(Look.YELLOW, Look.MAGENTA)
+	if _rahim_rickshaw == null:
+		_rahim_rickshaw = Models.player_rickshaw(Look.YELLOW, Look.MAGENTA)
+		var paint := Models.traffic_material(_palette, false)
+		paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 4))
+		(_rahim_rickshaw.get_meta("body") as MeshInstance3D).material_override = paint
+		for w in _rahim_rickshaw.get_meta("wheels"):
+			(w as MeshInstance3D).material_override = plain
 	_rahim_rickshaw.position = Vector3(2.9, 0, -1.9)
 	_rahim_rickshaw.rotation.y = PI / 2
 	_rahim_rickshaw.visible = false
@@ -828,6 +858,10 @@ func _seat_customer(i: int, c: Dictionary) -> void:
 		(_sitter_people[i] as Node3D).queue_free()
 	var made: Node3D = null
 	match str(c.kind):
+		"rahim":
+			made = People.make("rickshaw")
+		"babu":
+			made = People.make("bus")
 		"office":
 			made = People.crowd_named("p_office")
 		"elder":

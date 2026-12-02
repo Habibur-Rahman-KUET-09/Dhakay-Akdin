@@ -259,6 +259,12 @@ func _build_cart(map: RoadMap, tile: Vector2i) -> void:
 	cart.mesh = Models.fuchka_cart(Color(str(paint.get("body", "1C7C54"))), Color(str(paint.get("trim", "F6B800"))))
 	cart.material_override = plain
 	_cart.add_child(cart)
+	# The cart as drawn in its pictures, unless a bought paint is to show.
+	var drawn := People.thing("fuchka_cart_toon") if paint.is_empty() else null
+	if drawn != null:
+		drawn.scale = Vector3.ONE * 1.35
+		_cart.add_child(drawn)
+		cart.visible = false
 	var board := Label3D.new()
 	board.text = strings.t("fuchkaSign")
 	board.font = Look.font(Look.BOLD)
@@ -268,7 +274,8 @@ func _build_cart(map: RoadMap, tile: Vector2i) -> void:
 	board.outline_modulate = Look.OUTLINE
 	board.pixel_size = 0.0042
 	board.alpha_cut = Label3D.ALPHA_CUT_DISCARD
-	board.position = Vector3(0, 2.95, 0.3)
+	# Over the drawn cart's umbrella, not through it.
+	board.position = Vector3(0, 3.45 if drawn != null else 2.95, 0.3)
 	board.rotation.y = PI
 	_cart.add_child(board)
 	# Julekha Khala behind the cart: a green and magenta sari.
@@ -280,6 +287,18 @@ func _build_cart(map: RoadMap, tile: Vector2i) -> void:
 	khala.material_override = sari
 	khala.position = Vector3(-0.2, 0.0, 0.75)
 	khala.rotation.y = PI
+	# Julekha Khala as she looks, behind her cart facing the customers.
+	var julekha := People.make("fuchka")
+	if julekha != null:
+		julekha.position = Vector3(-0.2, 0.0, 0.95)
+		if drawn != null:
+			# The drawn cart is solid to its glass box: she stands at its
+			# side instead, turned a little to it and to her customers.
+			julekha.position = Vector3(-1.3, 0.0, -0.1)
+			julekha.rotation.y = -0.35
+		_cart.add_child(julekha)
+		julekha.call("stand", 0.3)
+		khala.visible = false
 	_cart.add_child(khala)
 	var mesh := Models.person()
 	for i in STAND_X.size():

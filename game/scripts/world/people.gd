@@ -6,15 +6,15 @@ extends RefCounted
 const Person = preload("res://scripts/world/person.gd")
 
 const FILES := {"rickshaw": "rahim_toon", "tea": "monir_toon", "fuchka": "julekha_toon", "bus": "babu_toon",
-		"hawker": "kashem_toon", "boat": "haripada_toon"}
+		"hawker": "kashem_toon", "boat": "haripada_toon", "delivery": "ratul_toon"}
 ## What each does now and then (person.gd gesture): Kashem holds his
 ## basket in his right hand, so only nods.
-const GESTURES := {"rickshaw": "nod", "tea": "thumb", "fuchka": "wave", "bus": "call", "hawker": "nod", "boat": "row"}
+const GESTURES := {"rickshaw": "nod", "tea": "thumb", "fuchka": "wave", "bus": "call", "hawker": "nod", "boat": "row", "delivery": "wave"}
 ## Made from a cartoon turnaround rather than photos: they stand on the
 ## cartoon stage with the cartoon things, not on the street photo.
-const TOON := ["rickshaw", "tea", "fuchka", "bus", "hawker", "boat"]
+const TOON := ["rickshaw", "tea", "fuchka", "bus", "hawker", "boat", "delivery"]
 ## How far their arms come down from the model's A-pose when standing.
-const ARMS_DOWN := {"rickshaw": 0.3, "tea": 0.35, "fuchka": 0.3, "bus": 0.3, "hawker": 0.1, "boat": 0.3}
+const ARMS_DOWN := {"rickshaw": 0.3, "tea": 0.35, "fuchka": 0.3, "bus": 0.3, "hawker": 0.1, "boat": 0.3, "delivery": 0.3}
 
 
 ## A thing made from a cartoon turnaround (people/<name>.glb, no rig),

@@ -223,12 +223,22 @@ func _sync_people() -> void:
 		var seated := spot < _seats.size()
 		var p: Vector2 = _seats[spot] if seated else _standing[mini(spot - _seats.size(), _standing.size() - 1)]
 		if not _people.has(id):
-			var person := MeshInstance3D.new()
-			person.material_override = _paint_for(r)
-			person.mesh = (_sitter_meshes if seated else _stander_meshes)[int(id) % Models.PEOPLE]
-			add_child(person)
-			_people[id] = person
-			person.position = Vector3(p.x, 0.0 if seated else 0.02, p.y + (0.05 if seated else 0.0))
+			# Someone made like the cast (sitting or standing), else the
+			# plain figure.
+			var made := People.crowd_street(int(id), int(id) % 6 == 0)
+			if made != null:
+				add_child(made)
+				_people[id] = made
+				made.position = Vector3(p.x, 0.0 if seated else 0.02, p.y + (0.13 if seated else 0.0))
+				if seated:
+					made.call("sit", 0.51)
+			else:
+				var person := MeshInstance3D.new()
+				person.material_override = _paint_for(r)
+				person.mesh = (_sitter_meshes if seated else _stander_meshes)[int(id) % Models.PEOPLE]
+				add_child(person)
+				_people[id] = person
+				person.position = Vector3(p.x, 0.0 if seated else 0.02, p.y + (0.05 if seated else 0.0))
 		if _wants(r) and not _hands.has(id):
 			var hand := Node3D.new()
 			hand.position = Vector3(p.x + 0.12, 1.35 if seated else 1.75, p.y)

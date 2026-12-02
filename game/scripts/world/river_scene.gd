@@ -12,6 +12,12 @@ const RiverDay = preload("res://scripts/rules/river_day.gd")
 const Weather = preload("res://scripts/world/weather.gd")
 
 ## Seats on the planks (x, z), by boat size.
+## The drawn boat made the plain one's length, and down into the water.
+const BOAT_SCALE := 1.0
+const BOAT_SINK := -0.25
+## How high the drawn boat's floor is over the plain one's (people
+## sit on its planks, a little higher).
+const DRAWN_FLOOR := 0.25
 const SEATS_8 := [Vector2(-0.3, -2.2), Vector2(0.3, -2.2), Vector2(-0.3, -1.1), Vector2(0.3, -1.1),
 	Vector2(-0.3, 0.0), Vector2(0.3, 0.0), Vector2(-0.3, 1.1), Vector2(0.3, 1.1)]
 const SEATS_12 := [Vector2(-0.42, -2.2), Vector2(0.0, -2.2), Vector2(0.42, -2.2), Vector2(-0.42, -1.1), Vector2(0.0, -1.1),
@@ -22,6 +28,8 @@ var _boat: Node3D
 var _oars: Array[Node3D] = []
 var _oar_swing := [0.0, 0.0]
 var _riders := {}
+## The floor the people sit on: higher in the drawn boat.
+var _floor := 0.0
 var _launch_nodes := {}
 var _launch_mesh: ArrayMesh
 var _launch_paint: ShaderMaterial
@@ -245,7 +253,9 @@ func _pontoon(at: Vector3, bamboo := false) -> void:
 		bb.box(Vector3(5.0, 0.8, 22.0), Vector3(0, 0, 0), Color("6E4A3A"))
 		bb.box(Vector3(5.1, 0.1, 22.1), Vector3(0, 0.45, 0), Color("3C3F44"))
 		for z in [-10.0, 0.0, 10.0]:
-			bb.box(Vector3(0.1, 0.8, 0.1), Vector3(2.4, 0.9, z), Color("C62828"))
+			# Low mooring bollards: a tall post here stood between the
+			# camera and the boatman while docked.
+			bb.box(Vector3(0.16, 0.3, 0.16), Vector3(2.4, 0.65, z), Color("C62828"))
 	var mi := MeshInstance3D.new()
 	mi.mesh = bb.commit()
 	mi.material_override = Models.material()
@@ -280,11 +290,26 @@ func _build_boat() -> void:
 	paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
 	hull.material_override = paint
 	_boat.add_child(hull)
+	# The boat as drawn in its pictures, unless a bought paint or the
+	# roof (chhoi) is to show.
+	var drawn := People.thing("boat_toon") if look.is_empty() and not river.has("chhoi") else null
+	if drawn != null:
+		drawn.scale = Vector3.ONE * BOAT_SCALE
+		drawn.position.y = BOAT_SINK
+		_boat.add_child(drawn)
+		hull.visible = false
+		_floor = DRAWN_FLOOR
+	# Haripada Majhi himself, at the oars at the back.
+	var majhi := People.make("boat")
+	if majhi != null:
+		majhi.position = Vector3(0, _floor, 2.2)
+		_boat.add_child(majhi)
+		majhi.call("sit", 0.42, [Vector3(-0.55, 0.95, 1.7), Vector3(0.55, 0.95, 1.7)])
 	var oar_mesh := Models.boat_oar()
 	var wood := Models.material()
 	for side in [-1, 1]:
 		var pivot := Node3D.new()
-		pivot.position = Vector3(side * 0.7, 1.35, 1.8)
+		pivot.position = Vector3(side * (1.15 if _floor > 0.0 else 0.7), 1.35 if _floor == 0.0 else 1.05, 1.7)
 		_boat.add_child(pivot)
 		var oar := MeshInstance3D.new()
 		oar.mesh = oar_mesh
@@ -321,7 +346,7 @@ func _sync_riders() -> void:
 		# else the plain figure.
 		var made := People.crowd_street(id, id % 5 == 0)
 		if made != null:
-			made.position = Vector3(at_seat.x, 0.0, at_seat.y + 0.1)
+			made.position = Vector3(at_seat.x, _floor, at_seat.y + 0.1)
 			made.set_meta("seat", seat)
 			_boat.add_child(made)
 			made.call("sit", 0.33)
@@ -352,8 +377,9 @@ func _place_boat(dt: float, snap := false) -> void:
 	for i in 2:
 		_oar_swing[i] = move_toward(_oar_swing[i], 0.0, dt * 2.5)
 		_oars[i].rotation.x = -_oar_swing[i] * 0.9
-	var back := Vector3(-h * 11.0, 5.5, 0.0)
-	var look_at_point := _boat.position + Vector3(h * 16.0, 0.5, 0.0)
+	# Close enough to see who is aboard, the river ahead over them.
+	var back := Vector3(-h * 7.5, 4.0, 0.0)
+	var look_at_point := _boat.position + Vector3(h * 16.0, -0.8, 0.0)
 	var cam := _boat.position + back
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - dt)
@@ -772,3 +798,8 @@ func _end_day() -> void:
 func _again() -> void:
 	CrashWatch.start("boat")
 	get_tree().reload_current_scene.call_deferred()
+
+
+## The boatman's song on the river, not the bus's.
+func _tune() -> String:
+	return "tune_river"

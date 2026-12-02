@@ -340,17 +340,20 @@ func _ready() -> void:
 		var outfit := progress.worn("rickshaw", "outfit")
 		_rider_paint = Models.traffic_material(PackedColorArray([Color(str(outfit.get("shirt", "E8892B"))), Color(str(outfit.get("lower", "2D5D8A")))]), false)
 		(rickshaw.get_meta("rider") as MeshInstance3D).material_override = _rider_paint
-	if mode != "delivery":
-		# Rahim Chacha as he really looks (people.gd), if his model is here.
-		_person = People.make("rickshaw")
-		if _person != null and _person.has_rig():
-			rickshaw.add_child(_person)
-			_person.ride()
+	if rickshaw.has_meta("cyclist"):
+		(rickshaw.get_meta("cyclist") as MeshInstance3D).material_override = _paint
+	# Rahim Chacha (or Ratul on his cycle) as he really looks (people.gd),
+	# if his model is here.
+	_person = People.make("delivery" if mode == "delivery" else "rickshaw")
+	if _person != null and _person.has_rig():
+		rickshaw.add_child(_person)
+		_person.ride()
+		if mode != "delivery":
 			_person.wear(progress.worn("rickshaw", "outfit"))
-			(rickshaw.get_meta("rider") as MeshInstance3D).visible = false
-		elif _person != null:
-			_person.free()
-			_person = null
+		(rickshaw.get_meta("cyclist" if mode == "delivery" else "rider") as MeshInstance3D).visible = false
+	elif _person != null:
+		_person.free()
+		_person = null
 	var plain := Models.material()
 	for w in rickshaw.get_meta("wheels"):
 		if not real:
@@ -1258,12 +1261,17 @@ func _night_guard(map: RoadMap, at: Vector2i) -> Node3D:
 	node.position = City._side(map, at) + Vector3(0, 0.15, 0)
 	var face := City.centre(at) - node.position
 	node.rotation.y = atan2(-face.x, -face.z)
-	var body := MeshInstance3D.new()
-	body.mesh = _person_mesh if _person_mesh != null else Models.person()
-	var paint := Models.traffic_material(PackedColorArray([Color("8C7A4B"), Color("3E3A2E")]), false)
-	paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
-	body.material_override = paint
-	node.add_child(body)
+	# Made like the cast if the game has him, else the plain figure.
+	var made := People.crowd_named("p_worker")
+	if made != null:
+		node.add_child(made)
+	else:
+		var body := MeshInstance3D.new()
+		body.mesh = _person_mesh if _person_mesh != null else Models.person()
+		var paint := Models.traffic_material(PackedColorArray([Color("8C7A4B"), Color("3E3A2E")]), false)
+		paint.set_shader_parameter("custom_data", Vector4(0, 0, 0, 1))
+		body.material_override = paint
+		node.add_child(body)
 	var torch := OmniLight3D.new()
 	torch.position = Vector3(0.3, 1.2, -0.3)
 	torch.light_color = Color("FFE7A0")
@@ -1764,11 +1772,17 @@ func _friend_stall(map: RoadMap, place: Dictionary) -> Node3D:
 	node.position = City._side(map, at) + Vector3(0, 0.15, 0)
 	# The counter faces the road.
 	node.rotation.y = atan2(inward.x, inward.z)
-	var stall := MeshInstance3D.new()
-	stall.mesh = Models.tea_stall()
-	stall.material_override = Models.material()
-	stall.scale = Vector3.ONE * 0.8
-	node.add_child(stall)
+	# The stall as drawn in its pictures, or the plain one.
+	var drawn := People.thing("tea_stall_toon")
+	if drawn != null:
+		drawn.scale = Vector3.ONE * 1.05
+		node.add_child(drawn)
+	else:
+		var stall := MeshInstance3D.new()
+		stall.mesh = Models.tea_stall()
+		stall.material_override = Models.material()
+		stall.scale = Vector3.ONE * 0.8
+		node.add_child(stall)
 	var board := City._sign(RoadMap.place_name(place, strings.lang), Vector3(0, 3.0, 0), 44, Look.MAGENTA)
 	node.add_child(board)
 	return node

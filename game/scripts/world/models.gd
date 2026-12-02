@@ -656,13 +656,18 @@ static func player_bicycle(box: Color, frame: Color) -> Node3D:
 	b.box(Vector3(0.46, 0.44, 0.44), Vector3(0, 1.1, 0.52), Color.WHITE, Vector3.ZERO, PAINT_A)
 	b.box(Vector3(0.47, 0.07, 0.45), Vector3(0, 1.12, 0.52), Color("F4F1E8"))
 	b.box(Vector3(0.48, 0.04, 0.46), Vector3(0, 1.33, 0.52), Color.WHITE, Vector3.ZERO, PAINT_A)
-	# Ratul, pedalling, and a cap.
-	_body(b, Vector3(0, 0.95, 0.2), true, true, true)
-	b.cyl(0.13, 0.08, Vector3(0, 1.86, 0.18), Color.WHITE, Vector3.ZERO, 10, PAINT_A)
-	b.box(Vector3(0.18, 0.02, 0.12), Vector3(0, 1.83, 0.06), Color.WHITE, Vector3.ZERO, PAINT_A)
 	var mi := MeshInstance3D.new()
 	mi.mesh = b.commit()
 	root.add_child(mi)
+	# Ratul, pedalling, and a cap: a mesh of his own, hidden when his
+	# real model (people.gd) rides instead.
+	var rb := Builder.new()
+	_body(rb, Vector3(0, 0.95, 0.2), true, true, true)
+	rb.cyl(0.13, 0.08, Vector3(0, 1.86, 0.18), Color.WHITE, Vector3.ZERO, 10, PAINT_A)
+	rb.box(Vector3(0.18, 0.02, 0.12), Vector3(0, 1.83, 0.06), Color.WHITE, Vector3.ZERO, PAINT_A)
+	var cyclist := MeshInstance3D.new()
+	cyclist.mesh = rb.commit()
+	root.add_child(cyclist)
 	var wheels: Array[Node3D] = []
 	for at in [Vector3(0, 0.34, -0.55), Vector3(0, 0.34, 0.58)]:
 		var wb := Builder.new()
@@ -675,6 +680,11 @@ static func player_bicycle(box: Color, frame: Color) -> Node3D:
 	root.set_meta("wheels", wheels)
 	root.set_meta("body", mi)
 	root.set_meta("colours", [box, frame])
+	root.set_meta("cyclist", cyclist)
+	# Where a rider sits, pedals and holds on (person.gd ride).
+	root.set_meta("saddle", Vector3(0, 0.945, 0.16))
+	root.set_meta("crank", Vector3(0, 0.38, 0.06))
+	root.set_meta("grip", Vector3(0.28, 1.0, -0.42))
 	return root
 
 

@@ -6,8 +6,9 @@ extends AudioStreamPlayer
 
 const SETTINGS := "user://settings.cfg"
 
-## Which tune: "tune" (home), "tune_rickshaw", "tune_tea", "tune_bus",
-## "tune_festival". Set before the player is added.
+## Which tune: "tune_theme" (home), "tune_rickshaw", "tune_tea",
+## "tune_bus", "tune_river", "tune_festival". Set before the player is
+## added.
 var track := "tune"
 
 
