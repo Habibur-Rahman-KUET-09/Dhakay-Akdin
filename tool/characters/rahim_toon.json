@@ -70,7 +70,7 @@
       "keep": 0.2
     }
   },
-  "max_texture": 2048,
+  "max_texture": 1024,
   "roughness": 0.62,
   "skin_tone": [
     0.62,
@@ -142,7 +142,7 @@
       "colour": "2B4C7E"
     },
     "texture": {
-      "body": 2048,
+      "body": 1024,
       "cloth": 1024
     },
     "hair_cap": {
@@ -153,7 +153,7 @@
     "ai_mesh": "rahim_toon.ai.glb",
     "ai_source": "made/rahim_toon.hunyuan3d-2mv.0.glb",
     "ai": {
-      "faces": 45000,
+      "faces": 12000,
       "bake_normals": true
     },
     "view_power": 6.0,

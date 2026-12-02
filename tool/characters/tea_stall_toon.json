@@ -2,8 +2,8 @@
   "about": "Monir Mama's tea stall as a cartoon (front and side views). Made by make_prop.py from the AI's shape (ai3d) and the views in ref/.",
   "prop": {
     "height": 2.6,
-    "faces": 30000,
-    "texture": 2048
+    "faces": 10000,
+    "texture": 1024
   },
   "photos": {
     "ai_mesh": "tea_stall_toon.ai.glb",
