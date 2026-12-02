@@ -70,7 +70,7 @@
       "keep": 0.2
     }
   },
-  "max_texture": 512,
+  "max_texture": 2048,
   "roughness": 0.62,
   "skin_tone": [
     0.62,
@@ -142,8 +142,8 @@
       "colour": "2B4C7E"
     },
     "texture": {
-      "body": 512,
-      "cloth": 512
+      "body": 2048,
+      "cloth": 1024
     },
     "hair_cap": {
       "brow": 0.035,
@@ -153,7 +153,7 @@
     "ai_mesh": "babu_toon.ai.glb",
     "ai_source": "made/babu_toon.hunyuan3d-2mv.0.glb",
     "ai": {
-      "faces": 6000,
+      "faces": 45000,
       "bake_normals": true
     },
     "view_power": 6.0,

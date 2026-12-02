@@ -36,6 +36,6 @@ godot --path game --resolution 540x960 -s res://tests/shots.gd -- shots   # স�
 godot --path game                                                         # খেলা
 ```
 
-APK ৪০ MB-এর নিচে রাখা হয় (arm32 বড়টা)।
+চরিত্র আর জিনিসের মডেল পুরো মানে রাখা হয় (৪৫০০০ মুখ, ছবি ১০২৪ px): দেখতে সুন্দর হওয়াটা APK-র ৪০ MB সীমার চেয়ে আগে।
 
 ম্যাপের তথ্য: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL 1.0। গেমের পর্দাতেও লেখা থাকে।
