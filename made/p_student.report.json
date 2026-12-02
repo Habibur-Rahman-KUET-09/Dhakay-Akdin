@@ -130,45 +130,47 @@
    0.0506
   ]
  },
- "ai_faces": 3000,
+ "ai_faces": 12000,
  "ai_landmarks": {
   "sole": 0.0,
-  "chin": 1.2859,
-  "mouth": 1.3469,
-  "eyes": 1.426,
-  "skull": 1.5594,
+  "chin": 1.2816,
+  "mouth": 1.3426,
+  "eyes": 1.4217,
+  "skull": 1.5551,
   "ear_x": [
-   -0.13137491047382355,
-   0.13715757429599762
+   -0.1272648125886917,
+   0.13601335883140564
   ],
   "head_y": [
-   -0.21140697598457336,
-   0.05066734924912453
+   -0.21205782890319824,
+   0.058516889810562134
   ],
   "nose": [
-   0.0053,
-   -0.2114,
-   1.3825
+   0.0052,
+   -0.2121,
+   1.3782
   ],
-  "shift": -0.0017
+  "shift": -0.006
  },
  "painted": {
-  "ai_body": 256277
+  "ai_body": 1048576
  },
  "ai_normal_map": {
-  "ai_body": 0
+  "ai_body": 2048
  },
- "ai_arm_tubes": 175,
- "ai_split_arms": 191,
- "ai_cut_webs": 36,
+ "ai_arm_tubes": 619,
+ "ai_split_arms": 808,
+ "ai_cut_webs": 63,
  "meshes": {
-  "ai_body": 2964
+  "ai_body": 11937
  },
  "materials": {
   "ai_body_photo": [
    "BSDF_PRINCIPLED",
    "OUTPUT_MATERIAL",
-   "TEX_IMAGE"
+   "TEX_IMAGE",
+   "TEX_IMAGE",
+   "NORMAL_MAP"
   ],
   "Dots Stroke": [],
   "Material": [
@@ -194,5 +196,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 217800
+ "glb_bytes": 828784
 }

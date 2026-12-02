@@ -6,12 +6,12 @@
   1.85,
   1.85
  ],
- "faces": 12000,
+ "faces": 60000,
  "views": [
   "front",
   "side",
   "back"
  ],
- "texels": 1024641,
- "glb_bytes": 781848
+ "texels": 16777216,
+ "glb_bytes": 4028352
 }
