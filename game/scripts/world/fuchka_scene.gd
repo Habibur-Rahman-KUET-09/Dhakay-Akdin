@@ -299,7 +299,7 @@ func _build_cart(map: RoadMap, tile: Vector2i) -> void:
 			julekha.position = Vector3(-1.3, 0.0, -0.1)
 			julekha.rotation.y = -0.35
 		_cart.add_child(julekha)
-		julekha.call("stand", 0.3)
+		julekha.call("stand", 0.12)
 		khala.visible = false
 	_cart.add_child(khala)
 	var mesh := Models.person()

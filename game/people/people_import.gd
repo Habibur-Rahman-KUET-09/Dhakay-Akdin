@@ -1,19 +1,15 @@
-## Run by Godot when it imports a photo person (people/*.glb, set in the
-## .import file): frees the arms from the sides (world/unweb.gd) once,
-## here, with levels of detail, so the phone need not.
+## Run by Godot when it imports a person (people/*.glb, set in the .import
+## file). It used to cut the arms free here (world/unweb.gd): no longer.
 @tool
 extends EditorScenePostImport
 
-const Unweb = preload("res://scripts/world/unweb.gd")
-
 
 func _post_import(scene: Node) -> Object:
-	var skel := _find(scene, "Skeleton3D") as Skeleton3D
-	if skel == null:
-		return scene
-	for mi in scene.find_children("*", "MeshInstance3D", true, false):
-		var cut := Unweb.free_arms(mi, skel, true)
-		print("people_import: %s: %d faces between the arms and the body taken out" % [mi.name, cut])
+	# Nothing is cut any more: the faces it took out between the arms and
+	# the body left holes at every sleeve and armpit ("cut hands"). The
+	# characters workflow already gives each corner to the arm or the body
+	# (photo_fit.arm_tubes, split_arms) and, for those whose arms reach
+	# far, takes out the webs below the elbows (cut_webs).
 	return scene
 
 

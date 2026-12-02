@@ -349,7 +349,7 @@ func _build_stall(map: RoadMap, tile: Vector2i) -> void:
 			monir.position = Vector3(1.5, 0.0, -0.3)
 			monir.rotation.y = 0.35
 		_stall.add_child(monir)
-		monir.call("stand", 0.3)
+		monir.call("stand", 0.12)
 		mama.visible = false
 	var bench := MeshInstance3D.new()
 	bench.mesh = Models.bench()

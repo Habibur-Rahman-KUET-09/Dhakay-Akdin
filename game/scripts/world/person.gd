@@ -4,7 +4,6 @@
 ## Made by People.make(who); faces -Z like the cartoon heroes.
 extends Node3D
 
-const Unweb = preload("res://scripts/world/unweb.gd")
 
 ## The rig's bones used here, by name (MPFB's "game_engine" rig).
 const BONES := ["spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r",
@@ -76,8 +75,6 @@ func setup(scene: PackedScene, p_gesture: String) -> Node3D:
 			_rest[b] = _skel.get_bone_rest(i).basis.get_rotation_quaternion()
 	for m in find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if _skel != null:
-			Unweb.free_arms(m, _skel)
 	return self
 
 
@@ -97,7 +94,7 @@ static func _find_skeleton(n: Node) -> Skeleton3D:
 
 ## Standing at rest, once (arms down by `down` from the A-pose): for the
 ## many side characters that are not moved every frame.
-func stand(down := 0.3) -> void:
+func stand(down := 0.12) -> void:
 	if _skel == null or not has_rig():
 		return
 	sitting = false

@@ -14,7 +14,9 @@ const GESTURES := {"rickshaw": "nod", "tea": "thumb", "fuchka": "wave", "bus": "
 ## cartoon stage with the cartoon things, not on the street photo.
 const TOON := ["rickshaw", "tea", "fuchka", "bus", "hawker", "boat", "delivery"]
 ## How far their arms come down from the model's A-pose when standing.
-const ARMS_DOWN := {"rickshaw": 0.3, "tea": 0.35, "fuchka": 0.3, "bus": 0.3, "hawker": 0.1, "boat": 0.3, "delivery": 0.3}
+## Little: further, the arm goes in through the sleeve and the shirt's
+## side (the AI's shape is one skin) and shows as torn cloth.
+const ARMS_DOWN := {"rickshaw": 0.12, "tea": 0.12, "fuchka": 0.12, "bus": 0.12, "hawker": 0.1, "boat": 0.12, "delivery": 0.12}
 
 
 ## A thing made from a cartoon turnaround (people/<name>.glb, no rig),
