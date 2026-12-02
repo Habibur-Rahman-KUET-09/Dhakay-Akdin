@@ -118,6 +118,46 @@ class GoogleSignInPlugin(godot: Godot) : GodotPlugin(godot) {
         }.start()
     }
 
+    /** The evening reminder: every day at hour:minute, unless played. */
+    @UsedByGodot
+    fun setReminder(hour: Int, minute: Int, title: String, text: String, channelName: String) {
+        val activity = activity ?: return
+        Reminder.set(activity.applicationContext, hour, minute, title, text, channelName)
+    }
+
+    @UsedByGodot
+    fun cancelReminder() {
+        val activity = activity ?: return
+        Reminder.cancel(activity.applicationContext)
+    }
+
+    /** Today was played: no reminder tonight. */
+    @UsedByGodot
+    fun markPlayed() {
+        val activity = activity ?: return
+        Reminder.played(activity.applicationContext)
+    }
+
+    /** Whether the phone lets the game show notifications. */
+    @UsedByGodot
+    fun notificationsAllowed(): Boolean {
+        val activity = activity ?: return false
+        return androidx.core.app.NotificationManagerCompat.from(activity).areNotificationsEnabled()
+    }
+
+    /** Asks the player (Android 13 and later) to allow notifications. */
+    @UsedByGodot
+    fun askNotifications() {
+        val activity = activity ?: return
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            activity.runOnUiThread {
+                androidx.core.app.ActivityCompat.requestPermissions(
+                    activity, arrayOf("android.permission.POST_NOTIFICATIONS"), 1907
+                )
+            }
+        }
+    }
+
     /** The phone's share sheet with a video the game made (under share/). */
     @UsedByGodot
     fun shareVideo(path: String, text: String) {

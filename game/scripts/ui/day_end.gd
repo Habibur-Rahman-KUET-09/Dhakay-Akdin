@@ -97,6 +97,7 @@ func _ready() -> void:
 	page.add_child(sub)
 	page.add_child(_money_card())
 	page.add_child(_progress_card())
+	page.add_child(_tomorrow_card())
 	if str(info.get("share", "")) != "":
 		page.add_child(_share_card())
 	_let_scroll(margin)
@@ -429,6 +430,36 @@ func _share(way: String) -> void:
 
 
 ## XP towards the next level, what a new level opens, and the extras.
+## Tomorrow: the streak and what it pays, a new card, what opens next.
+func _tomorrow_card() -> Control:
+	var panel := _card()
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	panel.add_child(col)
+	col.add_child(Look.label(s.t("tmrTitle"), 17, true))
+	var t := progress.tomorrow()
+	var pays := s.t("tmrHood") if str(t.gift) != "" else s.t("plusStars", {"n": int(t.stars)})
+	col.add_child(_tomorrow_row("flame", s.t("tmrStreak", {"n": int(t.streak), "pays": pays})))
+	col.add_child(_tomorrow_row("plate_tiger", s.t("tmrCard")))
+	if str(t.feature) != "":
+		var what := s.t("feat_" + str(t.feature))
+		col.add_child(_tomorrow_row("bulb", s.t("tmrFeature", {"what": what}) if int(t.feature_days) <= 1 else s.t("tmrFeatureIn", {"what": what, "n": int(t.feature_days)})))
+	if str(t.character) != "":
+		col.add_child(_tomorrow_row("people", s.t("tmrCharacter", {"name": s.t(NAMES.get(str(t.character), "rickshawName")), "n": int(t.character_level)})))
+	return panel
+
+
+func _tomorrow_row(icon_name: String, text: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(Look.icon(icon_name, 24, Look.MAGENTA))
+	var l := Look.label(text, 15, false)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	return row
+
+
 func _progress_card() -> Control:
 	var panel := _card()
 	var col := VBoxContainer.new()

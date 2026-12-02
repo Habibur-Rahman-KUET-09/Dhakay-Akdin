@@ -6011,6 +6011,146 @@
   "en": "Ostad (the driver)",
   "bx": "Ostad (bus chalok)"
  },
+ "volumes": {
+  "bn": "শব্দের মাত্রা",
+  "en": "How loud",
+  "bx": "Shobder matra"
+ },
+ "vol_Music": {
+  "bn": "গান",
+  "en": "Music",
+  "bx": "Gaan"
+ },
+ "vol_Voice": {
+  "bn": "কথা",
+  "en": "Voices",
+  "bx": "Kotha"
+ },
+ "vol_Street": {
+  "bn": "রাস্তার শব্দ",
+  "en": "Street sounds",
+  "bx": "Rastar shobdo"
+ },
+ "reminder": {
+  "bn": "সন্ধ্যায় মনে করানো",
+  "en": "Evening reminder",
+  "bx": "Shondhay mone korano"
+ },
+ "reminderHelp": {
+  "bn": "সন্ধ্যা সাড়ে ৭টায় ফোনে একবার মনে করিয়ে দেবে, যদি সেদিন খেলা না হয়ে থাকে। কিছুই বাইরে যায় না।",
+  "en": "At half past seven in the evening, one reminder on the phone if you have not played that day. Nothing leaves the phone.",
+  "bx": "Shondha sare 7tay phone e ekbar mone koriye debe, jodi shedin khela na hoye thake. Kichui baire jay na."
+ },
+ "reminderTitle": {
+  "bn": "রহিম চাচা অপেক্ষা করছেন",
+  "en": "Rahim Chacha is waiting",
+  "bx": "Rahim Chacha opekkha korchen"
+ },
+ "reminderText": {
+  "bn": "আজকের দিনটা এখনো খেলা হয়নি। মিরপুরের মোড়ে যাত্রীরা দাঁড়িয়ে আছে, চলেন মামা!",
+  "en": "Today is not played yet. Passengers are waiting at the Mirpur crossing, let's go!",
+  "bx": "Ajker dinta ekhono khela hoyni. Mirpurer more jatrira dariye ache, cholen mama!"
+ },
+ "pausedTitle": {
+  "bn": "থেমে আছে",
+  "en": "Paused",
+  "bx": "Theme ache"
+ },
+ "pausedLine": {
+  "bn": "যেখানে ছিলেন, সেখান থেকেই চলবে।",
+  "en": "It carries on just where you were.",
+  "bx": "Jekhane chilen, shekhan thekei cholbe."
+ },
+ "pausedGo": {
+  "bn": "চালিয়ে যান",
+  "en": "Carry on",
+  "bx": "Chaliye jan"
+ },
+ "autoLow": {
+  "bn": "ফোনটা একটু ধীর চলছে, তাই হালকা গ্রাফিক্স চালু করলাম। সেটিংসে বদলানো যায়।",
+  "en": "The phone is running slowly, so lighter graphics are on now. You can change it in the settings.",
+  "bx": "Phone ta ektu dhir cholche, tai halka graphics chalu korlam. Settings e bodlano jay."
+ },
+ "setGift": {
+  "bn": "সেটের উপহার: {what}!",
+  "en": "The set's gift: {what}!",
+  "bx": "Seter upohar: {what}!"
+ },
+ "setGiftWill": {
+  "bn": "পুরো সেট হলে উপহার: {what}",
+  "en": "A whole set gives: {what}",
+  "bx": "Puro set hole upohar: {what}"
+ },
+ "setGiftGot": {
+  "bn": "উপহার পেয়েছেন: {what}",
+  "en": "Gift won: {what}",
+  "bx": "Upohar peyechen: {what}"
+ },
+ "tmrTitle": {
+  "bn": "কাল আবার আসলে",
+  "en": "Come back tomorrow",
+  "bx": "Kal abar ashle"
+ },
+ "tmrStreak": {
+  "bn": "টানা {n} দিন: {pays}",
+  "en": "{n} days in a row: {pays}",
+  "bx": "Tana {n} din: {pays}"
+ },
+ "tmrHood": {
+  "bn": "রিকশায় উৎসবের হুড!",
+  "en": "a festive hood for the rickshaw!",
+  "bx": "Rickshay utshober hood!"
+ },
+ "tmrCard": {
+  "bn": "আরেকটা কার্ড, হয়তো নতুনটা",
+  "en": "Another card, maybe a new one",
+  "bx": "Arekta card, hoyto notunta"
+ },
+ "tmrFeature": {
+  "bn": "কাল খুলবে: {what}",
+  "en": "Opens tomorrow: {what}",
+  "bx": "Kal khulbe: {what}"
+ },
+ "tmrFeatureIn": {
+  "bn": "{n} দিন পর খুলবে: {what}",
+  "en": "Opens in {n} days: {what}",
+  "bx": "{n} din por khulbe: {what}"
+ },
+ "tmrCharacter": {
+  "bn": "মহল্লা লেভেল {n}-এ আসবেন {name}",
+  "en": "{name} comes at mohalla level {n}",
+  "bx": "Mohalla level {n} e ashben {name}"
+ },
+ "guide_0": {
+  "bn": "আসসালামু আলাইকুম! আমি রহিম, মিরপুরে রিকশা চালাই। আজ আমার একটা দিন আপনার হাতে।",
+  "en": "Assalamu alaikum! I am Rahim, I pedal a rickshaw in Mirpur. Today one of my days is in your hands.",
+  "bx": "Assalamu alaikum! Ami Rahim, Mirpure rickshaw chalai. Aaj amar ekta din apnar hate."
+ },
+ "guide_1": {
+  "bn": "নিচের বড় সবুজ বোতাম চাপলেই দিন শুরু। রাস্তায় কেউ হাত তুললে তার কাছে গিয়ে থামেন, ভাড়া ঠিক করে পৌঁছে দেন।",
+  "en": "Tap the big green button below to start the day. When someone waves on the road, stop by them, agree the fare and take them there.",
+  "bx": "Nicher boro shobuj button chaplei din shuru. Rastay keu hat tulle tar kache giye thamen, bhara thik kore pouche den."
+ },
+ "guide_2": {
+  "bn": "দিন শেষে পাবেন টাকা, তারা আর একটা কার্ড। টাকার একটু যায় সুমির স্কুলে, একটু মহল্লার তহবিলে।",
+  "en": "At the day's end you get money, stars and a card. Some money goes to Sumi's school, some to the mohalla fund.",
+  "bx": "Din shes e paben taka, tara ar ekta card. Takar ektu jay Sumir school e, ektu mohallar tohobile."
+ },
+ "guide_3": {
+  "bn": "যত খেলবেন, তত নতুন মানুষ আসবে: মনির মামা, বাবু, জুলেখা খালা আরও অনেকে। চলেন মামা, শুরু করি!",
+  "en": "The more you play, the more people come: Monir Mama, Babu, Julekha Khala and more. Come on, let's start!",
+  "bx": "Joto khelben, toto notun manush ashbe: Monir Mama, Babu, Julekha Khala aro onek. Cholen mama, shuru kori!"
+ },
+ "guideSkip": {
+  "bn": "বাদ দিন",
+  "en": "Skip",
+  "bx": "Baad din"
+ },
+ "guideGo": {
+  "bn": "শুরু করি!",
+  "en": "Let's start!",
+  "bx": "Shuru kori!"
+ },
  "stopCredits": {
   "bn": "বাস স্টপের ছবি (Wikimedia Commons)",
   "en": "Bus stop photos (Wikimedia Commons)",

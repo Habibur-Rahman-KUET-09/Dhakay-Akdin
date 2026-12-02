@@ -30,6 +30,9 @@ static func lines(got: Dictionary, s: Strings) -> Array:
 			out.append(s.t("cardAgain", {"name": name, "n": int(card.tara)}))
 		if str(card.set_done) != "":
 			out.append(s.t("cardSetDone", {"n": int(card.tara)}))
+			var gift: Array = card.get("gift", [])
+			if gift.size() == 2:
+				out.append(s.t("setGift", {"what": s.t("look_" + str(gift[1]))}))
 	if got.get("rank_up", false):
 		out.append(s.t("rankUp", {"rank": s.t("rank_" + str(got.get("rank_id", "")))}))
 	return out

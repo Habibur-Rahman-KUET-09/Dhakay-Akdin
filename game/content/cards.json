@@ -1,8 +1,9 @@
 {
- "about": "The Dhaka card album (rules/cards.gd): one card after every day played, from the set that suits the character; a festival day gives that festival's card. A card already held turns into stars; a whole set pays its stars once.",
+ "about": "The Dhaka card album (rules/cards.gd): one card after every day played, from the set that suits the character; a festival day gives that festival's card. A card already held turns into stars; a whole set pays its stars once. A whole set also gives its gift (\"gift\": a look, [who, id], given as the season pass gives one).",
  "sets": [
   {
    "id": "places",
+   "gift": ["rickshaw", "plate_shapla"],
    "icon": "town",
    "colour": "1E6FB0",
    "who": [
@@ -84,6 +85,7 @@
   },
   {
    "id": "food",
+   "gift": ["tea", "sign_star"],
    "icon": "kettle",
    "colour": "C2185B",
    "who": [
@@ -165,6 +167,7 @@
   },
   {
    "id": "rides",
+   "gift": ["rickshaw", "plate_boat"],
    "icon": "rickshaw",
    "colour": "2E9E6B",
    "who": [
@@ -247,6 +250,7 @@
   },
   {
    "id": "festivals",
+   "gift": ["rickshaw", "outfit_eid"],
    "icon": "star",
    "colour": "F08A24",
    "who": [],

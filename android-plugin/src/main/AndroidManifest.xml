@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The evening reminder (off until the player turns it on). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application>
+        <receiver
+            android:name="com.pranerdhaka.googlesignin.ReminderReceiver"
+            android:exported="false" />
         <!-- Godot finds v2 plugins by this entry: name, then class. -->
         <meta-data
             android:name="org.godotengine.plugin.v2.GoogleSignIn"

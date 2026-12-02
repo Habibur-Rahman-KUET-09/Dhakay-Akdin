@@ -81,6 +81,7 @@ static func lines_of(speaker: String) -> Array:
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	add_child(_player)
+	_player.bus = "Voice"
 	_player.finished.connect(_next)
 
 

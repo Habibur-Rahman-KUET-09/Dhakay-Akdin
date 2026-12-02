@@ -26,6 +26,7 @@ static func save_wanted(value: bool) -> void:
 
 
 func _ready() -> void:
+	bus = "Music"
 	stream = load("res://sounds/%s.ogg" % track)
 	finished.connect(_again)
 	if wanted():

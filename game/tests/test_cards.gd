@@ -1,6 +1,7 @@
 ## The Dhaka card album (cards.gd).
 extends "res://tests/check.gd"
 
+const Goods = preload("res://scripts/rules/goods.gd")
 const Cards = preload("res://scripts/rules/cards.gd")
 const Balance = preload("res://scripts/rules/balance.gd")
 
@@ -28,6 +29,13 @@ func test_new_cards_repeats_and_a_whole_set() -> void:
 	got = Cards.give(save, b, "karwan_bazar")
 	eq(str(got.set_done), "places", "the set is whole")
 	eq(int(save.tara), 1 + 15, "and pays 15 stars")
+	eq(got.get("gift", []), ["rickshaw", "plate_shapla"], "and gives its gift")
+	check((save.get("cosmetics", []) as Array).has("plate_shapla"), "the plate is Rahim Chacha's now")
+	for st in Cards.sets():
+		var gift := Cards.gift_of(str(st.id))
+		eq(gift.size(), 2, "every set has a gift: " + str(st.id))
+		if gift.size() == 2:
+			check(not Goods.look(str(gift[0]), str(gift[1])).is_empty(), "a real look: %s" % [gift])
 
 
 func test_a_day_draws_from_its_set_or_the_festival() -> void:

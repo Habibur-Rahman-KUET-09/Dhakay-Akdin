@@ -75,7 +75,16 @@ static func set_for(who: String) -> String:
 	return ""
 
 
-## Gives a card: new ({id, new: true, set_done: set id or "", tara}) or a
+## What a whole set gives besides stars: [who, look id], or [].
+static func gift_of(set_id: String) -> Array:
+	for s in sets():
+		if s.id == set_id:
+			return s.get("gift", [])
+	return []
+
+
+## Gives a card: new ({id, new: true, set_done: set id or "", tara, gift:
+## [who, look] when the set's gift came with it}) or a
 ## repeat (turned into stars). Stars are added to the save.
 static func give(save: Dictionary, b: Balance, id: String) -> Dictionary:
 	var c := card(id)
@@ -97,6 +106,14 @@ static func give(save: Dictionary, b: Balance, id: String) -> Dictionary:
 			album.sets_paid.append(set_id)
 			out.set_done = set_id
 			out.tara = int(b.n("cards.set_tara"))
+			# And the set's gift: a look, given (as the season pass does).
+			var gift: Array = gift_of(set_id)
+			if gift.size() == 2:
+				if not save.has("cosmetics"):
+					save["cosmetics"] = []
+				if not (save.cosmetics as Array).has(str(gift[1])):
+					save.cosmetics.append(str(gift[1]))
+				out["gift"] = gift
 	save["tara"] = int(save.get("tara", 0)) + int(out.tara)
 	return out
 

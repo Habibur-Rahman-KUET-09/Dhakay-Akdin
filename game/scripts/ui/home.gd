@@ -22,11 +22,15 @@ const Cloud = preload("res://scripts/ui/cloud.gd")
 const Calendar = preload("res://scripts/rules/calendar.gd")
 const Music = preload("res://scripts/ui/music.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
+const People = preload("res://scripts/world/people.gd")
 const Sfx = preload("res://scripts/ui/sfx.gd")
 const Activity = preload("res://scripts/ui/activity.gd")
 const Driving = preload("res://scripts/ui/driving.gd")
 const Goods = preload("res://scripts/rules/goods.gd")
 const CardArt = preload("res://scripts/ui/card_art.gd")
+const Volumes = preload("res://scripts/ui/volumes.gd")
+const DayGuard = preload("res://scripts/ui/day_guard.gd")
+const Reminder = preload("res://scripts/ui/reminder.gd")
 ## Each character's small picture (textures/ui/<name>.png, tool/make_faces.py).
 const CAST_FACE := {"rickshaw": "rahim", "tea": "monir", "bus": "babu", "fuchka": "julekha", "delivery": "ratul",
 		"hawker": "kashem", "boat": "haripada"}
@@ -93,6 +97,10 @@ var _shop_who := ""
 var _settings_open := false
 ## The voice check (from the settings): every speaker's lines to hear.
 var _voice_check_open := false
+## The first-day guide's step (0..GUIDE_STEPS-1), or -1 when not shown.
+var _guide_at := -1
+var _guide_voice: Voice
+const GUIDE_STEPS := 4
 var _check_player: AudioStreamPlayer
 var _check_queue: Array = []
 ## Which of each speaker's lines plays next.
@@ -132,6 +140,7 @@ var _hold_pos := Vector2.ZERO
 
 
 func _ready() -> void:
+	Volumes.setup(get_tree())
 	s.lang = Strings.saved_lang()
 	_crash = CrashWatch.last_crash()
 	# A crash in a 3D scene: next time, go easy on the graphics chip.
@@ -193,10 +202,12 @@ func _build() -> void:
 		_voice_check()
 	if _story_at >= 0:
 		_story_view()
+	if _guide_at >= 0:
+		_guide()
 	for c in get_children():
 		if c is StoryPlayer:
 			move_child(c, -1)
-	if _page == "hub" and _sheet == "" and not _settings_open and _story_at < 0:
+	if _page == "hub" and _sheet == "" and not _settings_open and _story_at < 0 and _guide_at < 0:
 		_family_scene.call_deferred()
 		var fresh := Unlocks.newly_open(progress.data)
 		if not fresh.is_empty():
@@ -208,6 +219,11 @@ func _build() -> void:
 func enter() -> void:
 	# Whether Dhaka had fog this morning (for the street's winter fog).
 	LiveWeather.refresh(self, progress.date())
+	# The evening reminder, as the settings say (and in today's language).
+	Reminder.apply(s)
+	# The very first time: Rahim Chacha tells the new player how it goes.
+	if int(progress.data.get("day", 0)) == 0 and not bool(progress.data.get("guided", false)):
+		_guide_at = 0
 	_title_done = true
 	_page = "hub"
 	_build()
@@ -3298,6 +3314,12 @@ func _settings() -> void:
 	check.name = "VoiceCheck"
 	check.pressed.connect(_open_voice_check)
 	rows.append(check)
+	# How loud each of the three is.
+	rows.append(Look.label(s.t("volumes"), 16, true))
+	for bus in Volumes.BUSES:
+		rows.append(_volume_row(bus))
+	rows.append(_choice_row(s.t("reminder"), [s.t("musicOn"), s.t("musicOff")], 0 if Reminder.wanted() else 1, func(i): _set_reminder(i == 0), "Reminder_", ["on", "off"]))
+	rows.append(Look.label(s.t("reminderHelp"), 13, false, Look.MUTED))
 	rows.append(_choice_row(s.t("hands"), [s.t("musicOn"), s.t("musicOff")], 0 if Activity.wanted() else 1, func(i): _set_hands(i == 0), "Hands_", ["on", "off"]))
 	rows.append(_choice_row(s.t("easyDriving"), [s.t("musicOn"), s.t("musicOff")], 0 if Driving.easy() else 1, func(i): _set_easy(i == 0), "Easy_", ["on", "off"]))
 	rows.append(Look.label(s.t("easyDrivingHelp"), 13, false, Look.MUTED))
@@ -3358,6 +3380,100 @@ func _close_settings() -> void:
 	_settings_open = false
 
 
+# --- The first-day guide -----------------------------------------------------------
+
+
+## Over everything, the first time only: Rahim Chacha, in his own picture
+## and voice, says in four steps how the game goes (voices.json "guide").
+func _guide() -> void:
+	var shade := ColorRect.new()
+	shade.name = "Guide"
+	shade.color = Color(0.08, 0.09, 0.11, 0.9)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	var room := Look.safe_insets(get_viewport())
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.offset_left = 18
+	col.offset_right = -18
+	col.offset_top = room.x + 18
+	col.offset_bottom = -room.y - 18
+	col.alignment = BoxContainer.ALIGNMENT_END
+	col.add_theme_constant_override("separation", 12)
+	shade.add_child(col)
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", 4)
+	for k in GUIDE_STEPS:
+		var bar := ColorRect.new()
+		bar.color = Look.YELLOW if k <= _guide_at else Color(1, 1, 1, 0.25)
+		bar.custom_minimum_size = Vector2(0, 4)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bars.add_child(bar)
+	col.add_child(bars)
+	var pic := TextureRect.new()
+	pic.texture = People.picture("rickshaw")
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(pic)
+	var panel := PanelContainer.new()
+	var st := Look.chunky_style(Look.CREAM, 22, 6, 4)
+	st.content_margin_left = 18
+	st.content_margin_right = 18
+	st.content_margin_top = 14
+	st.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel", st)
+	col.add_child(panel)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 6)
+	panel.add_child(inner)
+	inner.add_child(Look.label(s.t("rickshawName"), 18, true, Look.MAGENTA))
+	var said := Look.label(s.t("guide_%d" % _guide_at), 19, true)
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inner.add_child(said)
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 10)
+	var skip := Look.chunky(s.t("guideSkip"), Color.WHITE, Look.OUTLINE, 17, 4, 16)
+	skip.name = "GuideSkip"
+	skip.autowrap_mode = TextServer.AUTOWRAP_OFF
+	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	skip.custom_minimum_size = Vector2(0, 60)
+	skip.pressed.connect(_guide_done)
+	nav.add_child(skip)
+	var last := _guide_at >= GUIDE_STEPS - 1
+	var next := Look.chunky(s.t("guideGo") if last else s.t("storyNext"), Look.YELLOW, Look.OUTLINE, 17, 4, 16)
+	next.name = "GuideNext"
+	next.autowrap_mode = TextServer.AUTOWRAP_OFF
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	next.custom_minimum_size = Vector2(0, 60)
+	next.pressed.connect(func():
+		if _guide_at >= GUIDE_STEPS - 1:
+			_guide_done()
+		else:
+			_guide_at += 1
+			Juice.tap()
+			_build())
+	nav.add_child(next)
+	col.add_child(nav)
+	# His own voice for the step.
+	if _guide_voice == null:
+		_guide_voice = Voice.new()
+		add_child(_guide_voice)
+	_guide_voice.play("guide_%d" % _guide_at, true)
+
+
+func _guide_done() -> void:
+	_guide_at = -1
+	if _guide_voice != null:
+		_guide_voice.stop()
+	progress.data["guided"] = true
+	progress.save()
+	_build()
+
+
 # --- The voice check ---------------------------------------------------------------
 
 
@@ -3387,6 +3503,7 @@ func _voice_check() -> void:
 	if _check_player == null:
 		_check_player = AudioStreamPlayer.new()
 		add_child(_check_player)
+		_check_player.bus = "Voice"
 		_check_player.finished.connect(_check_next)
 	var rows := []
 	var help := Look.label(s.t("voiceCheckHelp"), 14, false, Look.MUTED)
@@ -3524,6 +3641,55 @@ func _set_read_aloud(value: bool) -> void:
 
 func _set_easy(value: bool) -> void:
 	Driving.save_easy(value)
+	_build()
+
+
+## A slider for one bus (Volumes: "Music", "Voice", "Street"), saved as it moves.
+func _volume_row(bus: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var name := Look.label(s.t("vol_" + bus), 15, false)
+	name.custom_minimum_size = Vector2(110, 0)
+	name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	row.add_child(name)
+	var slider := HSlider.new()
+	slider.name = "Volume_" + bus
+	slider.min_value = 0
+	slider.max_value = 100
+	slider.step = 5
+	slider.value = roundf(Volumes.level(bus) * 100.0)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(0, 40)
+	var grab := Look.icon_texture("coin", 28)
+	slider.add_theme_icon_override("grabber", grab)
+	slider.add_theme_icon_override("grabber_highlight", grab)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("E3D7BF")
+	track.set_corner_radius_all(6)
+	track.content_margin_top = 6
+	track.content_margin_bottom = 6
+	slider.add_theme_stylebox_override("slider", track)
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = Look.PARROT
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
+	var shown := Look.label(s.num(str(int(slider.value))), 15, true)
+	shown.custom_minimum_size = Vector2(36, 0)
+	shown.autowrap_mode = TextServer.AUTOWRAP_OFF
+	slider.value_changed.connect(func(v: float):
+		Volumes.save_level(bus, v / 100.0)
+		shown.text = s.num(str(int(v))))
+	row.add_child(slider)
+	row.add_child(shown)
+	return row
+
+
+func _set_reminder(value: bool) -> void:
+	Reminder.save_wanted(value)
+	if value:
+		Reminder.ask()
+	Reminder.apply(s)
 	_build()
 
 
@@ -3832,6 +3998,9 @@ func _go(scene: String) -> void:
 	var section: String = {"rickshaw": "rickshaw", "night": "night", "delivery": "delivery", "tea": "tea_stall", "fuchka": "fuchka",
 		"hawker": "hawker", "boat": "boat"}.get(scene.get_file().get_basename(), "")
 	Moments.start(get_tree().root, b.n(section + ".day_seconds") if section != "" else 300.0)
+	# A day under way: paused if the phone takes the game away, lighter
+	# graphics if the phone is slow (day_guard.gd).
+	DayGuard.start(get_tree().root, s)
 	get_tree().change_scene_to_file.call_deferred(scene)
 
 
@@ -3909,6 +4078,17 @@ func _cards_page(page: VBoxContainer) -> void:
 		var held := Cards.held_in(progress.data, str(set_info.id))
 		var all := (set_info.cards as Array).size()
 		page.add_child(Look.label("%s · %s" % [str(set_info.name.get(s.lang, set_info.name.en)), s.num("%d/%d" % [held, all])], 17, true, Color(str(set_info.colour))))
+		# What the whole set gives, with its picture.
+		var gift := Cards.gift_of(str(set_info.id))
+		if gift.size() == 2:
+			var gift_row := HBoxContainer.new()
+			gift_row.add_theme_constant_override("separation", 8)
+			gift_row.add_child(_prize_picture({"look": gift}, 36))
+			var paid: bool = (Cards.of(progress.data).sets_paid as Array).has(str(set_info.id))
+			var gl := Look.label(s.t("setGiftGot" if paid else "setGiftWill", {"what": s.t("look_" + str(gift[1]))}), 14, true, Look.PARROT_DARK if paid else Look.MUTED)
+			gl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			gift_row.add_child(gl)
+			page.add_child(gift_row)
 		var grid := GridContainer.new()
 		grid.columns = 3
 		grid.add_theme_constant_override("h_separation", 8)

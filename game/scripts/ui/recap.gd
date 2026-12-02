@@ -346,6 +346,11 @@ func _the_card() -> Control:
 		var done := Look.label(s.t("recapSetDone", {"n": int(got_card.tara)}), 17, true, Look.PARROT_DARK)
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(done)
+		var gift: Array = got_card.get("gift", [])
+		if gift.size() == 2:
+			var g := Look.label(s.t("setGift", {"what": s.t("look_" + str(gift[1]))}), 16, true, Look.MAGENTA)
+			g.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			col.add_child(g)
 	# Not in a container: wrapped lines need a width to wrap to.
 	for l in col.get_children():
 		if l is Label:

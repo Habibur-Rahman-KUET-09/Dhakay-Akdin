@@ -444,3 +444,23 @@ func test_eid_salami_once() -> void:
 	eq(p.claim_salami(), {}, "once")
 	p.today = "2026-03-22"
 	eq(p.claim_salami(), {}, "not the next day")
+
+
+func test_what_tomorrow_brings() -> void:
+	var b := Balance.new()
+	var p := Progress.new(b)
+	p.data.day = 1
+	p.data.mohalla.level = 1
+	p.data.early = []
+	p.data.cosmetics = []
+	p.data.streak = {"count": 3, "last": p.date(), "best": 3}
+	var t := p.tomorrow()
+	eq(int(t.streak), 4, "played today: tomorrow is the fourth in a row")
+	eq(int(t.stars), int(b.at("tara.streak")[3]), "and pays the fourth step")
+	eq(str(t.feature), "pass", "the pass opens next")
+	eq(str(t.character), "tea", "Monir Mama is the next to come")
+	p.data.streak = {"count": 6, "last": p.date(), "best": 6}
+	eq(str(p.tomorrow().gift), "festive_hood", "the seventh day: the hood")
+	p.data.streak = {"count": 6, "last": "2001-01-01", "best": 6}
+	eq(int(p.tomorrow().streak), 1, "a missed day starts again")
+

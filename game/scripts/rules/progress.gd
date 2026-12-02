@@ -7,6 +7,7 @@
 ## file first and then moved over the old one, so a crash cannot spoil it.
 extends RefCounted
 
+const Unlocks = preload("res://scripts/rules/unlocks.gd")
 const Balance = preload("res://scripts/rules/balance.gd")
 const Daily = preload("res://scripts/rules/daily.gd")
 const Goods = preload("res://scripts/rules/goods.gd")
@@ -354,6 +355,37 @@ func xp() -> int:
 ## Unlocked at this mohalla level (tea stall 2, bus 4…), or early with stars?
 func unlocked(what: String) -> bool:
 	return level() >= int(b.n("unlocks." + what)) or (data.early as Array).has(what)
+
+
+## Why to come back tomorrow (shown at the day's end): the streak a day
+## tomorrow makes and what it pays (stars, or the festive hood on the
+## seventh), the next thing on the home page and in how many days, and the
+## next character and the mohalla level that opens them.
+## {streak, stars, gift, feature, feature_days, character, character_level}
+func tomorrow() -> Dictionary:
+	var streak: Dictionary = data.streak
+	var next_count := int(streak.count) + 1 if str(streak.last) == date() else 1
+	var rewards: Array = b.at("tara.streak")
+	var step := (next_count - 1) % (rewards.size() + 1)
+	var out := {"streak": next_count, "stars": 0, "gift": "", "feature": "", "feature_days": 0, "character": "",
+		"character_level": 0}
+	if step < rewards.size():
+		out.stars = int(rewards[step])
+	elif not (data.cosmetics as Array).has("festive_hood"):
+		out.gift = "festive_hood"
+	else:
+		out.stars = int(rewards.back())
+	var nf := Unlocks.next(data)
+	if not nf.is_empty():
+		out.feature = str(nf.feature)
+		out.feature_days = int(nf.days)
+	for pair in [["tea", "tea_stall"], ["bus", "bus"], ["fuchka", "fuchka"], ["delivery", "delivery"],
+			["hawker", "hawker"], ["boat", "boat"]]:
+		if not unlocked(str(pair[1])):
+			out.character = str(pair[0])
+			out.character_level = int(b.n("unlocks." + str(pair[1])))
+			break
+	return out
 
 
 ## The characters that can be played: "rickshaw", "tea", "bus", "fuchka",

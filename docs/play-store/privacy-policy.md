@@ -20,6 +20,8 @@
 
 **তৃতীয় পক্ষ:** Google Firebase (Authentication, Firestore, Hosting): [Firebase-এর গোপনীয়তা](https://firebase.google.com/support/privacy)। ঢাকার সকালে কুয়াশা ছিল কিনা জানতে খেলা দিনে একবার [Open-Meteo](https://open-meteo.com/en/terms)-কে ঢাকার আবহাওয়া জিজ্ঞেস করে; আপনার কোনো তথ্য বা অবস্থান পাঠানো হয় না। সংযোগ HTTPS-এ এনক্রিপ্ট করা।
 
+**মনে করানো:** সেটিংসে "সন্ধ্যায় মনে করানো" চালু করলে (নিজে থেকে বন্ধ থাকে) ফোন সন্ধ্যায় একটা বিজ্ঞপ্তি দেখায়, যদি সেদিন খেলা না হয়ে থাকে। এর জন্য Android বিজ্ঞপ্তির অনুমতি চায়। সময় আর শেষ খেলার দিন শুধু ফোনেই থাকে, কোথাও পাঠানো হয় না।
+
 ## English
 
 **What is kept:**
@@ -35,3 +37,5 @@
 **Children:** the game is meant for people over 13.
 
 **Third parties:** Google Firebase (Authentication, Firestore, Hosting): [Firebase privacy](https://firebase.google.com/support/privacy). Once a day the game asks [Open-Meteo](https://open-meteo.com/en/terms) for Dhaka's weather (whether the morning was foggy); nothing about you or your location is sent. Connections are encrypted (HTTPS).
+
+**Reminder:** if you turn on "Evening reminder" in the settings (off by default), the phone shows one notification in the evening on a day you have not played. For this the game asks Android for permission to show notifications. The time and the last day played stay on the phone; nothing is sent anywhere.
