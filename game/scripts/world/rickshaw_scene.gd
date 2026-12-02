@@ -153,6 +153,9 @@ var _path_left := 0.0
 var _ghost := {}
 var _ghost_points := PackedVector2Array()
 var _ghost_node: Node3D
+## Who waits at Ratul's next stop (_place_stop_person), and for which stop.
+var _stop_person: Node3D
+var _stop_person_key := ""
 var _race_clock := 0.0
 ## A live race (online.gd): the room ({} when not), the cloud, the
 ## others' rickshaws {uid: {node, points, name, done, time}}.
@@ -469,7 +472,7 @@ func _ready() -> void:
 		_say(strings.t("leagueDecked", {"area": strings.t("area_" + str(progress.rickshaw_area()))}), Look.MAGENTA, 5.0)
 	elif not shift.friend_places.is_empty():
 		_say(strings.t("friendStallsHere", {"n": shift.friend_places.size()}), Look.SKY, 4.0)
-	elif shift.foggy:
+	elif shift.foggy and shift.morning():
 		_say(strings.t("fogMorning"), Look.SKY, 4.0)
 	elif shift.ramadan:
 		_say(strings.t("ramadanDay"), Look.SKY, 5.0)
@@ -670,6 +673,34 @@ func _marker() -> Node3D:
 
 func _place_marker() -> void:
 	marker.position = City.centre(shift.destination)
+	if _delivery != null:
+		_place_stop_person()
+
+
+## Ratul's next stop with someone at it: the cook with the parcel at a
+## kitchen, the customer waiting at their gate, made like the cast.
+func _place_stop_person() -> void:
+	var stop: Dictionary = _delivery.current()
+	var key := "" if stop.is_empty() else "%s %s" % [stop.kind, stop.order]
+	if key == _stop_person_key:
+		return
+	_stop_person_key = key
+	if _stop_person != null:
+		_stop_person.queue_free()
+		_stop_person = null
+	if stop.is_empty():
+		return
+	var made: Node3D = People.crowd_named("p_worker") if stop.kind == "pick" else People.crowd_street(int(stop.order) * 7 + 3)
+	if made == null:
+		return
+	var at: Vector2i = shift.destination
+	_stop_person = Node3D.new()
+	_stop_person.name = "StopPerson"
+	_stop_person.position = City._side(shift.map, at) + Vector3(0, 0.15, 0)
+	var face := City.centre(at) - _stop_person.position
+	_stop_person.rotation.y = atan2(-face.x, -face.z)
+	_stop_person.add_child(made)
+	add_child(_stop_person)
 
 
 ## Heading on the grid to a rotation about Y: north is -Z, Godot's forward.
@@ -789,7 +820,10 @@ func _follow(dt: float, snap := false) -> void:
 		_bob += dt * d.speed * 9.0
 	var sway := Vector3(0, sin(_bob * 2.0) * 0.05, 0) + Vector3(-forward.z, 0, forward.x) * sin(_bob) * 0.04
 	camera.position = rickshaw.position - forward * _back + Vector3.UP * (CAMERA_UP + (CAMERA_BACK - _back) * 0.4) + sway
-	camera.look_at(rickshaw.position + forward * 8.0 + Vector3.UP * 1.2 + sway * 0.5)
+	# Come in close (a building behind) and it looks nearer too, so the
+	# rickshaw stays on the screen rather than under it.
+	var ahead := lerpf(1.5, 8.0, clampf((_back - CAMERA_BACK * 0.3) / (CAMERA_BACK * 0.7), 0.0, 1.0))
+	camera.look_at(rickshaw.position + forward * ahead + Vector3.UP * 1.2 + sway * 0.5)
 
 
 func _update_hud() -> void:
@@ -1496,7 +1530,10 @@ func _setup_ghost() -> void:
 	if _ghost_points.size() < 2:
 		_ghost = {}
 		return
-	_ghost_node = Models.player_rickshaw(Color(0.9, 0.95, 1.0), Color(0.7, 0.8, 1.0))
+	# The rickshaw as drawn, gone pale; the plain one if the game lacks it.
+	_ghost_node = ToonRickshaw.make(Look.YELLOW, Look.MAGENTA)
+	if _ghost_node == null:
+		_ghost_node = Models.player_rickshaw(Color(0.9, 0.95, 1.0), Color(0.7, 0.8, 1.0))
 	var pale := StandardMaterial3D.new()
 	pale.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	pale.albedo_color = Color(0.6, 0.78, 1.0, 0.55)
@@ -1610,7 +1647,9 @@ func _setup_live() -> void:
 	for uid in _live.players:
 		if str(uid) == str(_live.me):
 			continue
-		var node := Models.player_rickshaw(Color(0.9, 0.95, 1.0), Color(0.7, 0.8, 1.0))
+		var node: Node3D = ToonRickshaw.make(Look.YELLOW, Look.MAGENTA)
+		if node == null:
+			node = Models.player_rickshaw(Color(0.9, 0.95, 1.0), Color(0.7, 0.8, 1.0))
 		var pale := StandardMaterial3D.new()
 		pale.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		pale.albedo_color = tints[_live_ghosts.size() % tints.size()]
@@ -2352,19 +2391,34 @@ func _spawn_friend_riders() -> void:
 			hood = Color(str(paint.hood))
 			body = Color(str(paint.body))
 		var style := int(Goods.look("rickshaw", str(c.get("art", ""))).get("style", 0))
-		var node := Models.player_rickshaw(hood, body, style)
-		var own := _palette.duplicate()
-		own[0] = hood
-		own[1] = body
-		var mat := Models.traffic_material(own, false)
-		mat.set_shader_parameter("custom_data", Vector4(0.0, 1.0, 0.0, 1.0))
-		(node.get_meta("body") as MeshInstance3D).material_override = mat
+		# The rickshaw as drawn (unless a bought paint or hood art is to
+		# show), ridden by someone from the street made like the cast.
+		var node: Node3D = null
+		if paint.is_empty() and style == 0:
+			node = ToonRickshaw.make(hood, body)
+		if node == null:
+			node = Models.player_rickshaw(hood, body, style)
+		if not node.has_meta("real"):
+			var own := _palette.duplicate()
+			own[0] = hood
+			own[1] = body
+			var mat := Models.traffic_material(own, false)
+			mat.set_shader_parameter("custom_data", Vector4(0.0, 1.0, 0.0, 1.0))
+			(node.get_meta("body") as MeshInstance3D).material_override = mat
+			var plain := Models.material()
+			for w in node.get_meta("wheels"):
+				(w as MeshInstance3D).material_override = plain
 		var rider := Models.traffic_material(PackedColorArray([_palette[rng.randi() % 8], _palette[8 + rng.randi() % 8]]), false)
 		rider.set_shader_parameter("custom_data", Vector4(0.0, 1.0, 0.0, 1.0))
 		(node.get_meta("rider") as MeshInstance3D).material_override = rider
-		var plain := Models.material()
-		for w in node.get_meta("wheels"):
-			(w as MeshInstance3D).material_override = plain
+		var person: Node3D = People.crowd_named(["p_man", "p_worker", "p_trader", "p_driver"][rng.randi() % 4])
+		if person != null and person.has_rig():
+			node.add_child(person)
+			person.ride()
+			(node.get_meta("rider") as MeshInstance3D).visible = false
+		elif person != null:
+			person.free()
+			person = null
 		_back_art(node, Goods.look("rickshaw", str(c.get("plate", ""))), Goods.look("rickshaw", str(c.get("slogan", ""))))
 		var tag := Label3D.new()
 		tag.text = str(p.name)
@@ -2384,7 +2438,7 @@ func _spawn_friend_riders() -> void:
 			start = roads[rng.randi() % roads.size()]
 		var d := Driver.new(shift.map, rng.randf_range(0.8, 1.1), start)
 		add_child(node)
-		_friend_riders.append({"node": node, "driver": d, "rng": rng})
+		_friend_riders.append({"node": node, "driver": d, "rng": rng, "person": person})
 
 
 func _move_friend_riders(dt: float) -> void:
@@ -2404,3 +2458,8 @@ func _move_friend_riders(dt: float) -> void:
 		var left := Vector3(f.z, 0, -f.x)
 		node.position = Vector3((pos.x + 0.5) * City.T, 0, (pos.y + 0.5) * City.T) + left * KEEP_LEFT
 		node.rotation.y = lerp_angle(node.rotation.y, _yaw_for(d.heading), minf(1.0, dt * 8.0))
+		if r.get("person") != null:
+			(r.person as Node3D).call("pedal", dt, d.moving, d.speed if d.moving else 0.0)
+			if d.moving:
+				for w in node.get_meta("wheels"):
+					(w as Node3D).rotate_x(-dt * d.speed * City.T / 0.34)

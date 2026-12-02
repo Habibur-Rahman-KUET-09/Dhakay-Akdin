@@ -11,6 +11,11 @@ const HawkerDay = preload("res://scripts/rules/hawker_day.gd")
 
 ## Buyers listed at once, nearest first.
 const SHOWN_BUYERS := 4
+## Where Kashem stands at a stop, and the camera behind him.
+const KASHEM_AT := Vector3(-8.1, 0.0, -6.4)
+const STOP_CAMERA := Vector3(-8.4, 1.75, -9.6)
+## The bus's front door step (Models.bus), where its conductor stands.
+const BUS_DOOR := Vector3(-1.45, 0.62, -3.2)
 
 ## The stop whose picture was last shown while he waited.
 var _card_at := -1
@@ -21,6 +26,8 @@ var _hands := {}
 var _hand_mesh: BoxMesh
 var _hand_paint: StandardMaterial3D
 var _basket: Node3D
+## Kashem himself at the stop (the camera just behind him), as he looks.
+var _kashem: Node3D
 var _marker_t := 0.0
 var _buyer_col: VBoxContainer
 var _off_button: Button
@@ -70,6 +77,20 @@ func _ready() -> void:
 	_outside_bus.material_override = paint
 	_outside_bus.position = Vector3(-4.6, -0.9, 200)
 	add_child(_outside_bus)
+	# Babu on its door step, as he looks, turned out to the pavement.
+	var babu := People.make("bus")
+	if babu != null:
+		_outside_bus.mesh = Models.bus(false)
+		babu.position = BUS_DOOR
+		babu.rotation.y = PI / 2
+		_outside_bus.add_child(babu)
+	# Kashem at the stop, looking up the road for the next bus.
+	_kashem = People.make("hawker")
+	if _kashem != null:
+		_kashem.position = KASHEM_AT
+		var ahead := Vector3(-4.0, 0.0, 12.0) - KASHEM_AT
+		_kashem.rotation.y = atan2(-ahead.x, -ahead.z)
+		add_child(_kashem)
 	# A raised hand, and a little packet count over it, for each buyer.
 	_hand_mesh = BoxMesh.new()
 	_hand_mesh.size = Vector3(0.09, 0.3, 0.06)
@@ -184,12 +205,18 @@ func _view() -> void:
 	_inside.visible = hk.on_bus
 	_outside_bus.visible = not hk.on_bus
 	_basket.visible = hk.on_bus
+	if _kashem != null:
+		_kashem.visible = not hk.on_bus
 	if hk.on_bus:
 		camera.position = Vector3(0.0, 1.8, -4.2)
 		camera.look_at(Vector3(0.0, 0.7, 4.5))
 	else:
-		camera.position = Vector3(-8.1, 0.95, -8.0)
-		camera.look_at(Vector3(-4.0, 0.5, 12.0))
+		if _kashem != null:
+			camera.position = STOP_CAMERA
+			camera.look_at(Vector3(-4.0, 0.9, 12.0))
+		else:
+			camera.position = Vector3(-8.1, 0.95, -8.0)
+			camera.look_at(Vector3(-4.0, 0.5, 12.0))
 		_stop_label.text = _stop_name(hk.stop_i)
 		_stop_sign.position.z = -2.5
 		_sign_set = true

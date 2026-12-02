@@ -1036,7 +1036,8 @@ static func cng() -> ArrayMesh:
 
 ## A Dhaka local bus: boxy, dented paint (PAINT_A), a stripe (PAINT_B), a
 ## row of windows with pillars, an open door, a roof rack.
-static func bus() -> ArrayMesh:
+## Without `hanger`, no man on the door (the scene puts Babu there).
+static func bus(hanger := true) -> ArrayMesh:
 	var b := Builder.new()
 	for z in [3.0, -2.8]:
 		for x in [-1.12, 1.12]:
@@ -1054,7 +1055,8 @@ static func bus() -> ArrayMesh:
 	b.quad(Vector3(-1.1, 1.8, -4.52), Vector3(1.1, 1.8, -4.52), Vector3(1.1, 2.75, -4.52), Vector3(-1.1, 2.75, -4.52), Color("9FC3D6"))
 	# The open front door on the left, with a man hanging on.
 	b.box(Vector3(0.05, 1.9, 0.8), Vector3(-1.22, 1.55, -3.4), Color("111111"))
-	_body(b, Vector3(-1.45, 0.62, -3.2), false, false)
+	if hanger:
+		_body(b, Vector3(-1.45, 0.62, -3.2), false, false)
 	# Roof rack and lights.
 	b.box(Vector3(2.0, 0.08, 6.0), Vector3(0, 3.22, 0.5), STEEL)
 	for x in [-0.85, 0.85]:

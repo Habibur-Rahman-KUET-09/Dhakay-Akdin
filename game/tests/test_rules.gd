@@ -535,6 +535,10 @@ func test_monsoon_days_rain_more_and_winter_mornings_are_foggy() -> void:
 			eq(winter.fog(), 1.0, "thickest at dawn")
 			winter.clock = winter.day_seconds * 0.5
 			eq(winter.fog(), 0.0, "gone by midday")
+			for late in ["night", "delivery"]:
+				winter.clock = 0.0
+				winter.hours_key = late
+				eq(winter.fog(), 0.0, "no morning fog on the %s shift, which starts after dark or at dusk" % late)
 	check(wet > dry + 15, "July rains more than December (%d to %d)" % [wet, dry])
 	check(fog > 10, "some foggy January mornings (%d)" % fog)
 	check(not Day.new(_mirpur(), Balance.new(), 3, "2026-07-20").foggy, "no fog in July")

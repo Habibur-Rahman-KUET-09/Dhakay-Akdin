@@ -252,9 +252,9 @@ func _pontoon(at: Vector3, bamboo := false) -> void:
 	else:
 		bb.box(Vector3(5.0, 0.8, 22.0), Vector3(0, 0, 0), Color("6E4A3A"))
 		bb.box(Vector3(5.1, 0.1, 22.1), Vector3(0, 0.45, 0), Color("3C3F44"))
-		for z in [-10.0, 0.0, 10.0]:
-			# Low mooring bollards: a tall post here stood between the
-			# camera and the boatman while docked.
+		for z in [-10.0, 10.0]:
+			# Low mooring bollards, away from where the boat ties up: one
+			# there stood between the camera and the boatman.
 			bb.box(Vector3(0.16, 0.3, 0.16), Vector3(2.4, 0.65, z), Color("C62828"))
 	var mi := MeshInstance3D.new()
 	mi.mesh = bb.commit()

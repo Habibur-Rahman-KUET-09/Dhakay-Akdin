@@ -106,6 +106,13 @@ func stand(down := 0.3) -> void:
 	_skel.force_update_all_bone_transforms()
 
 
+## Posed at rest before being put in the scene, the pose did not hold
+## (side characters stood in the A-pose): standing ones take it again here.
+func _ready() -> void:
+	if not sitting and not riding and has_rig():
+		stand(arms_down)
+
+
 ## Called every frame by the stage.
 func idle(dt: float) -> void:
 	if _skel == null or not has_rig() or sitting:

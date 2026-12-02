@@ -253,9 +253,15 @@ func _init(road_map: RoadMap, b: Balance, seed_value := -1, date := "", trip := 
 ## How thick the morning fog is, 1 at dawn thinning to 0 by about nine
 ## (as Dhaka's winter fog lifts once the sun is up).
 func fog() -> float:
-	if not foggy:
+	if not foggy or not morning():
 		return 0.0
 	return clampf(1.0 - clock / (0.15 * day_seconds), 0.0, 1.0)
+
+
+## Whether this shift starts in the morning: winter fog is a morning's
+## (the evening delivery round and the night shift start clear).
+func morning() -> bool:
+	return balance.n(hours_key + ".start_hour") < 11.0
 
 
 ## The hour of the day, 7.0 to 21.0.
