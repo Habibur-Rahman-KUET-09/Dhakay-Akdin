@@ -22,6 +22,7 @@ const Models = preload("res://scripts/world/models.gd")
 const People = preload("res://scripts/world/people.gd")
 const RealRickshaw = preload("res://scripts/world/real_rickshaw.gd")
 const ToonRickshaw = preload("res://scripts/world/toon_rickshaw.gd")
+const ToonCycle = preload("res://scripts/world/toon_cycle.gd")
 const LiveWeather = preload("res://scripts/ui/live_weather.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
 const Traffic = preload("res://scripts/world/traffic.gd")
@@ -37,6 +38,7 @@ const ChainAct = preload("res://scripts/ui/activities/chain.gd")
 const LostAct = preload("res://scripts/ui/activities/lost.gd")
 const HomeCall = preload("res://scripts/rules/home_call.gd")
 const Clutter = preload("res://scripts/world/clutter.gd")
+const NearCrowd = preload("res://scripts/world/near_crowd.gd")
 const CrashWatch = preload("res://scripts/ui/crash_watch.gd")
 const SignalLights = preload("res://scripts/world/signal_lights.gd")
 const Progress = preload("res://scripts/rules/progress.gd")
@@ -153,6 +155,9 @@ var _path_left := 0.0
 var _ghost := {}
 var _ghost_points := PackedVector2Array()
 var _ghost_node: Node3D
+## The town's clutter: its waiting people near the rickshaw are swapped
+## for the cast's kind (near_crowd.gd).
+var _clutter: Node3D
 ## Who waits at Ratul's next stop (_place_stop_person), and for which stop.
 var _stop_person: Node3D
 var _stop_person_key := ""
@@ -279,6 +284,7 @@ func _ready() -> void:
 		_palette.append(Color(hex))
 	var clutter := Clutter.build(map, _palette)
 	add_child(clutter)
+	_clutter = clutter
 	signals = SignalLights.new()
 	add_child(signals)
 	signals.setup(map)
@@ -319,7 +325,12 @@ func _ready() -> void:
 		if not cycle.is_empty():
 			hood_colour = Color(str(cycle.box))
 			body_colour = Color(str(cycle.frame))
-		rickshaw = Models.player_bicycle(hood_colour, body_colour)
+		# His cycle as drawn in its pictures, unless a bought paint is to
+		# show; else the plain one painted.
+		if cycle.is_empty():
+			rickshaw = ToonCycle.make(hood_colour, body_colour)
+		if rickshaw == null:
+			rickshaw = Models.player_bicycle(hood_colour, body_colour)
 	else:
 		# His rickshaw as drawn in its pictures (its own paint), unless a
 		# bought paint, hood art or the festive hood is to show.
@@ -375,6 +386,8 @@ func _ready() -> void:
 		_rider_seat.position = (rickshaw.get_meta("cushion") as Vector3) - Vector3(0, 1.04, 0.58)
 	rickshaw.add_child(_rider_seat)
 	add_child(rickshaw)
+	if _clutter != null:
+		NearCrowd.attach(_clutter, rickshaw, 30.0, 12)
 	if shift.night:
 		# The rickshaw's lamp lights the road ahead.
 		var lamp := SpotLight3D.new()

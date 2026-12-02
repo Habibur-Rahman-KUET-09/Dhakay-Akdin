@@ -120,7 +120,16 @@ static func build(map: RoadMap, palette: PackedColorArray) -> Node3D:
 	for style in Models.STYLES:
 		node.add_child(_multi(Models.rickshaw(false, false, style), parked[style], paint))
 	node.add_child(_multi(Models.fruit_cart(), carts, paint))
-	node.add_child(_multi(Models.person(), people, paint))
+	var crowd := _multi(Models.person(), people, paint)
+	crowd.name = "Waiting"
+	node.add_child(crowd)
+	# Where they stand, for near_crowd.gd (the near ones as the cast's
+	# kind of people).
+	var spots: Array[Transform3D] = []
+	for item in people:
+		spots.append(item[0])
+	node.set_meta("people", crowd)
+	node.set_meta("people_spots", spots)
 	node.add_child(_multi(Models.billboard_frame(), boards, paint))
 	var mosque_at: Array = []
 	for p in mosque_tiles(map):

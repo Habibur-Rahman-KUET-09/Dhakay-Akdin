@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "edb39a71ee6502ddafc0a73c9776003b"
+"md5": "42307d3229ddedcff3688ccf944659c6"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/fuchka_cart_toon_fuchka_cart_toon_photo.jpg-e
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -39,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=768
-detect_3d/compress_to=0
+process/size_limit=0
+detect_3d/compress_to=1

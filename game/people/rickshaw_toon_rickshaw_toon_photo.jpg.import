@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a1656fcab29e0280b556bdb5783cae92"
+"md5": "a3b1eee1cbc775fe9aa8611389cb1aa1"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/rickshaw_toon_rickshaw_toon_photo.jpg-2c5dd4b
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -39,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=1024
-detect_3d/compress_to=0
+process/size_limit=0
+detect_3d/compress_to=1

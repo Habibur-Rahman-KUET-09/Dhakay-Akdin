@@ -88,6 +88,12 @@ static func make(hood: Color, body: Color) -> Node3D:
 ## wheel ("Wheel0".."Wheel2", a node at the wheel's middle holding its
 ## mesh), in the model's own coordinates. Returns how many wheels.
 static func cut(scene: Node) -> int:
+	return cut_wheels(scene, WHEELS)
+
+
+## The same for any drawn thing with wheels (`wheels` as WHEELS), the
+## drawn cycle too (toon_cycle.gd).
+static func cut_wheels(scene: Node, wheels: Array) -> int:
 	var found := scene.find_children("*", "MeshInstance3D", true, false)
 	if found.is_empty():
 		return 0
@@ -105,8 +111,10 @@ static func cut(scene: Node) -> int:
 	var part := PackedInt32Array()
 	part.resize(verts.size())
 	for v in verts.size():
-		part[v] = _wheel_of(verts[v])
-	var tris: Array = [[], [], [], []]
+		part[v] = _wheel_of(verts[v], wheels)
+	var tris: Array = [[]]
+	for i in wheels.size():
+		tris.append([])
 	for t in range(0, index.size(), 3):
 		var p0 := part[index[t]]
 		var whole := p0 >= 0 and part[index[t + 1]] == p0 and part[index[t + 2]] == p0
@@ -117,15 +125,15 @@ static func cut(scene: Node) -> int:
 	mi.mesh = _mesh(a, tris[0], Vector3.ZERO, mat)
 	mi.name = "Body"
 	var n := 0
-	for i in WHEELS.size():
+	for i in wheels.size():
 		if tris[i + 1].is_empty():
 			continue
 		var pivot := Node3D.new()
 		pivot.name = "Wheel%d" % i
-		pivot.transform = mi.transform * Transform3D(Basis.IDENTITY, WHEELS[i].at)
+		pivot.transform = mi.transform * Transform3D(Basis.IDENTITY, wheels[i].at)
 		var w := MeshInstance3D.new()
 		w.name = "Mesh"
-		w.mesh = _mesh(a, tris[i + 1], WHEELS[i].at, mat)
+		w.mesh = _mesh(a, tris[i + 1], wheels[i].at, mat)
 		pivot.add_child(w)
 		mi.get_parent().add_child(pivot)
 		pivot.owner = scene
@@ -134,9 +142,9 @@ static func cut(scene: Node) -> int:
 	return n
 
 
-static func _wheel_of(p: Vector3) -> int:
-	for i in WHEELS.size():
-		var w: Dictionary = WHEELS[i]
+static func _wheel_of(p: Vector3, wheels: Array) -> int:
+	for i in wheels.size():
+		var w: Dictionary = wheels[i]
 		var band: Vector2 = w.x
 		if p.x < band.x or p.x > band.y:
 			continue

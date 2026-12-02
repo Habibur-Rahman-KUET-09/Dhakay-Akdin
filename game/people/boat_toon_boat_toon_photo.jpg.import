@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a20af595f9c2c09a1f6e9aaa0f716897"
+"md5": "f5fca0955a9647f7c2c04d1b0160fcfe"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/boat_toon_boat_toon_photo.jpg-d300bf513616ac4
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -39,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=768
-detect_3d/compress_to=0
+process/size_limit=0
+detect_3d/compress_to=1

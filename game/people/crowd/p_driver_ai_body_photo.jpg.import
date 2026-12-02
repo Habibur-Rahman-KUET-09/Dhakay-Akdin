@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "0bb9ea2c4e9be589eeef9b4e8590d238"
+"md5": "999c7dd122a91b5a22ba50716e5319f7"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/p_driver_ai_body_photo.jpg-645c29b72f865fd841
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -39,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=384
-detect_3d/compress_to=0
+process/size_limit=1024
+detect_3d/compress_to=1

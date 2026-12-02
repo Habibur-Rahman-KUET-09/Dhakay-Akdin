@@ -7,6 +7,9 @@ path="res://.godot/imported/rahim_toon_ai_body_normal.jpg-152ae168a2297c5db90064
 metadata={
 "vram_texture": false
 }
+generator_parameters={
+"md5": "15dca71351885afd95c320cdc01a19ff"
+}
 
 [deps]
 
@@ -36,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=512
-detect_3d/compress_to=0
+process/size_limit=1024
+detect_3d/compress_to=1
