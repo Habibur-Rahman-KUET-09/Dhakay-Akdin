@@ -153,7 +153,7 @@
   "shift": -0.0305
  },
  "painted": {
-  "ai_body": 1048576
+  "ai_body": 984673
  },
  "ai_normal_map": {
   "ai_body": 2048
@@ -196,5 +196,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 804220
+ "glb_bytes": 812420
 }

@@ -153,12 +153,12 @@
   "shift": -0.0062
  },
  "painted": {
-  "ai_body": 4194304
+  "ai_body": 3154993
  },
  "ai_normal_map": {
   "ai_body": 2048
  },
- "ai_arm_tubes": 3102,
+ "ai_arm_tubes": 1928,
  "ai_split_arms": 3488,
  "ai_cut_webs": 206,
  "meshes": {
@@ -196,5 +196,5 @@
    "TEX_IMAGE"
   ]
  },
- "glb_bytes": 2301612
+ "glb_bytes": 2288824
 }

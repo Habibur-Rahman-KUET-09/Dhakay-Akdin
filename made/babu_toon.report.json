@@ -153,16 +153,16 @@
   "shift": -0.0246
  },
  "painted": {
-  "ai_body": 4194304
+  "ai_body": 3495988
  },
  "ai_normal_map": {
   "ai_body": 2048
  },
- "ai_arm_tubes": 2617,
- "ai_split_arms": 3449,
- "ai_cut_webs": 123,
+ "ai_arm_tubes": 1593,
+ "ai_split_arms": 3519,
+ "ai_cut_webs": 124,
  "meshes": {
-  "ai_body": 44877
+  "ai_body": 44876
  },
  "materials": {
   "ai_body_photo": [
@@ -196,5 +196,5 @@
    "BSDF_PRINCIPLED"
   ]
  },
- "glb_bytes": 2456916
+ "glb_bytes": 2463932
 }
