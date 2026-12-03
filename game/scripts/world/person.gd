@@ -5,6 +5,8 @@
 extends Node3D
 
 
+const Graphics = preload("res://scripts/ui/graphics.gd")
+
 ## The rig's bones used here, by name (MPFB's "game_engine" rig).
 const BONES := ["spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r",
 		"upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r",
@@ -55,6 +57,9 @@ var riding := false
 var sitting := false
 var crank := 0.0
 var _cranks: Array[MeshInstance3D] = []
+## The patch under the feet (foot_material), and its two materials.
+var _foot: MeshInstance3D
+static var _foot_mat := {}
 ## Alive in a scene: breathes, looks about and now and then nods or makes
 ## his gesture, while near the camera (far off, nobody sees it: no cost).
 var lively := false
@@ -89,7 +94,43 @@ func setup(scene: PackedScene, p_gesture: String) -> Node3D:
 			_rest[b] = _skel.get_bone_rest(i).basis.get_rotation_quaternion()
 	for m in find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_foot = MeshInstance3D.new()
+	_foot.name = "FootShadow"
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(0.75, 0.6)
+	_foot.mesh = quad
+	_foot.material_override = foot_material()
+	_foot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_foot.position.y = 0.015
+	add_child(_foot)
 	return self
+
+
+## A soft dark patch on the ground under the feet: the person stands on the
+## street instead of floating over it. Darker on simple graphics, where the
+## sun casts no shadows at all; faint on high, under the sun's own.
+static func foot_material() -> StandardMaterial3D:
+	var low := Graphics.level() == "low"
+	if _foot_mat.has(low):
+		return _foot_mat[low]
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.6 if low else 0.3))
+	g.set_color(1, Color(0, 0, 0, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 64
+	tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.render_priority = -1
+	_foot_mat[low] = m
+	return m
 
 
 func has_rig() -> bool:
@@ -250,6 +291,9 @@ static func _tint() -> Shader:
 ## on pedals (which this adds, turning with his feet).
 func ride() -> void:
 	riding = true
+	# Up on the saddle: the rickshaw's own shadow is under him.
+	if _foot != null:
+		_foot.visible = false
 	var on := get_parent()
 	if on != null and on.has_meta("saddle"):
 		# Sitting on that saddle as on the classic one (its top at
@@ -301,6 +345,8 @@ func sit(height := 0.5, hands: Array = []) -> void:
 	var shift := height + 0.09 - hip.y
 	position.y += shift
 	var floor_y := -shift
+	if _foot != null:
+		_foot.position.y = floor_y + 0.015
 	_turn("spine_01", Vector3(0.08, 0, 0))
 	_skel.force_update_all_bone_transforms()
 	for side in ["l", "r"]:
