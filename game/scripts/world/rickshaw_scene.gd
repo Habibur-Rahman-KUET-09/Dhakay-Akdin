@@ -777,8 +777,6 @@ func _process(dt: float) -> void:
 	# The first thing, once the street is up and showing.
 	if coach.on and not coach.said("pedal") and not _auto and shift.clock > 0.0:
 		coach.say("pedal", hud.pedal_rect)
-	if coach.step == "pedal" and shift.driver.moving:
-		coach.done("pedal")
 	if _race:
 		_race_tick(dt * pace)
 	if not _live.is_empty():
