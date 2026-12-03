@@ -10,6 +10,7 @@ const RoadMap = preload("res://scripts/rules/road_map.gd")
 const Look = preload("res://scripts/ui/look.gd")
 const Clutter = preload("res://scripts/world/clutter.gd")
 const Street = preload("res://scripts/world/street.gd")
+const Graphics = preload("res://scripts/ui/graphics.gd")
 
 ## Metres per map tile.
 const T := 6.0
@@ -88,7 +89,11 @@ static func _material(colours := true, texture: Texture2D = null) -> StandardMat
 	m.roughness = 0.95
 	if texture:
 		m.albedo_texture = texture
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		# Sharp where the road and the walls run away from the eye (seen
+		# at a slant, plain mipmaps blur them a few metres on), on phones
+		# that take the high graphics.
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if Graphics.level() == "high" \
+			else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return m
 
 
