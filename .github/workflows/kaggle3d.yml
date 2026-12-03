@@ -3,6 +3,8 @@ name: kaggle3d
 # By hand: characters' and things' 3D shapes made with Hunyuan3D-2mv on a
 # Kaggle GPU (free weekly hours), from their cartoon views in ref/; put on
 # the "characters" branch (made/<name>.hunyuan3d-2mv.0.glb), as ai3d.yml.
+# With script "paint": those shapes painted by Hunyuan3D-Paint from the
+# front view instead (made/<name>.paint.glb), a trial against our painting.
 # Needs the secrets KAGGLE_USERNAME and KAGGLE_API_TOKEN.
 on:
   workflow_dispatch:
@@ -16,6 +18,11 @@ on:
       octree:
         description: "How finely (380 usual, 512 finer)"
         default: "380"
+      script:
+        description: "shape (make the shapes) or paint (paint the made shapes, a trial)"
+        type: choice
+        options: [shape, paint]
+        default: shape
       fetch_only:
         description: "Only wait for the notebook already running and fetch its shapes"
         type: boolean
@@ -42,7 +49,7 @@ jobs:
         if: ${{ !inputs.fetch_only }}
         run: |
           mkdir -p k
-          sed -e "s|__NAMES__|${{ inputs.names }}|" -e "s|__REPO__|${{ github.repository }}|" -e "s|__SEEDS__|${{ inputs.seeds }}|" -e "s|__OCTREE__|${{ inputs.octree }}|" tool/characters/kaggle3d/shape.py > k/shape.py
+          sed -e "s|__NAMES__|${{ inputs.names }}|" -e "s|__REPO__|${{ github.repository }}|" -e "s|__SEEDS__|${{ inputs.seeds }}|" -e "s|__OCTREE__|${{ inputs.octree }}|" tool/characters/kaggle3d/${{ inputs.script || 'shape' }}.py > k/shape.py
           cat > k/kernel-metadata.json <<META
           {"id": "${KAGGLE_USERNAME}/dhakar-ekdin-shapes", "title": "dhakar-ekdin-shapes", "code_file": "shape.py",
            "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": true,
@@ -51,7 +58,7 @@ jobs:
           kaggle kernels push -p k
       - name: Wait for it
         run: |
-          # Many at once take a while (about 8 minutes each).
+          # Many at once take a while (about 8 minutes each; painting more).
           for i in $(seq 1 320); do
             s=$(kaggle kernels status "${KAGGLE_USERNAME}/dhakar-ekdin-shapes" 2>&1 || true)
             echo "$s"
