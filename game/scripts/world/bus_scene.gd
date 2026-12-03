@@ -12,6 +12,7 @@ const Progress = preload("res://scripts/rules/progress.gd")
 const Friends = preload("res://scripts/rules/friends.gd")
 const Strings = preload("res://scripts/ui/strings.gd")
 const Look = preload("res://scripts/ui/look.gd")
+const Coach = preload("res://scripts/ui/coach.gd")
 const Photo = preload("res://scripts/ui/photo.gd")
 const Sfx = preload("res://scripts/ui/sfx.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
@@ -77,6 +78,9 @@ var _stander_meshes: Array = []
 # The screen.
 var _layer: CanvasLayer
 var _root: Control
+## The first day's coach: Babu himself, at each new thing.
+var coach: Coach
+var _call_button: Button
 var _status: Label
 var _next_stop: Label
 var _route_bar: Control
@@ -654,6 +658,7 @@ func _build_hud() -> void:
 	var call_button := Look.button(strings.t("callButton") if not bus.interactive else strings.t("slapCall"), Look.MAGENTA, 20)
 	call_button.custom_minimum_size = Vector2(0, 56)
 	call_button.pressed.connect(_on_slap if bus.interactive else _on_call)
+	_call_button = call_button
 	call_col.add_child(call_button)
 	_call_box.visible = false
 	top.add_child(_call_box)
@@ -712,6 +717,9 @@ func _build_hud() -> void:
 	hands.visible = bus.interactive
 	Look.handed(hands)
 	bottom.add_child(hands)
+	coach = Coach.new()
+	coach.setup(strings, "bus", int(progress.data.bus.get("days", 0)) == 0)
+	_root.add_child(coach)
 	_refresh()
 
 
@@ -833,6 +841,26 @@ func _process(dt: float) -> void:
 		_checker_left -= dt
 		_checker.visible = _checker_left > 0.0
 	_refresh()
+	_coach_tick()
+
+
+## The first day: Babu says, the first time each comes up, what to do with
+## it, his arrow on it. One thing at a time, the most pressing first.
+func _coach_tick() -> void:
+	if not coach.on:
+		return
+	# Out of the way of a hand activity.
+	coach.visible = _activity == null
+	if _door_button.visible:
+		coach.follow("door", _door_button.get_global_rect)
+	elif _call_box.visible:
+		coach.follow("call", _call_button.get_global_rect)
+	elif _fare_box.visible:
+		coach.follow("change", _fare_box.get_global_rect)
+	elif _next_button.is_visible_in_tree() and not _next_button.disabled:
+		coach.follow("fare", _next_button.get_global_rect)
+	elif bus.interactive and _notes_button.is_visible_in_tree():
+		coach.follow("notes", _notes_button.get_global_rect)
 
 
 func _handle(events: Array) -> void:

@@ -6355,5 +6355,145 @@
   "bn": "এখন আপনি চালাচ্ছেন: প্যাডেল চাপুন, মোড়ে সোয়াইপ করুন।",
   "en": "You're driving now: pedal, and swipe at the turns.",
   "bx": "Ekhon apni chalacchen: pedal chapun, more swipe korun."
+ },
+ "coach_rickshaw_pedal": {
+  "bn": "সবুজ প্যাডেলটা চাপেন, রিকশা চলবো। মোড়ের আগে বামে বা ডানে আঙুল টাইনা দেন।",
+  "en": "Press the green pedal and the rickshaw goes. Before a corner, swipe left or right.",
+  "bx": "Shobuj pedal ta chapen, rickshaw cholbo. Morer age bame ba dane angul taina den."
+ },
+ "coach_rickshaw_offer": {
+  "bn": "যাত্রী ভাড়া কইছে। পোষাইলে রাজি হন, কম মনে হইলে দরদাম করেন।",
+  "en": "The passenger named a fare. Agree if it's fair, haggle if it's low.",
+  "bx": "Jatri bhara koise. Poshaile raji hon, kom mone hoile dordam koren."
+ },
+ "coach_rickshaw_way": {
+  "bn": "উপরের তীরটা দেখেন, ওইদিকেই যাইতে হইবো। ছোট ম্যাপেও জায়গাটা দেখা যায়।",
+  "en": "Follow the arrow at the top. The small map shows the place too.",
+  "bx": "Uporer tir ta dekhen, oidikei jaite hoibo. Choto map eo jaygata dekha jay."
+ },
+ "coach_rickshaw_auto": {
+  "bn": "হাত ব্যথা হইলে এইটা চাপেন, রিকশা নিজেই রাস্তা ধইরা চলবো। যাত্রী বাছবেন আপনেই।",
+  "en": "Hands tired? Press this and the rickshaw finds the way itself. You still choose the passengers.",
+  "bx": "Hat bytha hoile eita chapen, rickshaw nijei rasta dhoira cholbo. Jatri bachben apnei."
+ },
+ "coach_delivery_pedal": {
+  "bn": "প্যাডেল চাপেন ভাই, সাইকেল চলবে। মোড়ের আগে বামে বা ডানে সোয়াইপ করেন।",
+  "en": "Press the pedal, bro, and the cycle goes. Swipe left or right before a corner.",
+  "bx": "Pedal chapen bhai, cycle cholbe. Morer age bame ba dane swipe koren."
+ },
+ "coach_delivery_order": {
+  "bn": "অর্ডার আসছে! আগে রেস্টুরেন্টে যান, উপরের তীর ধরে। খাবার না তুললে ডেলিভারি হবে না।",
+  "en": "An order! First ride to the restaurant, follow the arrow on top. No food, no delivery.",
+  "bx": "Order ashche! Age restaurant e jan, uporer tir dhore. Khabar na tulle delivery hobe na."
+ },
+ "coach_delivery_drop": {
+  "bn": "খাবার হাতে। এবার কাস্টমারের বাসা, তাড়াতাড়ি: ঠান্ডা হলে রেটিং কমে।",
+  "en": "Got the food. Now the customer's place, quick: cold food means a lower rating.",
+  "bx": "Khabar hate. Ebar customer er basha, taratari: thanda hole rating kome."
+ },
+ "coach_delivery_auto": {
+  "bn": "হাত ব্যথা হলে এইটা চাপেন, সাইকেল নিজেই রাস্তা ধরে চলবে। অর্ডার নেবেন আপনিই।",
+  "en": "Hands tired? Press this and the cycle follows the way itself. You still pick the orders.",
+  "bx": "Hat bytha hole eita chapen, cycle nijei rasta dhore cholbe. Order neben apnii."
+ },
+ "coach_tea_hello": {
+  "bn": "আসেন, আমার চায়ের দোকানে! খদ্দের যা চায়, জ্বলা বোতামটা ধাপে ধাপে চাপেন।",
+  "en": "Welcome to my tea stall! For what the customer wants, press the glowing button, step by step.",
+  "bx": "Ashen, amar chayer dokane! Khoddor ja chay, jola button ta dhape dhape chapen."
+ },
+ "coach_tea_give": {
+  "bn": "চা রেডি! এই বোতাম চাইপা গরম গরম খদ্দেরের হাতে দেন।",
+  "en": "Tea's ready! Press this and hand it over hot.",
+  "bx": "Cha ready! Ei button chaipa gorom gorom khoddorer hate den."
+ },
+ "coach_tea_wash": {
+  "bn": "পরিষ্কার কাপ শেষ! আগে কাপ ধুইয়া লন, ময়লা কাপে চা দিলে বদনাম।",
+  "en": "Out of clean cups! Wash some first: tea in a dirty cup gives the stall a bad name.",
+  "bx": "Porishkar cup shesh! Age cup dhuiya lon, moyla cup e cha dile bodnam."
+ },
+ "coach_tea_done": {
+  "bn": "বাহ মামা, আপনে তো শিইখা গেছেন! এখন নিজের মতো চালান।",
+  "en": "Well done, you've got it! Now run it your way.",
+  "bx": "Bah mama, apne to shikha gesen! Ekhon nijer moto chalan."
+ },
+ "coach_fuchka_hello": {
+  "bn": "আসো বাবা, আমার ফুচকার দোকানে! জ্বলা বোতামটা ধাপে ধাপে চাপো, প্লেট সাজাও।",
+  "en": "Come, dear, to my fuchka stall! Press the glowing button step by step to fill the plate.",
+  "bx": "Asho baba, amar fuchkar dokane! Jola button ta dhape dhape chapo, plate shajao."
+ },
+ "coach_fuchka_give": {
+  "bn": "প্লেট রেডি! যে খদ্দের চাইছে, তার কার্ডে চাপ দাও।",
+  "en": "Plate's ready! Tap the card of the customer who ordered it.",
+  "bx": "Plate ready! Je khoddor chaise, tar card e chap dao."
+ },
+ "coach_fuchka_done": {
+  "bn": "এই তো! তুমি তো পাকা হইয়া গেলা। এখন নিজে নিজে চালাও।",
+  "en": "There! You're a pro now. Run it on your own.",
+  "bx": "Ei to! Tumi to paka hoiya gela. Ekhon nije nije chalao."
+ },
+ "coach_bus_call": {
+  "bn": "স্টপ আসতেছে! দাগটা সবুজ ঘরে আসলেই চাপেন, যাত্রী ডাকেন!",
+  "en": "A stop's coming! Press when the marker is in the green, call the passengers!",
+  "bx": "Stop ashtese! Dagta shobuj ghore ashlei chapen, jatri daken!"
+ },
+ "coach_bus_fare": {
+  "bn": "ভাড়া বাকি! এইটা চাপেন, একজন একজন কইরা ভাড়া তোলেন।",
+  "en": "Fares due! Press this and collect them one by one.",
+  "bx": "Bhara baki! Eita chapen, ekjon ekjon koira bhara tolen."
+ },
+ "coach_bus_change": {
+  "bn": "কত দিছে দেখেন, হিসাব কইরা ফেরত দেন। কম দিলে ঝগড়া, বেশি দিলে লস।",
+  "en": "See what they paid and give the right change. Too little starts a fight, too much is a loss.",
+  "bx": "Koto dise dekhen, hishab koira ferot den. Kom dile jhogra, beshi dile loss."
+ },
+ "coach_bus_door": {
+  "bn": "দরজায় একজন ঝুলতেছে! জলদি ধরেন, পইড়া না যায়।",
+  "en": "Someone's hanging at the door! Grab them quick before they fall.",
+  "bx": "Dorjay ekjon jhultese! Joldi dhoren, poira na jay."
+ },
+ "coach_bus_notes": {
+  "bn": "হাতের টাকাগুলা গুছাইয়া রাখেন, নাইলে ভাংতি দিতে গিয়া প্যাঁচ লাগবো।",
+  "en": "Sort the notes in your hand, or giving change gets messy.",
+  "bx": "Hater takagula guchaiya rakhen, naile bhangti dite giya pech lagbo."
+ },
+ "coach_hawker_wait": {
+  "bn": "বাস আসতেছে, উইঠা পড়মু। ভিতরে গিয়া জোরে ডাক দিতে হইবো!",
+  "en": "The bus is coming, I'll hop on. Inside, we call out loud!",
+  "bx": "Bus ashtese, uitha pormu. Bhitore giya jore dak dite hoibo!"
+ },
+ "coach_hawker_call": {
+  "bn": "দাগটা মাঝখানে আসলে চাপেন: বাদাম! বাদাম! ঠিক সময়ে ডাকলে বেশি মানুষ শুনে।",
+  "en": "Press when the marker's in the middle: Badam! Badam! Call at the right time and more people hear.",
+  "bx": "Dagta majhkhane ashle chapen: Badam! Badam! Thik shomoye dakle beshi manush shune."
+ },
+ "coach_hawker_sell": {
+  "bn": "ওই যে হাত তুলছে! বোতামটা চাপেন, ঠোঙা ধরাইয়া দেন।",
+  "en": "Someone raised a hand! Press the button and hand them a cone.",
+  "bx": "Oi je hat tulse! Button ta chapen, thonga dhoraiya den."
+ },
+ "coach_hawker_off": {
+  "bn": "স্টপে নাইমা পড়েন। বেশিক্ষণ থাকলে কন্ডাক্টর নামাইয়া দিবো!",
+  "en": "Get off at the stop. Stay too long and the conductor throws you off!",
+  "bx": "Stop e naima poren. Beshikkhon thakle conductor namaiya dibo!"
+ },
+ "coach_boat_wait": {
+  "bn": "যাত্রী আসতেছে, একটু সবুর করেন। খালি নৌকা ছাড়লে লস।",
+  "en": "Passengers are coming, be patient. An empty boat earns nothing.",
+  "bx": "Jatri ashtese, ektu shobur koren. Khali nouka charle loss."
+ },
+ "coach_boat_go": {
+  "bn": "যাত্রী উঠছে। বেশি দেরি করলে রাগ করবো, এই বোতাম চাইপা নৌকা ছাড়েন।",
+  "en": "People are aboard. Wait too long and they get cross: press this to cast off.",
+  "bx": "Jatri uthse. Beshi deri korle rag korbo, ei button chaipa nouka charen."
+ },
+ "coach_boat_oars": {
+  "bn": "বাম-ডান বৈঠা পালা কইরা চাপেন। এক দিকে বেশি চাপলে নৌকা ঘুইরা যায়, স্রোতও টানে।",
+  "en": "Press the left and right oars in turn. Too much on one side turns the boat, and the current pulls too.",
+  "bx": "Bam-dan boitha pala koira chapen. Ek dike beshi chaple nouka ghuira jay, srotoo tane."
+ },
+ "coach_boat_bank": {
+  "bn": "ঘাট আইসা পড়ছে, লগি দিয়া আস্তে ভিড়াইতেছি।",
+  "en": "We're at the ghat, poling in gently.",
+  "bx": "Ghat aisa porse, logi diya aste bhiraitesi."
  }
 }

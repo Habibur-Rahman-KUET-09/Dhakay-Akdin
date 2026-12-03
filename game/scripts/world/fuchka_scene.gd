@@ -13,6 +13,7 @@ const Balance = preload("res://scripts/rules/balance.gd")
 const Progress = preload("res://scripts/rules/progress.gd")
 const Strings = preload("res://scripts/ui/strings.gd")
 const Look = preload("res://scripts/ui/look.gd")
+const Coach = preload("res://scripts/ui/coach.gd")
 const Sfx = preload("res://scripts/ui/sfx.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
 const Photo = preload("res://scripts/ui/photo.gd")
@@ -80,6 +81,8 @@ var _status: Label
 var _plate: Label
 ## The first-day guide (the first few plates of the first fuchka day).
 var _guide := false
+## The first day's coach, in the stall keeper's picture and voice.
+var coach: Coach
 var _guide_box: PanelContainer
 var _guide_label: Label
 var _step_buttons := {}
@@ -466,6 +469,9 @@ func _build_hud() -> void:
 	_drop = drop
 	bottom.add_child(hand)
 	_guide = int(progress.data.fuchka.get("days", 0)) == 0
+	coach = Coach.new()
+	coach.setup(strings, "fuchka", _guide)
+	_layer.add_child(coach)
 	_guide_box = PanelContainer.new()
 	_guide_box.add_theme_stylebox_override("panel", Look.card(Color("FFF1F6"), 12, 2))
 	_guide_label = Look.label("", 16, true, Look.MAGENTA)
@@ -502,6 +508,9 @@ func _say(text: String, colour := Look.OUTLINE, seconds := 2.5) -> void:
 
 
 func _process(dt: float) -> void:
+	# The coach out of the way of a hand activity.
+	if coach != null:
+		coach.visible = _activity == null
 	_alive_left -= dt
 	if _alive_left <= 0.0:
 		_alive_left = 10.0
@@ -826,6 +835,8 @@ func _show_guide() -> void:
 	if _guide and day.served >= 3:
 		_guide = false
 		_say(strings.t("teaGuideDone"), Look.PARROT_DARK, 3.5)
+		coach.clear_point()
+		coach.say("done")
 	var g := day.guide_step() if _guide else {}
 	_guide_box.visible = not g.is_empty()
 	var lit: Array = [_drop]
@@ -834,6 +845,7 @@ func _show_guide() -> void:
 	for c in lit:
 		(c as Control).modulate = Color.WHITE
 	if g.is_empty():
+		coach.clear_point()
 		return
 	var target: Control = null
 	match str(g.step):
@@ -846,12 +858,27 @@ func _show_guide() -> void:
 		_:
 			target = _step_buttons.get(str(g.step))
 			_guide_label.text = strings.t("teaGuideNext", {"step": strings.t("fstep_" + str(g.step))})
+	_coach_on(target, str(g.step))
 	for c in lit:
 		if c != target and not (c in _cards):
 			(c as Control).modulate = Color(1, 1, 1, 0.35)
 	if str(g.step) == "give" and target != null:
 		# Their card glows.
 		target.modulate = Color(1.25, 1.15, 0.75)
+
+
+## The coach's arrow on the next thing to press; his words the first time,
+## and when it is giving (or washing cups) for the first time.
+func _coach_on(target: Control, next: String) -> void:
+	if target == null:
+		coach.clear_point()
+		return
+	var at := func() -> Rect2: return target.get_global_rect() if is_instance_valid(target) else Rect2()
+	if not coach.said("hello"):
+		coach.say("hello", at)
+	elif next in ["give", "wash"]:
+		coach.say(next, at)
+	coach.point(at)
 
 
 ## A funny moment: a line from a group, shown and (when made) spoken.

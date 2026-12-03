@@ -369,6 +369,7 @@ func _build_hud() -> void:
 	call_button.name = "CallOut"
 	call_button.custom_minimum_size = Vector2(0, 56)
 	call_button.pressed.connect(_on_call)
+	_call_button = call_button
 	call_col.add_child(call_button)
 	_call_box.visible = false
 	top.add_child(_call_box)
@@ -404,6 +405,10 @@ func _build_hud() -> void:
 	_off_button.custom_minimum_size = Vector2(0, 60)
 	_off_button.pressed.connect(_on_get_off)
 	bottom.add_child(_off_button)
+	# The first day's coach: Kashem himself, at each new thing.
+	coach = Coach.new()
+	coach.setup(strings, "hawker", int(progress.data.hawker.get("days", 0)) == 0)
+	_root.add_child(coach)
 	_refresh()
 
 
@@ -426,6 +431,28 @@ func _refresh() -> void:
 	_off_button.visible = hk.on_bus and hk.at_stop
 	_off_button.text = strings.t("hkGetOff")
 	_fill_buyers()
+
+
+## The first day: Kashem says, the first time each comes up, what to do
+## with it, his arrow on it.
+func _coach_tick() -> void:
+	if not coach.on:
+		return
+	coach.visible = _activity == null
+	if not hk.on_bus:
+		coach.follow("wait")
+		return
+	var first: Control = null
+	for k in _buyer_col.get_children():
+		if (k as Control).visible and not k.is_queued_for_deletion():
+			first = k
+			break
+	if _call_box.visible:
+		coach.follow("call", _call_button.get_global_rect)
+	elif first != null:
+		coach.follow("sell", func() -> Rect2: return first.get_global_rect() if is_instance_valid(first) and first.is_visible_in_tree() else Rect2())
+	elif _off_button.visible and coach.said("sell"):
+		coach.follow("off", _off_button.get_global_rect)
 
 
 ## A button for each raised hand (a few at a time): tap to hand it over.
@@ -463,6 +490,7 @@ func _process(dt: float) -> void:
 	_handle(hk.update(dt * pace))
 	if not is_processing():
 		return
+	_coach_tick()
 	if hk.raining and not was_raining and not _rain_said:
 		_rain_said = true
 		_say(strings.t("hkRain"), Look.SKY, 3.0)

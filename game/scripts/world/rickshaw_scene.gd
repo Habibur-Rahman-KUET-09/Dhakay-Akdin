@@ -25,6 +25,7 @@ const ToonRickshaw = preload("res://scripts/world/toon_rickshaw.gd")
 const ToonCycle = preload("res://scripts/world/toon_cycle.gd")
 const LiveWeather = preload("res://scripts/ui/live_weather.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
+const Coach = preload("res://scripts/ui/coach.gd")
 const Traffic = preload("res://scripts/world/traffic.gd")
 const Music = preload("res://scripts/ui/music.gd")
 const Activity = preload("res://scripts/ui/activity.gd")
@@ -160,6 +161,8 @@ var _ghost_node: Node3D
 var _clutter: Node3D
 ## Auto: rides and turns by itself (Driving.auto), changed from the button.
 var _auto := Driving.auto()
+## The first day's coach (Rahim, or Ratul on the cycle), on the HUD.
+var coach: Coach
 ## Who waits at Ratul's next stop (_place_stop_person), and for which stop.
 var _stop_person: Node3D
 var _stop_person_key := ""
@@ -435,6 +438,12 @@ func _ready() -> void:
 	else:
 		hud.show_auto(_auto)
 		shift.cruise = _auto
+	# The first day: the man himself says what to do, one thing at a time.
+	coach = Coach.new()
+	var first_day: bool = mode in ["rickshaw", "delivery"] and int((progress.data.get(mode, {}) as Dictionary).get("days", 0)) == 0 \
+		and not shift.night and not _race and _live.is_empty()
+	coach.setup(strings, mode, first_day)
+	hud.add_child(coach)
 	# Photo mode: the street as it is, in a frame, to share.
 	var cam := Photo.button(self, hud, strings, progress.data.get("frames", []))
 	cam.position = Vector2(10, 84)
@@ -733,6 +742,9 @@ static func _yaw_for(d: int) -> float:
 
 
 func _process(dt: float) -> void:
+	# The coach out of the way of a hand activity.
+	if coach != null:
+		coach.visible = _activity == null
 	# The first frames, in the log: a crash while drawing shows here.
 	if _frames_logged < 5:
 		_frames_logged += 1
@@ -762,6 +774,11 @@ func _process(dt: float) -> void:
 	_handle(events)
 	if not is_processing():
 		return
+	# The first thing, once the street is up and showing.
+	if coach.on and not coach.said("pedal") and not _auto and shift.clock > 0.0:
+		coach.say("pedal", hud.pedal_rect)
+	if coach.step == "pedal" and shift.driver.moving:
+		coach.done("pedal")
 	if _race:
 		_race_tick(dt * pace)
 	if not _live.is_empty():
@@ -981,6 +998,7 @@ func _handle(events: Array) -> void:
 			strings.t("haggleButton") if shift.interactive else strings.t("counter", {"fare": shift.fares.counter(w.fair)}))
 		# The passenger calls out, in the way of their kind.
 		_voice.say("hail_" + str(w.get("type", "normal")), true)
+		coach.say("offer", hud.offer_rect)
 	if events.has(Day.OFFER_GONE):
 		hud.hide_offer()
 	if events.has(Day.DELIVERED) and shift.follow_route:
@@ -988,6 +1006,8 @@ func _handle(events: Array) -> void:
 		shift.cruise = true
 	if events.has(Day.DELIVERED):
 		_coin.play()
+		if mode == "rickshaw" and not _auto:
+			coach.say("auto", hud.auto_rect)
 		var t: Dictionary = shift.last_trip
 		var tt: Dictionary = t.get("time", {})
 		print("[trip] %d tiles: finding %.1f s, riding %.1f s; junction %.1f, traffic %.1f, held %.1f, standing %.1f; detours %d" % [
@@ -1422,6 +1442,7 @@ func _delivery_events(events: Array) -> void:
 			_say(strings.t("orderAuto", {"food": str(o.kitchen.food.get(strings.lang, o.kitchen.food.en)),
 				"kitchen": str(o.kitchen.name.get(strings.lang, o.kitchen.name.en)), "pay": int(o.pay)}), Look.PARROT, 4.0)
 			_take_order(true)
+			coach.say("order", hud.target_rect)
 			return
 		hud.show_offer(strings.t("orderTitle", {"food": str(o.kitchen.food.get(strings.lang, o.kitchen.food.en)), "pay": int(o.pay)}),
 			strings.t("orderSub", {"kitchen": str(o.kitchen.name.get(strings.lang, o.kitchen.name.en)), "flat": str(o.flat), "tiles": int(o.tiles)}), "")
@@ -1435,6 +1456,7 @@ func _delivery_events(events: Array) -> void:
 	if events.has(Delivery.PICKED):
 		var p: Dictionary = _delivery.last_picked
 		_say(strings.t("foodPicked", {"food": str(p.kitchen.food.get(strings.lang, p.kitchen.food.en)), "flat": str(p.flat)}), Look.PARROT, 3.0)
+		coach.say("drop", hud.target_rect)
 		_place_marker()
 	if events.has(Delivery.COLD):
 		_say(strings.t("foodCold"), Look.VERMILION, 3.0)
@@ -1449,6 +1471,8 @@ func _delivered() -> void:
 	var d: Dictionary = _delivery.last_done
 	var tip_text := strings.t("tipText", {"tip": d.tip}) if int(d.tip) > 0 else ""
 	_say(strings.t("foodDelivered", {"pay": int(d.pay), "tip": tip_text, "stars": _stars(float(d.stars))}), Look.PARROT, 3.5)
+	if not _auto:
+		coach.say("auto", hud.auto_rect)
 	shift._aim()
 	_place_marker()
 
@@ -2003,6 +2027,7 @@ func _boarded() -> void:
 	_rider_seat.mesh = Models.seated_passenger(randi() % Models.PEOPLE)
 	_rider_seat.visible = not _seat_rider(shift.riding)
 	_say(strings.t("boarded", {"place": RoadMap.place_name(shift.riding.place, strings.lang), "fare": shift.riding.fare}), Look.SKY, 2.5)
+	coach.say("way", hud.target_rect)
 	_place_marker()
 	_sync_waiting()
 
@@ -2500,3 +2525,4 @@ func _on_auto() -> void:
 	hud.show_auto(_auto)
 	Activity.buzz(15)
 	_say(strings.t("driveAutoOn" if _auto else "driveAutoOff"), Look.PARROT if _auto else Look.SKY, 3.5)
+	coach.done("auto")

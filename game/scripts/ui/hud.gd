@@ -396,6 +396,12 @@ func show_energy(value: float) -> void:
 	_energy_fill.bg_color = Look.VERMILION if n < 20 else (Look.YELLOW if n < 50 else Look.PARROT)
 
 
+## The way to go, at the top (the first day's coach points at it).
+func target_rect() -> Rect2:
+	var box := _target.get_parent() as Control
+	return box.get_global_rect() if box != null and box.is_visible_in_tree() else Rect2()
+
+
 ## Where the buttons are, in the same coordinates as touch events.
 func pedal_rect() -> Rect2:
 	return pedal_button.get_global_rect().grow(16)

@@ -14,6 +14,7 @@ const Progress = preload("res://scripts/rules/progress.gd")
 const Friends = preload("res://scripts/rules/friends.gd")
 const Strings = preload("res://scripts/ui/strings.gd")
 const Look = preload("res://scripts/ui/look.gd")
+const Coach = preload("res://scripts/ui/coach.gd")
 const Sfx = preload("res://scripts/ui/sfx.gd")
 const Voice = preload("res://scripts/ui/voice.gd")
 const Photo = preload("res://scripts/ui/photo.gd")
@@ -107,6 +108,8 @@ var _drop: Button
 ## The first-day guide (the first few orders of the first tea day): the
 ## button to press next lights up, the others dim.
 var _guide := false
+## The first day's coach, in the stall keeper's picture and voice.
+var coach: Coach
 var _guide_label: Label
 var _guide_box: PanelContainer
 var _step_buttons := {}
@@ -568,6 +571,9 @@ func _build_hud() -> void:
 	_drop = drop
 	bottom.add_child(hand)
 	_guide = int(progress.data.tea.get("days", 0)) == 0
+	coach = Coach.new()
+	coach.setup(strings, "tea", _guide)
+	_layer.add_child(coach)
 	_guide_box = PanelContainer.new()
 	_guide_box.add_theme_stylebox_override("panel", Look.card(Color("FFF1F6"), 12, 2))
 	_guide_label = Look.label("", 16, true, Look.MAGENTA)
@@ -607,6 +613,9 @@ func _say(text: String, colour := Look.OUTLINE, seconds := 2.5) -> void:
 
 
 func _process(dt: float) -> void:
+	# The coach out of the way of a hand activity.
+	if coach != null:
+		coach.visible = _activity == null
 	if _frames_logged < 5:
 		_frames_logged += 1
 		print("[frame] ", _frames_logged, " ", Time.get_ticks_msec(), " ms")
@@ -1220,12 +1229,28 @@ func _chat_tick(dt: float) -> void:
 	_say(str(line.text), Look.SKY_DARK, 4.0)
 
 
+## The coach's arrow on the next thing to press; his words the first time,
+## and when it is giving (or washing cups) for the first time.
+func _coach_on(target: Control, next: String) -> void:
+	if target == null:
+		coach.clear_point()
+		return
+	var at := func() -> Rect2: return target.get_global_rect() if is_instance_valid(target) else Rect2()
+	if not coach.said("hello"):
+		coach.say("hello", at)
+	elif next in ["give", "wash"]:
+		coach.say(next, at)
+	coach.point(at)
+
+
 ## The first-day guide: light up what to press next, dim the rest; it goes
 ## once three orders have been served.
 func _show_guide() -> void:
 	if _guide and day.served >= 3:
 		_guide = false
 		_say(strings.t("teaGuideDone"), Look.PARROT_DARK, 3.5)
+		coach.clear_point()
+		coach.say("done")
 	var next := day.guide_step() if _guide else ""
 	_guide_box.visible = next != ""
 	var lit: Array = [_give, _drop, _wash]
@@ -1233,8 +1258,10 @@ func _show_guide() -> void:
 	for button in lit:
 		(button as Control).modulate = Color.WHITE
 	if next == "":
+		coach.clear_point()
 		return
 	var target: Control = {"give": _give, "discard": _drop, "wash": _wash}.get(next, _step_buttons.get(next))
+	_coach_on(target, next)
 	for button in lit:
 		if button != target:
 			(button as Control).modulate = Color(1, 1, 1, 0.35)

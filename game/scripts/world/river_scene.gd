@@ -573,6 +573,10 @@ func _build_hud() -> void:
 		oar.button_down.connect(_on_stroke.bind(hand))
 		_oar_row.add_child(oar)
 	bottom.add_child(_oar_row)
+	# The first day's coach: Haripada himself, at each new thing.
+	coach = Coach.new()
+	coach.setup(strings, "boat", int(progress.data.boat.get("days", 0)) == 0)
+	_root.add_child(coach)
 	_refresh()
 
 
@@ -594,6 +598,24 @@ func _refresh() -> void:
 		_go_button.disabled = river.aboard.is_empty()
 		_fill_patience()
 	_map.queue_redraw()
+
+
+## The first day: Haripada says, the first time each comes up, what to do,
+## his arrow on it.
+func _coach_tick() -> void:
+	if not coach.on or river.over:
+		return
+	coach.visible = _activity == null
+	if river.docked:
+		if river.aboard.is_empty():
+			coach.follow("wait")
+		else:
+			coach.follow("go", _go_button.get_global_rect)
+	elif river.at_bank:
+		if coach.said("oars"):
+			coach.follow("bank")
+	else:
+		coach.follow("oars", _oar_row.get_global_rect)
 
 
 ## A little bar for each one aboard: how much patience is left.
@@ -654,6 +676,7 @@ func _process(dt: float) -> void:
 	_handle(river.update(dt * pace))
 	if not is_processing():
 		return
+	_coach_tick()
 	if river.raining and not was_raining:
 		_say(strings.t("boatRain"), Look.SKY, 3.0)
 	if _call_at >= 0.0 and river.clock >= _call_at and _activity == null \

@@ -47,3 +47,23 @@ func test_rickshaw_paintings_and_tips_exist() -> void:
 			check(ResourceLoader.exists("res://textures/ui/%s.png" % l.picture), "painting %s" % l.picture)
 		check(s.has("look_" + str(l.id)), "name of %s" % l.id)
 	check(load("res://scripts/ui/tips.gd").count(s) >= 10, "loading tips")
+
+
+## Every thing the first day's coach can say has its words (Bangla,
+## English, Banglish) and a spoken line by that character.
+func test_coach_lines_exist() -> void:
+	const Coach = preload("res://scripts/ui/coach.gd")
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/strings.json"))
+	var voices: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/voices.json"))
+	var speaker := {"rickshaw": "rahim", "delivery": "ratul", "tea": "monir", "fuchka": "julekha", "bus": "babu", "hawker": "kashem", "boat": "haripada"}
+	for who in Coach.STEPS:
+		check(Coach.NAMES.has(who), "%s has a name" % who)
+		for step in Coach.STEPS[who]:
+			var key := "coach_%s_%s" % [who, step]
+			var e: Dictionary = all.get(key, {})
+			check(e.has("bn") and e.has("en") and e.has("bx"), "%s in three languages" % key)
+			var line: Array = voices.lines.get(key, [])
+			eq(line.size(), 1, "%s spoken" % key)
+			if line.size() == 1:
+				eq(str(line[0].by), speaker[who], "%s in his own voice" % key)
+				eq(str(line[0].bn), str(e.get("bn", "")), "%s says what it shows" % key)
