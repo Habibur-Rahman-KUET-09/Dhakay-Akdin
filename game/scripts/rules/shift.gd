@@ -100,8 +100,8 @@ func update(dt: float) -> Array:
 			# Nowhere to go yet (just dropped someone, no one waiting, or
 			# already where the arrow points): roll on by itself, ahead if
 			# it can, else left or right, rather than stand at a junction
-			# as if the game had stopped.
-			for t in [Driver.AHEAD, Driver.LEFT, Driver.RIGHT]:
+			# as if the game had stopped. At a dead end, back the way it came.
+			for t in [Driver.AHEAD, Driver.LEFT, Driver.RIGHT, Driver.BACK]:
 				var got := swipe(t)
 				if driver.moving:
 					events.erase(Driver.Event.WAITING)

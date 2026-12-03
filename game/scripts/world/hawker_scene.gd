@@ -14,7 +14,7 @@ const SHOWN_BUYERS := 4
 ## Where Kashem stands at a stop, and the camera behind him.
 const KASHEM_AT := Vector3(-8.1, 0.0, -6.4)
 const STOP_CAMERA := Vector3(-8.4, 1.75, -9.6)
-const KASHEM_TURN := 0.5
+const KASHEM_TURN := -0.6
 ## The bus's front door step (Models.bus), where its conductor stands.
 const BUS_DOOR := Vector3(-1.45, 0.62, -3.2)
 
@@ -85,15 +85,17 @@ func _ready() -> void:
 		babu.position = BUS_DOOR
 		babu.rotation.y = PI / 2
 		_outside_bus.add_child(babu)
+		babu.set("lively", true)
 	# Kashem at the stop, looking up the road for the next bus.
 	_kashem = People.make("hawker")
 	if _kashem != null:
 		_kashem.position = KASHEM_AT
 		var ahead := Vector3(-4.0, 0.0, 12.0) - KASHEM_AT
-		# A little turned, the basket arm on the far side of him from the
-		# camera (behind it, the inside of that arm is not well drawn).
+		# A little turned, the basket arm towards the camera: turned away,
+		# only a stub of that forearm showed past his side, as if cut.
 		_kashem.rotation.y = atan2(-ahead.x, -ahead.z) + KASHEM_TURN
 		add_child(_kashem)
+		_kashem.set("lively", true)
 	# A raised hand, and a little packet count over it, for each buyer.
 	_hand_mesh = BoxMesh.new()
 	_hand_mesh.size = Vector3(0.09, 0.3, 0.06)

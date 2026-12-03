@@ -10,6 +10,12 @@ const Driver = preload("res://scripts/rules/driver.gd")
 const City = preload("res://scripts/world/city.gd")
 const Models = preload("res://scripts/world/models.gd")
 const Signals = preload("res://scripts/rules/signals.gd")
+const People = preload("res://scripts/world/people.gd")
+## How many of the people walking nearest the player are shown as the
+## cast's kind of people, walking (the rest: one cheap multimesh).
+const NEAR_WALKERS := 10
+## Within this many tiles of the player.
+const WALKER_TILES := 6
 
 ## Sideways from the middle of the road: vehicles keep left; people walk
 ## on the pavement.
@@ -36,6 +42,8 @@ var focus: Driver
 ## street round the player is always busy.
 const NEAR := 13
 var _recycle_left := 0.0
+## Agent index -> the Person walking in its place.
+var _walkers := {}
 ## The day's clock and the signal cycle, set by the scene, for red lights.
 var clock := 0.0
 var signal_cycle := 12.0
@@ -115,7 +123,7 @@ func _spawn(kind: String, mm: MultiMesh, count: int, speed: Array, pool: Array) 
 		var agent := {
 			"kind": kind, "driver": d, "mm": mm, "i": i, "side": side,
 			"phase": rng.randf() * TAU, "a": a_colour, "b": b_colour, "at": Vector3.ZERO, "yaw": 0.0,
-			"speed": d.speed, "wait": 0.0,
+			"speed": d.speed, "wait": 0.0, "idx": _agents.size(),
 		}
 		_agents.append(agent)
 		_place(agent, 0.0, true)
@@ -126,6 +134,7 @@ func _process(dt: float) -> void:
 	if _recycle_left <= 0.0 and focus != null:
 		_recycle_left = 0.5
 		_recycle()
+		_choose_walkers()
 	_lanes.clear()
 	for a in _agents:
 		if a.kind != "person":
@@ -177,6 +186,38 @@ func _recycle() -> void:
 				_steer(a, true)
 				_place(a, 0.0, true)
 				break
+
+
+## The people walking nearest the player, as the cast's kind of people.
+func _choose_walkers() -> void:
+	var me := focus.cell
+	var near := []
+	for a in _agents:
+		if a.kind != "person":
+			continue
+		var d: Driver = a.driver
+		var far := absi(d.cell.x - me.x) + absi(d.cell.y - me.y)
+		if far <= WALKER_TILES:
+			near.append([far, int(a.idx)])
+	near.sort_custom(func(x, y): return x[0] < y[0])
+	var want := {}
+	for k in mini(NEAR_WALKERS, near.size()):
+		want[near[k][1]] = true
+	for i in _walkers.keys():
+		if not want.has(i):
+			(_walkers[i] as Node3D).queue_free()
+			_walkers.erase(i)
+	for i in want:
+		if _walkers.has(i):
+			continue
+		var made: Node3D = People.crowd_street(int(i) * 7 + 5, int(i) % 7 == 0)
+		if made == null:
+			return
+		made.set("walking", true)
+		made.set("near_m", 45.0)
+		add_child(made)
+		_walkers[i] = made
+		_place(_agents[i], 0.0, true)
 
 
 func _occupy(d: Driver, length: float) -> void:
@@ -296,6 +337,15 @@ func _place(a: Dictionary, dt: float, snap := false) -> void:
 	a.at = at.lerp(target, k)
 	a.yaw = lerp_angle(a.yaw, yaw, k)
 	var mm: MultiMesh = a.mm
-	mm.set_instance_transform(a.i, Transform3D(Basis(Vector3.UP, a.yaw), a.at))
+	var walker: Node3D = _walkers.get(a.get("idx", -1))
+	if walker != null:
+		# The real one walks here; the cheap one shrinks away.
+		walker.position = a.at
+		walker.rotation.y = a.yaw
+		walker.set("walking", d.moving)
+		walker.set("walk_speed", d.speed * City.T)
+		mm.set_instance_transform(a.i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), a.at))
+	else:
+		mm.set_instance_transform(a.i, Transform3D(Basis(Vector3.UP, a.yaw), a.at))
 	var moving := 1.0 if d.moving else 0.0
 	mm.set_instance_custom_data(a.i, Color(a.phase, moving, a.a, a.b))

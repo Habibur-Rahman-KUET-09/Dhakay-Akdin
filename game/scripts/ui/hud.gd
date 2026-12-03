@@ -18,6 +18,8 @@ signal pump_pressed
 signal hood_down_pressed
 ## Ratul's orders: point the arrow at the next stop.
 signal switch_pressed
+## The auto / I-drive button.
+signal auto_pressed
 
 var s: Strings
 var map: RoadMap
@@ -58,6 +60,7 @@ var _tea_button: Button
 var _hood_button: Button
 var _pump_button: Button
 var _switch_button: Button
+var _auto_button: Button
 
 
 func setup(strings: Strings, road_map: RoadMap) -> void:
@@ -206,6 +209,13 @@ func _ready() -> void:
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.size_flags_vertical = Control.SIZE_SHRINK_END
 	left.add_theme_constant_override("separation", 10)
+	# Auto or I drive, changed at any time.
+	_auto_button = Look.chunky(s.t("driveManual"), Look.CREAM, Look.OUTLINE, 14, 4, 10)
+	_auto_button.name = "AutoDrive"
+	_auto_button.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_auto_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_auto_button.pressed.connect(func(): auto_pressed.emit())
+	left.add_child(_auto_button)
 	bell_button = _round_button(s.t("bell"), Vector2(78, 78), Look.YELLOW)
 	bell_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	left.add_child(bell_button)
@@ -341,6 +351,25 @@ func hood_rect() -> Rect2:
 
 func pump_rect() -> Rect2:
 	return _pump_button.get_global_rect().grow(8) if _pump_button.visible else Rect2()
+
+
+## The auto button as it is now: lit when on.
+func show_auto(on: bool) -> void:
+	_auto_button.text = s.t("driveAuto") if on else s.t("driveManual")
+	var fill := Look.PARROT if on else Look.CREAM
+	for state in ["normal", "hover", "focus"]:
+		_auto_button.add_theme_stylebox_override(state, Look.chunky_style(fill, 10, 4))
+	_auto_button.add_theme_stylebox_override("pressed", Look.chunky_style(fill.darkened(0.15), 10, 1))
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		_auto_button.add_theme_color_override(c, Color.WHITE if on else Look.OUTLINE)
+
+
+func hide_auto() -> void:
+	_auto_button.visible = false
+
+
+func auto_rect() -> Rect2:
+	return _auto_button.get_global_rect().grow(6) if _auto_button.visible else Rect2()
 
 
 func show_switch(shown: bool, text := "") -> void:

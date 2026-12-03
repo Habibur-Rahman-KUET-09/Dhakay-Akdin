@@ -349,6 +349,7 @@ func _build_stall(map: RoadMap, tile: Vector2i) -> void:
 			monir.position = Vector3(1.5, 0.0, -0.3)
 			monir.rotation.y = 0.35
 		_stall.add_child(monir)
+		monir.set("lively", true)
 		monir.call("stand", 0.12)
 		mama.visible = false
 	var bench := MeshInstance3D.new()
@@ -877,6 +878,7 @@ func _seat_customer(i: int, c: Dictionary) -> void:
 	made.rotation.y = PI
 	_stall.add_child(made)
 	made.call("sit", 0.49)
+	made.set("lively", true)
 
 
 ## Brings the screen up to date: who sits where, their orders and

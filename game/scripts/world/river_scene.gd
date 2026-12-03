@@ -308,13 +308,17 @@ func _build_boat() -> void:
 		majhi.position = Vector3(0, _floor, 2.2)
 		_boat.add_child(majhi)
 		majhi.call("sit", 0.42)
+		majhi.set("lively", true)
 		_majhi = majhi
 	var oar_mesh := Models.boat_oar()
 	var wood := Models.material()
 	# Each oar rests on the side (its pin) and its handle comes in to his
 	# hand, in front of his chest: the blade dips in the water outside.
-	var pin := Vector3(1.0 if _floor > 0.0 else 0.7, _floor + 0.45, 1.6)
-	var hand := Vector3(0.3, _floor + 0.78, 1.6)
+	# The hands low and forward, at the reach of his arms (shoulders at
+	# about floor + 0.95, 2.16 back): higher or nearer, his elbows went up
+	# and out as if he was showing his muscles.
+	var pin := Vector3(1.0 if _floor > 0.0 else 0.7, _floor + 0.42, 1.85)
+	var hand := Vector3(0.28, _floor + 0.68, 1.85)
 	var reach := Vector2(pin.x - hand.x, hand.y - pin.y)
 	for side in [-1, 1]:
 		var pivot := Node3D.new()

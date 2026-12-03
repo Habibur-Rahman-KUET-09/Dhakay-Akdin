@@ -14,9 +14,10 @@ const GESTURES := {"rickshaw": "nod", "tea": "thumb", "fuchka": "wave", "bus": "
 ## cartoon stage with the cartoon things, not on the street photo.
 const TOON := ["rickshaw", "tea", "fuchka", "bus", "hawker", "boat", "delivery"]
 ## How far their arms come down from the model's A-pose when standing.
-## Little: further, the arm goes in through the sleeve and the shirt's
+## Little (Kashem none: his arms hold the basket as made): further, the
+## arm goes in through the sleeve and the shirt's
 ## side (the AI's shape is one skin) and shows as torn cloth.
-const ARMS_DOWN := {"rickshaw": 0.12, "tea": 0.12, "fuchka": 0.12, "bus": 0.12, "hawker": 0.1, "boat": 0.12, "delivery": 0.12}
+const ARMS_DOWN := {"rickshaw": 0.12, "tea": 0.12, "fuchka": 0.12, "bus": 0.12, "hawker": 0.0, "boat": 0.12, "delivery": 0.12}
 
 
 ## A thing made from a cartoon turnaround (people/<name>.glb, no rig),
@@ -76,6 +77,7 @@ static func crowd_named(name: String) -> Node3D:
 	for m in p.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.call("stand")
+	p.lively = true
 	return p
 
 

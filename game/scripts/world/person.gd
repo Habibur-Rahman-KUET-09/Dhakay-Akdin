@@ -55,6 +55,20 @@ var riding := false
 var sitting := false
 var crank := 0.0
 var _cranks: Array[MeshInstance3D] = []
+## Alive in a scene: breathes, looks about and now and then nods or makes
+## his gesture, while near the camera (far off, nobody sees it: no cost).
+var lively := false
+## Walking (the street's people near the camera): legs and arms swing,
+## at walk_speed metres a second.
+var walking := false
+var walk_speed := 1.2
+var _near := false
+var _near_check := 0.0
+var _gesture_in := 0.0
+var _gesturing := false
+var _stride := 0.0
+## How near the camera (metres) someone has to be to move.
+var near_m := 24.0
 
 
 func setup(scene: PackedScene, p_gesture: String) -> Node3D:
@@ -110,9 +124,64 @@ func _ready() -> void:
 		stand(arms_down)
 
 
-## Called every frame by the stage.
+func _process(dt: float) -> void:
+	if not lively or riding or _skel == null or not has_rig():
+		return
+	_near_check -= dt
+	if _near_check <= 0.0:
+		_near_check = randf_range(0.4, 0.7)
+		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+		_near = cam != null and is_visible_in_tree() and global_position.distance_to(cam.global_position) < near_m
+	if not _near:
+		return
+	if walking:
+		_walk(dt)
+	idle(dt)
+	if walking:
+		return
+	if _gesture_in <= 0.0:
+		_gesture_in = randf_range(5.0, 14.0)
+	_gesture_in -= dt
+	if _gesture_in <= 0.0 and not _gesturing:
+		# Mostly a nod; standing, now and then his own gesture.
+		var kind := "nod" if sitting or randf() < 0.75 else gesture_kind
+		_gesturing = true
+		gesture(kind).finished.connect(func(): _gesturing = false)
+
+
+## A step: thighs swing, the knee of the leg going back bends, the arms
+## swing against the legs.
+func _walk(dt: float) -> void:
+	_stride += dt * walk_speed * TAU / 1.3
+	var sw := sin(_stride)
+	for side in ["l", "r"]:
+		var k := sw if side == "l" else -sw
+		_turn("thigh_" + side, Vector3(-0.22 * k, 0, 0))
+		_turn("calf_" + side, Vector3(0.4 * maxf(0.0, -k) + 0.05, 0, 0))
+	# The arms only a little: further, the upper arm (one skin with the
+	# shirt) pulls the sleeve.
+	arm_l = Vector3(0.14 * sw, 0, 0)
+	arm_r = Vector3(-0.14 * sw, 0, 0)
+	fore_l = Vector3(-0.12 * maxf(0.0, sw), 0, 0)
+	fore_r = Vector3(-0.12 * maxf(0.0, -sw), 0, 0)
+
+
+## Called every frame by the stage (and by _process when lively). Seated,
+## only the body above the seat: a breath, a look about, a nod.
 func idle(dt: float) -> void:
-	if _skel == null or not has_rig() or sitting:
+	if _skel == null or not has_rig():
+		return
+	if sitting:
+		_t += dt
+		_look_in -= dt
+		if _look_in <= 0.0:
+			_look_to = randf_range(-0.3, 0.3)
+			_look_in = randf_range(2.5, 6.0)
+		_look = lerpf(_look, _look_to, clampf(dt * 1.4, 0.0, 1.0))
+		var b := sin(_t * 1.9)
+		_turn("spine_03", Vector3(-0.01 * b, 0, 0))
+		_turn("neck_01", Vector3(0.008 * b + nod * 0.5, _look * 0.4, 0))
+		_turn("head", Vector3(nod * 0.5, _look * 0.6, sin(_t * 0.6) * 0.025))
 		return
 	_t += dt
 	# Now and then he looks somewhere else, slowly.

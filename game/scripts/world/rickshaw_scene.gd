@@ -158,6 +158,8 @@ var _ghost_node: Node3D
 ## The town's clutter: its waiting people near the rickshaw are swapped
 ## for the cast's kind (near_crowd.gd).
 var _clutter: Node3D
+## Auto: rides and turns by itself (Driving.auto), changed from the button.
+var _auto := Driving.auto()
 ## Who waits at Ratul's next stop (_place_stop_person), and for which stop.
 var _stop_person: Node3D
 var _stop_person_key := ""
@@ -210,7 +212,7 @@ func _ready() -> void:
 	var live_fog := LiveWeather.fog_on(progress.date())
 	if live_fog >= 0:
 		shift.foggy = live_fog == 1
-	shift.follow_route = Driving.easy()
+	shift.follow_route = Driving.easy() or _auto
 	shift.easy = Driving.easy()
 	shift.level = progress.level()
 	# Today's race instead of a working day, when chosen at home.
@@ -423,7 +425,16 @@ func _ready() -> void:
 	hud.pump_pressed.connect(_on_pump)
 	hud.hood_down_pressed.connect(_on_hood_down)
 	hud.switch_pressed.connect(_on_switch)
+	hud.auto_pressed.connect(_on_auto)
 	add_child(hud)
+	# A race is ridden by hand: no auto there.
+	if _race or not _live.is_empty():
+		_auto = false
+		shift.follow_route = Driving.easy()
+		hud.hide_auto()
+	else:
+		hud.show_auto(_auto)
+		shift.cruise = _auto
 	# Photo mode: the street as it is, in a frame, to share.
 	var cam := Photo.button(self, hud, strings, progress.data.get("frames", []))
 	cam.position = Vector2(10, 84)
@@ -812,6 +823,8 @@ func _follow(dt: float, snap := false) -> void:
 	if d.moving:
 		for w in rickshaw.get_meta("wheels"):
 			w.rotate_x(-dt * d.speed * City.T / 0.34)
+	if _auto and not shift.cruise and _activity == null and shift.offer_for.is_empty():
+		shift.cruise = true
 	var pedalling := (shift.pedal or shift.cruise) and d.moving
 	_paint.set_shader_parameter("custom_data", Vector4(0.0, 1.0 if pedalling else 0.0, 0.0, 1.0))
 	if _rider_paint != null:
@@ -2177,7 +2190,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			if hud.offer_rect().has_point(event.position) or hud.tea_rect().has_point(event.position) \
 					or hud.pump_rect().has_point(event.position) or hud.hood_rect().has_point(event.position) \
-					or hud.switch_rect().has_point(event.position):
+					or hud.switch_rect().has_point(event.position) or hud.auto_rect().has_point(event.position):
 				pass
 			elif hud.bell_rect().has_point(event.position):
 				_ring()
@@ -2476,3 +2489,14 @@ func _move_friend_riders(dt: float) -> void:
 			if d.moving:
 				for w in node.get_meta("wheels"):
 					(w as Node3D).rotate_x(-dt * d.speed * City.T / 0.34)
+
+
+## The auto / I-drive button: auto rides on and takes every turn itself.
+func _on_auto() -> void:
+	_auto = not _auto
+	Driving.save_auto(_auto)
+	shift.follow_route = _auto or Driving.easy()
+	shift.cruise = _auto
+	hud.show_auto(_auto)
+	Activity.buzz(15)
+	_say(strings.t("driveAutoOn" if _auto else "driveAutoOff"), Look.PARROT if _auto else Look.SKY, 3.5)

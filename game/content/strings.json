@@ -6335,5 +6335,25 @@
   "bn": "Google দিয়ে এখন ঢোকা যাচ্ছে না (অ্যাপের সেটআপ বাকি)। আপাতত ইমেইল দিয়ে চেষ্টা করুন।",
   "en": "Google sign-in is not set up for this app yet. Try email for now.",
   "bx": "Google diye ekhon dhoka jacche na (app-er setup baki). Apatoto email diye chesta korun."
+ },
+ "driveAuto": {
+  "bn": "অটো",
+  "en": "Auto",
+  "bx": "Auto"
+ },
+ "driveManual": {
+  "bn": "নিজে চালাই",
+  "en": "I drive",
+  "bx": "Nije chalai"
+ },
+ "driveAutoOn": {
+  "bn": "অটো চালু: এখন নিজেই চলবে, মোড়ে নিজেই ঘুরবে। আবার চাপলে নিজে চালাবেন।",
+  "en": "Auto on: it rides and turns by itself. Tap again to drive yourself.",
+  "bx": "Auto chalu: ekhon nijei cholbe, more nijei ghurbe. Abar chaple nije chalaben."
+ },
+ "driveAutoOff": {
+  "bn": "এখন আপনি চালাচ্ছেন: প্যাডেল চাপুন, মোড়ে সোয়াইপ করুন।",
+  "en": "You're driving now: pedal, and swipe at the turns.",
+  "bx": "Ekhon apni chalacchen: pedal chapun, more swipe korun."
  }
 }
