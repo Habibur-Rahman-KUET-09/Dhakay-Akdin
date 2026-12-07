@@ -60,7 +60,9 @@ class GoogleSignInPlugin(godot: Godot) : GodotPlugin(godot) {
                     emitSignal("sign_in_failed", "UNEXPECTED")
                 }
             } catch (e: GetCredentialCancellationException) {
-                emitSignal("sign_in_failed", "CANCELLED")
+                // With its reason: an app missing from the Google project is
+                // also reported as a cancel ("[16] Account reauth failed").
+                emitSignal("sign_in_failed", "CANCELLED " + (e.message ?: ""))
             } catch (e: NoCredentialException) {
                 emitSignal("sign_in_failed", "NO_ACCOUNT")
             } catch (e: GetCredentialException) {

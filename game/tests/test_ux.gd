@@ -107,6 +107,8 @@ func test_the_real_rickshaw_has_the_cartoon_ones_parts() -> void:
 func test_google_sign_in_says_what_went_wrong() -> void:
 	var Cloud = load("res://scripts/ui/cloud.gd")
 	eq(Cloud.google_error("CANCELLED"), "CANCELLED", "the picker closed")
+	eq(Cloud.google_error("CANCELLED activity is cancelled by the user."), "CANCELLED", "the picker closed, with its reason")
+	eq(Cloud.google_error("CANCELLED [16] Account reauth failed."), "GOOGLE_SETUP", "the app not in the Google project, reported as a cancel")
 	eq(Cloud.google_error("popup_closed"), "CANCELLED", "the browser's popup closed")
 	eq(Cloud.google_error("NO_ACCOUNT"), "NO_ACCOUNT", "no account on the phone")
 	eq(Cloud.google_error("ERROR android.credentials.GetCredentialException.TYPE_UNKNOWN [28444] Developer console is not set up correctly."), "GOOGLE_SETUP", "the app's key not in the project")

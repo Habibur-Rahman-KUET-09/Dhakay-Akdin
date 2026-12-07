@@ -656,14 +656,18 @@ func google(link: bool) -> String:
 ## The picker's or the browser's reason as one of ours: CANCELLED,
 ## NO_ACCOUNT, GOOGLE_SETUP (the app's key or client is not set up in the
 ## Firebase/Google project: Google's code 10 or 28444, "developer
-## console"), or the reason itself, short and without spaces.
+## console", or a cancel with "[16] Account reauth failed"), or the reason
+## itself, short and without spaces.
 static func google_error(reason: String) -> String:
 	var r := reason.strip_edges()
 	var low := r.to_lower()
+	# Before "cancel": Android reports an app whose package or key is not in
+	# the Google project as a cancel too ("[16] Account reauth failed").
+	if "28444" in low or "developer console" in low or low.ends_with(" 10") or "developer_error" in low \
+			or "reauth" in low or "[16]" in low:
+		return "GOOGLE_SETUP"
 	if low in ["popup_closed", "access_denied", "cancelled"] or "cancel" in low:
 		return "CANCELLED"
-	if "28444" in low or "developer console" in low or low.ends_with(" 10") or "developer_error" in low:
-		return "GOOGLE_SETUP"
 	if "no_credential" in low or "nocredential" in low or low == "no_account":
 		return "NO_ACCOUNT"
 	var short := r.replace("android.credentials.GetCredentialException.", "").replace(" ", "_")
