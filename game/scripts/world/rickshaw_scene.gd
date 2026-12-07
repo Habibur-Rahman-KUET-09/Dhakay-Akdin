@@ -215,7 +215,9 @@ func _ready() -> void:
 	var live_fog := LiveWeather.fog_on(progress.date())
 	if live_fog >= 0:
 		shift.foggy = live_fog == 1
-	shift.follow_route = Driving.easy() or _auto
+	# Auto takes the turns itself; by hand ("I drive") the player swipes
+	# them, easy driving or not (easy driving is lighter traffic and fines).
+	shift.follow_route = _auto
 	shift.easy = Driving.easy()
 	shift.level = progress.level()
 	# Today's race instead of a working day, when chosen at home.
@@ -2518,7 +2520,7 @@ func _move_friend_riders(dt: float) -> void:
 func _on_auto() -> void:
 	_auto = not _auto
 	Driving.save_auto(_auto)
-	shift.follow_route = _auto or Driving.easy()
+	shift.set_follow(_auto)
 	shift.cruise = _auto
 	hud.show_auto(_auto)
 	Activity.buzz(15)

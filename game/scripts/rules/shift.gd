@@ -117,6 +117,15 @@ func update(dt: float) -> Array:
 	return events
 
 
+## Taking the turns itself on or off (the auto button). Off, a turn it
+## had asked for and not yet taken is dropped: from now on the player's.
+func set_follow(on: bool) -> void:
+	follow_route = on
+	if not on and _auto_turn:
+		driver.queued = -1
+		_auto_turn = false
+
+
 ## Easy driving on the move: the turn the way needs at the next junction is
 ## asked for in good time (once a tile), so the rickshaw does not go
 ## straight on through a crossing it should turn at. A turn the player

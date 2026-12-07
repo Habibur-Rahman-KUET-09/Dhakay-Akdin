@@ -589,6 +589,20 @@ func test_the_next_turn_on_the_way() -> void:
 	eq(s.next_turn(), {"turn": Driver.BACK, "tiles": 0}, "behind: turn round")
 
 
+func test_auto_off_hands_the_turns_back() -> void:
+	var s := Shift.new(small(), 2.0, 0.5, 3, 1)
+	s.driver = Driver.new(s.map, 2.0, p(4, 3), RoadMap.N)
+	s.set_follow(true)
+	s.driver.queued = Driver.LEFT
+	s._auto_turn = true
+	s.set_follow(false)
+	check(not s.follow_route, "by hand now")
+	eq(s.driver.queued, -1, "the turn auto asked for is dropped")
+	s.driver.queued = Driver.RIGHT
+	s.set_follow(false)
+	eq(s.driver.queued, Driver.RIGHT, "a turn the player swiped is kept")
+
+
 func test_easy_driving_takes_the_way_at_a_junction() -> void:
 	var s := Shift.new(small(), 2.0, 0.5, 3, 1)
 	s.driver = Driver.new(s.map, 2.0, p(4, 3), RoadMap.N)

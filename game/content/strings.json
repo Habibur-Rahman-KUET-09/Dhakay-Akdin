@@ -2152,8 +2152,8 @@
   "en": "Easy driving"
  },
  "easyDrivingHelp": {
-  "bn": "মোড়ে থেমে গেলে রিকশা নিজেই গন্তব্যের পথ ধরবে; রাস্তায় গাড়ি কম, জরিমানা অর্ধেক। বদলে ভাড়া ১০% কম।",
-  "en": "At a junction the rickshaw takes the way by itself; less traffic and half fines. In return, fares are 10% lower."
+  "bn": "রাস্তায় গাড়ি কম, জরিমানা অর্ধেক। বদলে ভাড়া ১০% কম। রিকশা নিজে চালাতে চাইলে খেলার সময় \"অটো\" বোতাম চাপুন।",
+  "en": "Less traffic and half fines. In return, fares are 10% lower. To let the rickshaw drive itself, press \"Auto\" while you ride."
  },
  "act_hood": {
   "bn": "বৃষ্টি! হুড তুলুন",
