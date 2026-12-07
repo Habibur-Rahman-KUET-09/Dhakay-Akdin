@@ -1,6 +1,6 @@
 # Store listing
 
-**Package:** `com.veryfew.dhakarekdin` · **Category:** Game → Simulation · **Tags:** Simulation, Casual, Life sim · **Free**, no ads, no in-app purchases (for now).
+**Package:** `com.veryfew.pranerdhaka` · **Category:** Game → Simulation · **Tags:** Simulation, Casual, Life sim · **Free**, no ads, no in-app purchases (for now).
 
 ## বাংলা (bn-BD)
 
