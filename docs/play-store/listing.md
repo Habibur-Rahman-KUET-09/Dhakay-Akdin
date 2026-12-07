@@ -22,6 +22,8 @@
 
 প্রতিটা দিন শেষে আয় দিয়ে মহল্লা গড়ুন: স্কুলের বেতন, কমিউনিটি ফান্ড, নিজের রিকশা সাজানো। গল্পের অধ্যায়, ঢাকার কার্ডের অ্যালবাম, উৎসবের দিন, বন্ধুদের সাথে লিগ আর একসাথে খেলা।
 
+• প্রথম দিনে প্রতিটা চরিত্র নিজের গলায় হাতে ধরে শিখিয়ে দেয়
+• রিকশা নিজে চালান, বা "অটো" চেপে আরাম করুন
 • পুরো খেলা বাংলায় (চাইলে ইংরেজি বা বাংলিশ)
 • সময় কম? ১ মিনিটের দিন খেলুন
 • কম দামের ফোনেও চলে
@@ -49,6 +51,8 @@ A day on Dhaka's streets, lived by seven working people:
 
 At each day's end, build up the neighbourhood: school fees, a community fund, your own decorated rickshaw. Story chapters, an album of Dhaka cards, festival days, leagues and play with friends.
 
+• On each character's first day, they teach you in their own voice
+• Ride the rickshaw yourself, or press Auto and relax
 • Fully in Bangla (or English, or Banglish)
 • Short on time? Play a one-minute day
 • Runs on low-cost phones
