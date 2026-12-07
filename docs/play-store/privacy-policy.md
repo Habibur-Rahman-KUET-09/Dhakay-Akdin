@@ -1,8 +1,8 @@
 # প্রাণের ঢাকা: গোপনীয়তা নীতি · Privacy policy
 
-*শেষ বদল / Last updated: ১ ডিসেম্বর ২০২৬ (1 December 2026)*
+*শেষ বদল / Last updated: ৭ ডিসেম্বর ২০২৬ (7 December 2026)*
 
-যোগাযোগ / Contact: **[আপনার যোগাযোগের ইমেইল / your contact email]**
+যোগাযোগ / Contact: **veryfew.2018@gmail.com**
 
 ## বাংলা
 
