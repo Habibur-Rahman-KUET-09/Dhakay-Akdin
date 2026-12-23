@@ -1,0 +1,100 @@
+# One-off check of the Google sign-in setup for the Android game: which SHA-1
+# fingerprints and OAuth clients the Firebase project has, and whether the
+# GOOGLE_WEB_CLIENT_ID secret is that project's web client. Prints only
+# public identifiers (fingerprints, client ids), never a secret.
+name: google-check
+
+on:
+  push:
+    branches: [claude/google-check]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -q google-auth requests
+      - name: Keystores
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          TEST_KEYSTORE_BASE64: ${{ secrets.TEST_KEYSTORE_BASE64 }}
+          TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/u.jks"
+            echo "upload key:"; keytool -list -v -keystore "$RUNNER_TEMP/u.jks" -storepass "$UPLOAD_KEYSTORE_PASSWORD" -alias "$UPLOAD_KEY_ALIAS" | grep -E "SHA1:|Valid from"
+          fi
+          if [ -n "$TEST_KEYSTORE_BASE64" ]; then
+            echo "$TEST_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/t.jks"
+            echo "test key:"; keytool -list -v -keystore "$RUNNER_TEMP/t.jks" -storepass "$TEST_KEYSTORE_PASSWORD" | grep -E "Alias name|SHA1:"
+          fi
+          rm -f "$RUNNER_TEMP"/*.jks
+      - name: Firebase and Google
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
+          python3 - <<'PY'
+          import base64, json, os
+          import google.auth
+          from google.auth.transport.requests import AuthorizedSession
+          creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/firebase"])
+          S = AuthorizedSession(creds)
+          P = json.load(open(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]))["project_id"]
+          print("key's project:", P, "| FIREBASE_PROJECT_ID secret same:", os.environ.get("FIREBASE_PROJECT_ID") == P)
+          FB = f"https://firebase.googleapis.com/v1beta1/projects/{P}"
+          proj = S.get(FB).json()
+          num = str(proj.get("projectNumber", "?"))
+          print("project number:", num)
+          secret = os.environ.get("GOOGLE_WEB_CLIENT_ID", "").strip()
+          print("GOOGLE_WEB_CLIENT_ID: set", bool(secret), "| starts with this project's number:", secret.startswith(num + "-"),
+                "| ends with .apps.googleusercontent.com:", secret.endswith(".apps.googleusercontent.com"),
+                "| has spaces/newlines inside:", secret != "".join(secret.split()))
+          apps = S.get(f"{FB}/androidApps").json().get("apps", [])
+          for a in apps:
+              print("android app:", a.get("packageName"), a.get("appId"), a.get("state"))
+          webs = set()
+          for a in apps:
+              shas = S.get(f"{FB}/androidApps/{a['appId']}/sha").json().get("certificates", [])
+              print(f"  SHA in Firebase for {a.get('packageName')}:")
+              for c in shas:
+                  h = c.get("shaHash", "")
+                  print("   ", c.get("certType"), ":".join(h[i:i+2] for i in range(0, len(h), 2)).upper())
+              cfg = S.get(f"{FB}/androidApps/{a['appId']}/config").json()
+              gs = json.loads(base64.b64decode(cfg.get("configFileContents", "") or "e30="))
+              for client in gs.get("client", []):
+                  if client.get("client_info", {}).get("android_client_info", {}).get("package_name") != a.get("packageName"):
+                      continue
+                  print("  OAuth clients in google-services.json:")
+                  for o in client.get("oauth_client", []):
+                      h = o.get("android_info", {}).get("certificate_hash", "")
+                      kind = {1: "android", 3: "web"}.get(o.get("client_type"), o.get("client_type"))
+                      print("   ", kind, o.get("client_id"), ("SHA1 " + ":".join(h[i:i+2] for i in range(0, len(h), 2)).upper()) if h else "")
+                      if o.get("client_type") == 3:
+                          webs.add(o.get("client_id"))
+                  for o in client.get("services", {}).get("appinvite_service", {}).get("other_platform_oauth_client", []):
+                      if o.get("client_type") == 3:
+                          webs.add(o.get("client_id"))
+          print("web clients:", sorted(webs) or "none")
+          print("GOOGLE_WEB_CLIENT_ID is one of them:", secret in webs)
+          idp = S.get(f"https://identitytoolkit.googleapis.com/admin/v2/projects/{P}/defaultSupportedIdpConfigs/google.com")
+          if idp.ok:
+              j = idp.json()
+              print("Firebase Auth Google provider enabled:", j.get("enabled"), "| its client is a web client above:", j.get("clientId") in webs,
+                    "| same as secret:", j.get("clientId") == secret)
+          else:
+              print("Firebase Auth Google provider:", idp.status_code, idp.text[:200])
+          PY
+          rm -f "$RUNNER_TEMP/key.json"
